@@ -2064,8 +2064,8 @@ kbd {
 }
 
 .menu-flourish {
-  width: 620px;
-  margin-top: -6px;
+  width: 540px;
+  margin-top: -14px;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
 }
 
@@ -2081,10 +2081,10 @@ kbd {
 
 .menu-column {
   position: absolute;
-  top: 120px;
+  top: 90px;
   left: 140px;
   display: grid;
-  gap: 56px;
+  gap: 28px;
   justify-items: start;
 }
 
