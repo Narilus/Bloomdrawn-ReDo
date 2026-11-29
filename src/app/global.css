@@ -1603,7 +1603,10 @@ kbd {
 .has-floor .hex-collapsing .hex-shape { fill: rgba(106, 30, 40, 0.28); stroke-dasharray: 8 5; }
 .has-floor .hex.reachable:hover .hex-shape { stroke: var(--petal-ivory); }
 .has-floor .hex.on-route .hex-shape { stroke: var(--blush); stroke-width: 4; }
-.hex-cracks { pointer-events: none; }
+.hex-cracks,
+.hex-growth { pointer-events: none; }
+/* The first shoots are faint, so the Bloom's stages read in order: shoots, veins, petals, pods. */
+.growth-seeded { opacity: 0.6; }
 
 .emblem { pointer-events: none; }
 .emblem circle {

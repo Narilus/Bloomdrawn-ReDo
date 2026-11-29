@@ -1,0 +1,10 @@
+Background: transparent
+Codex thread: 01a226c4-bd77-7cc2-a42d-cc18be10f570
+
+Painterly gothic fantasy overlay for a board-game floor tile, fine linework and crisp edges, seen from directly above with no perspective. Only the marks themselves on a transparent background, spread across the square from edge to edge, so the game can lay them over any floor. No floor, no ground texture, no loose objects, no people, no faces, no figures, no text, no letters, no logos, no border, no frame.
+
+Four bold pale shoots pushing up through a floor, set evenly in a ring between the middle and the edge, inside a circle that just touches the square's sides: each shoot a thick ivory-pink stem as long as a quarter of the square, curling over at its tip, with two broad blush leaves and a few thick pink roots spreading flat from its base. Clear, strong shapes that read when the square is shown 100 pixels wide. The four corners of the square stay empty, and the middle of the square, a circle half its width, is completely clear.
+
+Palette: pale ivory, blush, flesh pink, with dark rose outlines.
+
+Background: fully transparent.

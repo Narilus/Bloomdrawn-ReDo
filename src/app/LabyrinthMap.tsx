@@ -3,7 +3,8 @@ import { registry } from '../content/registry.ts';
 import { routeTo, visibleKind, type Board, type TileKind } from '../game/board.ts';
 import { parseHex, type Hex } from '../game/hex.ts';
 import { WIDTH } from '../stage/layout.ts';
-import { bandOf, mapArt, slab, type MapArt } from '../stage/mapArt.ts';
+import type { BloomStage } from '../game/bloom.ts';
+import { bandOf, bloomMark, mapArt, slab, type MapArt } from '../stage/mapArt.ts';
 
 // The Labyrinth board as SVG hexes: only revealed tiles are drawn, hovering one shows the route
 // the party would walk, and clicking walks it. The camera keeps the party's tile in the middle, so
@@ -44,6 +45,8 @@ interface Props {
   board: Board;
   /** The run's depth, whose band sets the floor. */
   depth: number;
+  /** The Bloom clock's stage, whose marks grow over the tiles. */
+  bloom: BloomStage;
   /** While the party walks, the map shows but takes no input. */
   busy: boolean;
   /** The Boss tile, once the Bloom shows the way: a marker points to it while it is fogged or off screen. */
@@ -51,7 +54,7 @@ interface Props {
   onPick: (key: string) => void;
 }
 
-export function LabyrinthMap({ board, depth, busy, boss, onPick }: Props) {
+export function LabyrinthMap({ board, depth, bloom, busy, boss, onPick }: Props) {
   const art = useContext(MapArtContext);
   const floor = art.floor(bandOf(depth));
   const [hover, setHover] = useState<string | null>(null);
@@ -79,6 +82,7 @@ export function LabyrinthMap({ board, depth, busy, boss, onPick }: Props) {
                 at={key}
                 shown={shown}
                 floor={floor}
+                bloom={bloomMark(key, bloom)}
                 classes={classes}
                 x={x}
                 y={y}
@@ -111,6 +115,8 @@ interface TileProps {
   at: string;
   shown: Shown;
   floor: string | undefined;
+  /** The Bloom stage whose marks lie over this tile (`bloomMark`). */
+  bloom?: BloomStage | undefined;
   classes: string;
   x: number;
   y: number;
@@ -122,11 +128,12 @@ interface TileProps {
 }
 
 /** One hex: its slab of floor (or drawn colour), its symbol or label, and its step number on a previewed route. */
-export function HexTile({ at, shown, floor, classes, x, y, paid, current, step, onPointerEnter, onClick }: TileProps) {
+export function HexTile({ at, shown, floor, bloom, classes, x, y, paid, current, step, onPointerEnter, onClick }: TileProps) {
   const art = useContext(MapArtContext);
   // A Collapsing tile with cracks painted across it needs no symbol.
   const cracks = floor && shown === 'collapsing' ? art.icon('cracks') : undefined;
   const icon = floor && shown !== 'unknown' && !cracks ? art.icon(shown) : undefined;
+  const growth = floor && bloom ? art.icon(bloom) : undefined;
   const cut = slab(at, FLOOR_SIZE);
   // The slab is a pattern fill, not a clipped image, so the tile's box (where a pointer or a test aims) is its hex.
   const pattern = `slab-${useId().replace(/:/g, '')}`;
@@ -145,6 +152,11 @@ export function HexTile({ at, shown, floor, classes, x, y, paid, current, step, 
       {cracks && (
         <g clipPath={`url(#${HEX_CLIP})`} className="hex-cracks">
           <image href={cracks} x={-SIZE} y={-SIZE} width={SIZE * 2} height={SIZE * 2} transform={`rotate(${cut.turn * 60})`} />
+        </g>
+      )}
+      {growth && (
+        <g clipPath={`url(#${HEX_CLIP})`} className={`hex-growth growth-${bloom}`}>
+          <image href={growth} x={-SIZE} y={-SIZE} width={SIZE * 2} height={SIZE * 2} transform={`rotate(${((cut.turn + 3) % 6) * 60})`} />
         </g>
       )}
       {/* The party's own tile is lit by its lantern. */}

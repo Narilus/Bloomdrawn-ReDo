@@ -64,12 +64,14 @@ const USAGE = `Usage:
       marker (party), on a transparent canvas -> art/raw/map-floor-band<N>/ or art/raw/map-icon-<kind>/
   npm run art -- gen map-overlay-cracks --stem overlay [--n 4]
       Cracks across a whole Collapsing tile, on a transparent square, laid over any floor -> art/raw/map-overlay-cracks/
+      (likewise map-overlay-<seeded|rooted|flowering|fruiting>: a Bloom stage's marks, laid over the tiles it has reached)
   npm run art -- maptiles <raw.png...>
       Every kind of tile on each floor option, one sheet per band (art/cut/map-floor-band<N>.png), and each
-      round of symbol options on a floor (art/cut/map-icons.png), in the game's own map gallery
-  npm run art -- pick <raw.png> --map <floor-band<N>|kind|party|cracks>
+      round of symbol options on a floor (art/cut/map-icons.png), and each Bloom stage's options over every
+      tile (art/cut/map-bloom-<stage>.png), in the game's own map gallery
+  npm run art -- pick <raw.png> --map <floor-band<N>|kind|party|cracks|seeded|rooted|flowering|fruiting>
       A floor squared to 1024px as WebP -> src/assets/map/floor-band<N>.webp, a symbol cut out and fitted
-      in a square -> src/assets/map/<kind>.png, or the cracks overlay at 512px -> src/assets/map/cracks.png
+      in a square -> src/assets/map/<kind>.png, or an overlay at 512px -> src/assets/map/<cracks|stage>.png
   npm run art -- gen title-backdrop --stem title [--n 4]   |   gen title-flourish --stem flourish [--n 4]
       The title screen's backdrop, wide and opaque, or the ornament under the name, on a transparent
       canvas, from art/briefs/title-<part>.txt -> art/raw/title-<part>/
@@ -480,7 +482,9 @@ async function cards(files: string[]) {
 }
 
 /** Photographs the dev card gallery (`?cards&<query>`) into art/cut/<sheet>.png for each pair. */
-const MAP_ICONS = ['fight', 'elite', 'boss', 'event', 'shop', 'camp', 'symptom', 'collapsing', 'bloom', 'entrance', 'party', 'cracks'];
+/** The Bloom stages that lay marks over the map's tiles (`bloomMark` in `src/stage/mapArt.ts`). */
+const BLOOM_MARKS = ['seeded', 'rooted', 'flowering', 'fruiting'];
+const MAP_ICONS = ['fight', 'elite', 'boss', 'event', 'shop', 'camp', 'symptom', 'collapsing', 'bloom', 'entrance', 'party', 'cracks', ...BLOOM_MARKS];
 
 /** A map symbol cut out of its canvas and fitted in a square; an overlay keeps its whole square, only its background cleared. */
 function mapIcon(file: string): Rgba {
@@ -497,21 +501,27 @@ const OVERLAY = 512;
 async function maptiles(files: string[]) {
   const floors = new Map<number, string[]>();
   const icons = new Map<string, string[]>();
+  const marks: [stage: string, name: string, url: string][] = [];
   for (const file of files) {
     const name = basename(file, '.png');
     const floor = /^map-floor-band(\d)-\d+$/.exec(name);
     const icon = /^map-icon-([a-z]+)-\d+$/.exec(name) ?? /^map-overlay-(cracks)-\d+$/.exec(name);
+    const mark = /^map-overlay-([a-z]+)-\d+$/.exec(name);
     if (floor) floors.set(Number(floor[1]), [...(floors.get(Number(floor[1])) ?? []), `/${relative(ROOT, resolve(file))}`]);
-    else if (icon && MAP_ICONS.includes(icon[1]!)) {
+    else if (mark && BLOOM_MARKS.includes(mark[1]!)) {
+      const out = join('art/cut', basename(dirname(file)), `${name}.png`);
+      save(join(ROOT, out), mapIcon(file));
+      marks.push([mark[1]!, name.replace(/^map-overlay-/, ''), `/${out}`]);
+    } else if (icon && MAP_ICONS.includes(icon[1]!)) {
       const out = join('art/cut', basename(dirname(file)), `${name}.png`);
       save(join(ROOT, out), mapIcon(file));
       icons.set(icon[1]!, [...(icons.get(icon[1]!) ?? []), `/${out}`]);
-    } else throw new Error(`${file} is not a map floor (map-floor-band<N>-NN.png), symbol (map-icon-<kind>-NN.png) or overlay (map-overlay-cracks-NN.png)`);
+    } else throw new Error(`${file} is not a map floor (map-floor-band<N>-NN.png), symbol (map-icon-<kind>-NN.png) or overlay (map-overlay-<cracks|${BLOOM_MARKS.join('|')}>-NN.png)`);
   }
   // The first option of each symbol given, so the floors are judged with symbols on them.
   const firsts = Object.fromEntries([...icons].map(([kind, urls]) => [kind, urls[0]!]));
   const shots: [string, string][] = [];
-  const row = (label: string, floor: string | undefined, set: Record<string, string>) => ({ label, ...(floor && { floor }), icons: set });
+  const row = (label: string, floor: string | undefined, set: Record<string, string>, bloom?: string) => ({ label, ...(floor && { floor }), icons: set, ...(bloom && { bloom }) });
   for (const [band, urls] of floors) {
     const rows = urls.map((url) => row(basename(url, '.png').replace(/^map-floor-/, ''), url, firsts));
     shots.push([`maptiles&rows=${encodeURIComponent(JSON.stringify(rows))}`, `map-floor-band${band}`]);
@@ -525,6 +535,12 @@ async function maptiles(files: string[]) {
       return row(`symbols ${String(i + 1).padStart(2, '0')}`, floor, set);
     });
     shots.push([`maptiles&rows=${encodeURIComponent(JSON.stringify(rows))}`, 'map-icons']);
+  }
+  // Each Bloom stage's options laid over every tile of band 1's floor (or the first floor given), a sheet per stage.
+  const floor = [...floors.values()][0]?.[0] ?? '/src/assets/map/floor-band1.webp';
+  for (const stage of BLOOM_MARKS) {
+    const rows = marks.filter(([s]) => s === stage).map(([, name, url]) => row(name, floor, { ...firsts, [stage]: url }, stage));
+    if (rows.length > 0) shots.push([`maptiles&rows=${encodeURIComponent(JSON.stringify(rows))}`, `map-bloom-${stage}`]);
   }
   await shootGallery(shots, '.map-gallery-row');
 }

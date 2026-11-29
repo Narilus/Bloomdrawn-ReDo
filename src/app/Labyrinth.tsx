@@ -73,11 +73,15 @@ export const DEF = defFromUrl();
 const SEED = Number(params().get('seed')) || undefined;
 const FIRST_CLOCK = Number(params().get('clock')) || 0;
 const FIRST_OBOLS = Number(params().get('obols')) || 0;
+/** Dev builds take `?seen=all` to lift the fog off every tile's layout (not its contents), to see the whole board's floor and Bloom. */
+const SEE_ALL = params().get('seen') === 'all';
 
 /** A new run for this party, front first, at its dupe levels and levels, on a random board (or `?seed`'s), with its own ID for the profile to track. */
 export function newRun(party: readonly string[], growth: Growth = {}, depth = 1): RunSave {
   const seed = SEED ?? Math.floor(Math.random() * 2 ** 31);
-  const exp = { ...startExpedition(seed, [...party], DEF, registry.motifs, growth, depth), clock: FIRST_CLOCK, obols: FIRST_OBOLS };
+  const started = startExpedition(seed, [...party], DEF, registry.motifs, growth, depth);
+  const board = SEE_ALL ? { ...started.board, seen: [...new Set([...started.board.seen, ...Object.keys(started.board.tiles)])] } : started.board;
+  const exp = { ...started, board, clock: FIRST_CLOCK, obols: FIRST_OBOLS };
   return { id: crypto.randomUUID(), seed, exp };
 }
 
@@ -184,7 +188,7 @@ export function Labyrinth({ initial, saves, onAgain, onTitle }: Props) {
 
   return (
     <div className={`labyrinth bloom-${stageOf(exp.clock).id}`}>
-      <LabyrinthMap board={exp.board} depth={exp.depth ?? 1} busy={walking || !canMove(exp)} boss={bossDirection(exp.board, exp.clock)} onPick={pick} />
+      <LabyrinthMap board={exp.board} depth={exp.depth ?? 1} bloom={stageOf(exp.clock).id} busy={walking || !canMove(exp)} boss={bossDirection(exp.board, exp.clock)} onPick={pick} />
       <RelicBar relics={exp.relics} />
       <BloomClock clock={exp.clock} />
       <div className="map-obols plaque" aria-label="Obols">

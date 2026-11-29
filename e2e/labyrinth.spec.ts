@@ -13,6 +13,8 @@ test('walks into a fight and back to the map', async ({ page }) => {
   await page.getByRole('button', { name: 'Start expedition' }).click();
   await expect(page.locator('.bloom-clock')).toContainText('Flowering');
   await expect(page.locator('[data-boss-marker]')).toBeVisible();
+  // The Bloom has grown over some of the tiles in sight (owner, 29 Nov).
+  await expect(page.locator('.hex-growth').first()).toBeVisible();
   // The start gate is drawn "E o F X": its fight is two steps east of the entrance on every board.
   const fight = page.locator('[data-tile="2,0"]');
   await expect(fight).toHaveAttribute('data-kind', 'fight');

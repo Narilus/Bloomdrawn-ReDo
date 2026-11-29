@@ -294,6 +294,8 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Banner screens (owner, 29 Nov): a painted backdrop per Domain behind both banners, chosen by the Focus's Domain; the weapon banner keeps its card and the faded wielder; no art for the results.
 - Banner art picked (owner, 29 Nov): Flesh 03 (the infirmary chapel), Rapture 03 (the candlelit sanctum), Spirit 03 (the shrine hall), Unbound 04 (the wardens' lodge).
 - Inventory item icons (owner, 29 Nov): every item gets a painted icon; the builder makes and picks them, each logical for its item, with no four-option rounds.
+- Falling pollen signed off (owner, 29 Nov): pale motes over Labyrinth fights, none at Dormant and 14, 26, 42, 60 at the later stages, a few in front of the actors; "Disable pollen effects" in Options' Visual tab.
+- Bloom stages on the map (owner, 29 Nov: go ahead): DESIGN's marks (shoots, veins, petals, pods) painted over the tiles, spreading unevenly so the latest stage covers a quarter of the board and every tile is marked by Fruiting; the builder picked the art for the owner to swap.
 
 ## Open
 - Gear at launch or later (recommendation: later).
