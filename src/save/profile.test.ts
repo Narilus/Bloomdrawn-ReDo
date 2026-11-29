@@ -207,6 +207,17 @@ describe('the profile save', () => {
     }
   });
 
+  it('keeps the pollen turned off; a v15 profile has it on (owner, 27 Nov)', async () => {
+    const adapter = memoryAdapter();
+    const data = { ...NEW_PROFILE, visual: { plainFrames: true as const, noPollen: true as const } };
+    await createSaveStore(adapter, 1).write(profileSave, data);
+    expect((await createSaveStore(adapter, 1).read(profileSave))?.data).toEqual(data);
+    adapter.data.set('profile:current', JSON.stringify({ format: 'bloomdrawn-save', kind: 'profile', schemaVersion: 15, contentVersion: 1, data: { ...NEW_PROFILE, visual: { plainFrames: true } } }));
+    expect(await createSaveStore(adapter, 1).read(profileSave)).toMatchObject({ data: { ...NEW_PROFILE, visual: { plainFrames: true } }, savedSchemaVersion: 15 });
+    // Pollen on is the default and never written.
+    await expect(createSaveStore(memoryAdapter(), 1).write(profileSave, { ...NEW_PROFILE, visual: { noPollen: false } } as unknown as typeof NEW_PROFILE)).rejects.toThrow();
+  });
+
   it('never writes a level outside 2 to 40, past a cap not ascended, or an ascension below its level', async () => {
     const saves = createSaveStore(memoryAdapter(), 1);
     for (const bad of [

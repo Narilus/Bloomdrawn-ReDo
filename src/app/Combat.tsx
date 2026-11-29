@@ -20,6 +20,12 @@ import { Hand, type Aim } from './Hand.tsx';
 import { cuesOf, playCues } from './sound.ts';
 import { DomainCounters, EnemyPlate, PartyBar, Pile, Portraits, RelicBar, UltimatePanel } from './Hud.tsx';
 import { sceneUrl } from '../stage/scenes.ts';
+import { POLLEN } from '../stage/pollen.ts';
+import { BLOOM_STAGES, type BloomStage } from '../game/bloom.ts';
+import { pollenShown } from './visual.ts';
+
+/** Dev builds take `?pollen=<stage>` to show a Bloom stage's pollen in any fight. */
+const DEV_POLLEN = import.meta.env.DEV ? BLOOM_STAGES.find((s) => s.id === new URLSearchParams(window.location.search).get('pollen'))?.id : undefined;
 
 interface Props {
   /** Read once at mount; remount (change `key`) for the next fight. */
@@ -34,10 +40,12 @@ interface Props {
   onEnd: (state: CombatState) => void;
   /** A Boss fight's encounter ID, for its own background (`scenes.ts`). */
   boss?: string | undefined;
+  /** The Bloom stage the fight began at, for its falling pollen; fights off the map have none. */
+  bloom?: BloomStage | undefined;
 }
 
 /** One fight: the battlefield, the HUD and the hand. */
-export function Combat({ setup, resume, label, onChange, onEnd, boss }: Props) {
+export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: Props) {
   const { fit, stageHost } = useFrame();
   // A resumed fight has no opening events to play: its bars show it as it stands.
   const [opening] = useState(() => (resume ? { state: resume, before: vitalsOf(resume), events: [], vitals: [] } : startCombat(setup, registry)));
@@ -55,6 +63,10 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss }: Props) {
   // start's own hits have played, the bars show the fight as it began.
   const [shown, setShown] = useState<Vitals | null>(opening.before);
   const timers = useRef<number[]>([]);
+  const [pollen] = useState(() => {
+    const stage = DEV_POLLEN ?? bloom;
+    return stage && pollenShown() ? POLLEN[stage] : 0;
+  });
 
   /** Plays a resolution on the field and steps the bars with its hits. Returns how long it runs. */
   const present = useCallback((before: Vitals, events: EngineEvent[], vitals: Vitals[], after: CombatState) => {
@@ -151,10 +163,10 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss }: Props) {
     return () => window.clearTimeout(timer);
   }, [banner]);
 
-  // Dev and e2e only: lets the settle check read actor positions.
+  // Dev and e2e only: lets the settle check read actor positions, and the pollen check count the motes.
   useEffect(() => {
     if (!import.meta.env.DEV) return;
-    (window as unknown as { __bloomdrawn?: unknown }).__bloomdrawn = { actors: () => field.current?.snapshot() ?? [] };
+    (window as unknown as { __bloomdrawn?: unknown }).__bloomdrawn = { actors: () => field.current?.snapshot() ?? [], pollen: () => field.current?.pollen ?? null };
   }, []);
 
   const handOpen = state.phase === 'player' && !busy && !ultimateFor;
@@ -183,7 +195,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss }: Props) {
 
   return (
     <div className="combat">
-      {stageHost && <StageView initialState={state} fit={fit} host={stageHost} onReady={onReady} scene={sceneUrl({ depth: setup.enemyLevel ?? 1, boss, seed: setup.seed })} />}
+      {stageHost && <StageView initialState={state} fit={fit} host={stageHost} onReady={onReady} scene={sceneUrl({ depth: setup.enemyLevel ?? 1, boss, seed: setup.seed })} pollen={pollen} />}
       <Portraits state={state} choosing={ultimateFor !== null} onUltimate={(m) => !busy && setUltimateFor(m)} />
       <DomainCounters state={state} />
       <RelicBar relics={state.relics.map((r) => r.relic)} />

@@ -449,6 +449,8 @@ _Banner screens next (owner, 29 Nov): a painted backdrop per Domain behind both 
 
 _Inventory item icons (owner, 29 Nov: overlooked; the builder makes and picks them, logical for each item): a painted icon for each of the eleven items, Purified Blooms included, in the style of the weapon icons, shown in the inventory and the currencies top right (`src/app/ItemIcon.tsx`, `src/assets/items/`). Each has two options (`art/raw/item-<name>/`): the coins are stamped with a five-petal flower, the Pollen is a linen pouch spilling pollen, the Memories are lockets holding a pressed petal (Faint pewter, Clear silver, Vivid gold with a whole rose), and the materials match their names (a stitched skin sac, a ribboned tendril, a porcelain shrine shard, a brass warden's badge); the SSR Selector is a sealed letter of invitation. `ItemIcon.test.ts` fails if an item lacks one._
 
+_Falling pollen next (owner, 29 Nov: go ahead): pale, warm motes drift down and sway over the battlefield in Labyrinth fights, none at Dormant and more at each later stage (14, 26, 42, 60), most behind the actors and a few larger ones in front (`src/stage/pollen.ts`, drawn by Pixi on the stage's ticker). Trials and dev test fights have no Bloom clock, so none; none under reduced motion. Options' Visual tab has "Disable pollen effects" (profile v16 `visual.noPollen`). Dev builds take `?pollen=<stage>` in any fight. Tests: `src/stage/pollen.test.ts`, `src/save/profile.test.ts`, `src/app/saves.test.ts`, `e2e/labyrinth.spec.ts` (Flowering's 42), `e2e/visual.spec.ts` (none when off). Waiting on the owner's feel check._
+
 ### M6.12 Balance
 A pass with the lab and the owner over depths, Trials and weapons.
 

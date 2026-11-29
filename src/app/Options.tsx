@@ -8,7 +8,7 @@ import { playCue } from './sound.ts';
 // can't be undone, so it waits for a ticked box and "RESET" typed before Confirm works. Sound:
 // volume, mute, and each kind of sound muted on its own (M6.10), kept a moment after the last
 // change, with a click at the new volume, or at once if Options closes first. Visual (owner, 28 Nov):
-// plain card frames, kept at once.
+// plain card frames, and no falling pollen over fights (owner, 27 Nov), kept at once.
 
 export const RESET_WORD = 'RESET';
 
@@ -108,6 +108,14 @@ export function Options({ profile, onExport, onImport, onReset, onSound, onVisua
             <span>
               Disable card frames
               <small>a plain card with its coloured border, without the ornament or the Transcend crest</small>
+            </span>
+          </label>
+          <h4>Battlefield</h4>
+          <label className="options-check">
+            <input type="checkbox" checked={visual.noPollen} onChange={(e) => changeVisual({ ...visual, noPollen: e.target.checked })} />
+            <span>
+              Disable pollen effects
+              <small>no pollen falling over fights; it thickens as the Bloom spreads</small>
             </span>
           </label>
         </section>

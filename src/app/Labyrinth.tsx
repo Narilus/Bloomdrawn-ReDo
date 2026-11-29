@@ -177,6 +177,7 @@ export function Labyrinth({ initial, saves, onAgain, onTitle }: Props) {
         onChange={onFightChange}
         onEnd={onFightEnd}
         boss={tile?.kind === 'boss' ? tile.content : undefined}
+        bloom={stageOf(exp.clock).id}
       />
     );
   }

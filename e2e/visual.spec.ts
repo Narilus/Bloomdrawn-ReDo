@@ -37,3 +37,29 @@ test('plain card frames are kept across a reload and drop the ornament from card
   await page.screenshot({ path: 'test-results/screenshots/roster-plain-frames.png' });
   expect(errors).toEqual([]);
 });
+
+// Options > Visual (owner, 27 Nov): "Disable pollen effects" is kept, and no pollen falls in a fight
+// even late in the Bloom.
+test('turning the pollen off keeps it out of fights', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto('/?encounters=encounter.training&clock=11');
+  await page.getByRole('button', { name: 'Options' }).click();
+  await page.getByRole('tab', { name: 'Visual' }).click();
+  const off = page.getByRole('checkbox', { name: /Disable pollen effects/ });
+  await expect(off).not.toBeChecked();
+  await off.check();
+  // The setting saves in the background; let it land before reloading.
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.getByRole('button', { name: 'Options' }).click();
+  await page.getByRole('tab', { name: 'Visual' }).click();
+  await expect(off).toBeChecked();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Expedition' }).click();
+  await page.getByRole('button', { name: 'Start expedition' }).click();
+  await page.locator('[data-tile="2,0"]').click();
+  await expect(page.locator('.mana strong')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __bloomdrawn: { pollen: () => number | null } }).__bloomdrawn.pollen())).toBe(0);
+  expect(errors).toEqual([]);
+});

@@ -93,25 +93,29 @@ export function setSound(profile: Profile, settings: Sound): Profile {
 /** The profile's sound settings with defaults filled in. */
 export const soundOf = (profile: Profile): Sound => ({ volume: profile.sound?.volume ?? SOUND_VOLUME, muted: profile.sound?.muted === true, off: profile.sound?.off ?? [] });
 
-/** Kept only when set: plain card frames, without the ornament pieces or Transcend crests. */
+/** Kept only when set: plain card frames, without the ornament pieces or Transcend crests; no falling pollen. */
 export interface VisualSettings {
   plainFrames?: true;
+  noPollen?: true;
 }
 
 /** Visual settings with the defaults filled in. */
 export interface Visual {
   /** Cards keep their coloured borders but drop the ornament and crests (owner, 28 Nov). */
   plainFrames: boolean;
+  /** No pollen falls over the battlefield, whatever the Bloom stage (owner, 27 Nov). */
+  noPollen: boolean;
 }
 
 /** Keeps the visual settings, leaving defaults out of the save. */
 export function setVisual(profile: Profile, settings: Visual): Profile {
   const { visual: _v, ...rest } = profile;
-  return settings.plainFrames ? { ...rest, visual: { plainFrames: true } } : rest;
+  const visual: VisualSettings = { ...(settings.plainFrames && { plainFrames: true }), ...(settings.noPollen && { noPollen: true }) };
+  return Object.keys(visual).length > 0 ? { ...rest, visual } : rest;
 }
 
 /** The profile's visual settings with defaults filled in. */
-export const visualOf = (profile: Profile): Visual => ({ plainFrames: profile.visual?.plainFrames === true });
+export const visualOf = (profile: Profile): Visual => ({ plainFrames: profile.visual?.plainFrames === true, noPollen: profile.visual?.noPollen === true });
 
 export interface ProfileStats {
   won?: number;

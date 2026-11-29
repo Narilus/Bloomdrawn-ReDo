@@ -1,6 +1,7 @@
 import { Application, Assets, Container, FillGradient, Graphics, Sprite, Texture } from 'pixi.js';
 import { allIntents, createStreams, nextFloat, PARTY, type CombatState, type EngineEvent } from '../engine/index.ts';
 import { Actor } from './Actor.ts';
+import { Pollen } from './pollen.ts';
 import { battleArt } from './art.ts';
 import { downscale, sharpen, type Pixels } from './resample.ts';
 import { registry } from '../content/registry.ts';
@@ -43,9 +44,13 @@ export class Battlefield {
   private world = new Container();
   private fit: Fit | undefined;
   private breath: () => { duration: number; delay: number } = () => ({ duration: 3, delay: 0 });
+  /** Stops the falling pollen and frees it, if any falls. */
+  private stopPollen: (() => void) | undefined;
+  /** How many pollen motes fall. */
+  pollen = 0;
 
-  /** `scene` is the background's URL (`scenes.ts`); without one the drawn backdrop stands in. */
-  static async create(app: Application, state: CombatState, scene?: string): Promise<Battlefield> {
+  /** `scene` is the background's URL (`scenes.ts`); without one the drawn backdrop stands in. `pollen` motes fall over it (`pollen.ts`). */
+  static async create(app: Application, state: CombatState, scene?: string, pollen = 0): Promise<Battlefield> {
     const field = new Battlefield();
     await document.fonts.load('800 54px "Nunito Sans"');
     const load = (key: string) => (battleArt[key] ? Assets.load<Texture>(battleArt[key] as string) : undefined);
@@ -62,7 +67,18 @@ export class Battlefield {
     // Bodies sort by depth (Actor; enemyDepth for enemies), so a summon that arrives later still
     // takes its place; shadows stay at 0, under everyone.
     world.sortableChildren = true;
-    app.stage.addChild(background ? field.scene(background) : backdrop(), world);
+    app.stage.addChild(background ? field.scene(background) : backdrop());
+    if (pollen > 0) {
+      const motes = new Pollen(pollen);
+      field.pollen = pollen;
+      const tick = () => motes.update(app.ticker.deltaMS / 1000);
+      app.stage.addChild(motes.back, world, motes.front);
+      app.ticker.add(tick);
+      field.stopPollen = () => {
+        app.ticker.remove(tick);
+        motes.destroy();
+      };
+    } else app.stage.addChild(world);
 
     // Party: back slot first.
     for (let slot = state.members.length - 1; slot >= 0; slot--) {
@@ -262,6 +278,8 @@ export class Battlefield {
   }
 
   destroy(): void {
+    this.stopPollen?.();
+    this.stopPollen = undefined;
     for (const { sprite, source } of this.sprites) if (sprite.texture !== source) sprite.texture.destroy(true);
     for (const actor of this.actors.values()) actor.destroy();
     this.actors.clear();

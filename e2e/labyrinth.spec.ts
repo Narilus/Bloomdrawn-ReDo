@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // The Labyrinth: walk to the start gate's fight, win it against training dummies, and come back to
 // the map with that tile cleared. The Bloom clock starts one tick short of Fruiting, so the Boss
-// marker shows and the win reaches Fruiting; the Victory panel gives Flowering's Obols and a card.
+// marker shows and the win reaches Fruiting; the Victory panel gives Flowering's Obols and a card,
+// and Flowering's pollen falls over the fight.
 test('walks into a fight and back to the map', async ({ page }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];
@@ -22,6 +23,8 @@ test('walks into a fight and back to the map', async ({ page }) => {
 
   const mana = page.locator('.mana strong');
   await expect(mana).toBeVisible();
+  // Flowering's pollen falls over the fight (owner, 27 Nov).
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __bloomdrawn: { pollen: () => number | null } }).__bloomdrawn.pollen())).toBe(42);
   const map = page.locator('.labyrinth-map');
   while (!(await map.isVisible())) {
     const before = await mana.textContent();

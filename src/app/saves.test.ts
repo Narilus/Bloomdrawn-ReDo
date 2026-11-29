@@ -269,11 +269,15 @@ describe('saves', () => {
     expect(await profileOf(store)).not.toHaveProperty('sound');
   });
 
-  it('keeps plain card frames, leaving full frames out of the save (owner, 28 Nov)', async () => {
+  it('keeps plain card frames and no pollen, leaving the defaults out of the save (owner, 28 Nov)', async () => {
     const { saves, store } = setup();
-    await saves.visual({ plainFrames: true });
+    await saves.visual({ plainFrames: true, noPollen: false });
     expect((await profileOf(store))?.visual).toEqual({ plainFrames: true });
-    await saves.visual({ plainFrames: false });
+    await saves.visual({ plainFrames: true, noPollen: true });
+    expect((await profileOf(store))?.visual).toEqual({ plainFrames: true, noPollen: true });
+    await saves.visual({ plainFrames: false, noPollen: true });
+    expect((await profileOf(store))?.visual).toEqual({ noPollen: true });
+    await saves.visual({ plainFrames: false, noPollen: false });
     expect(await profileOf(store)).not.toHaveProperty('visual');
   });
 

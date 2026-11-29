@@ -67,7 +67,7 @@ const profileSchema = z.strictObject({
         .optional(),
     })
     .optional(),
-  visual: z.strictObject({ plainFrames: z.literal(true).optional() }).optional(),
+  visual: z.strictObject({ plainFrames: z.literal(true).optional(), noPollen: z.literal(true).optional() }).optional(),
   run: z.strictObject({ id, elites: z.int().nonnegative(), fights: z.int().positive().optional(), depth: z.int().min(2).max(DEPTH_MAX).optional() }).optional(),
 });
 
@@ -78,7 +78,7 @@ const profileSchema = z.strictObject({
  */
 export const profileSave: SaveKind<Profile> = {
   key: 'profile',
-  schemaVersion: 15,
+  schemaVersion: 16,
   migrations: {
     // v2 added the run in progress, which a v1 profile never has.
     1: (data) => data,
@@ -154,6 +154,8 @@ export const profileSave: SaveKind<Profile> = {
     13: (data) => data,
     // v15 added visual settings (owner, 28 Nov): a v14 profile has full card frames.
     14: (data) => data,
+    // v16 added turning the falling pollen off (owner, 27 Nov): a v15 profile has it on.
+    15: (data) => data,
   },
   parse: (data) => {
     const profile = profileSchema.parse(data) as Profile;
