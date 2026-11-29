@@ -3,6 +3,7 @@ import { itemCount, ITEMS } from '../content/items.ts';
 import { BLOOM, plural, runBanking, type Profile } from '../game/profile.ts';
 import { levelProgress, unclaimed } from '../game/profileLevel.ts';
 import type { RunSave } from '../save/run.ts';
+import { titleArt } from '../stage/titleArt.ts';
 import { Icon } from './icons.tsx';
 import { Banking, DEF } from './Labyrinth.tsx';
 import { Art } from './Roster.tsx';
@@ -73,6 +74,7 @@ type Open = 'expedition' | 'banners' | null;
 
 export function MainMenu({ boot, featured, onContinue, onNew, onTrials, onRoster, onBanner, onInventory, onShop, onOptions, onProfile }: MenuProps) {
   const { profile, run, ended } = boot;
+  const [art] = useState(titleArt);
   // A saved run opens the menu on Continue.
   const [open, setOpen] = useState<Open>(run ? 'expedition' : null);
   const [confirming, setConfirming] = useState(false);
@@ -93,12 +95,21 @@ export function MainMenu({ boot, featured, onContinue, onNew, onTrials, onRoster
   };
 
   return (
-    <div className="main-menu">
+    <div className={art.backdrop ? 'main-menu has-backdrop' : 'main-menu'}>
+      {art.backdrop && (
+        <>
+          <img className="menu-backdrop" src={art.backdrop} alt="" draggable={false} />
+          <div className="menu-shade" />
+        </>
+      )}
       {featured && <Art id={featured} className="menu-art" />}
       <Currencies profile={profile} />
       <ProfileBadge profile={profile} onOpen={onProfile} />
       <div className="menu-column">
-        <h1>Bloomdrawn</h1>
+        <div className="menu-title">
+          <h1>Bloomdrawn</h1>
+          {art.flourish && <img className="menu-flourish" src={art.flourish} alt="" draggable={false} />}
+        </div>
         <nav className="menu-list" aria-label="Main menu">
           <button className="menu-item" aria-expanded={run ? open === 'expedition' : undefined} onClick={() => (run ? toggle('expedition') : startNew(null))}>
             Expedition

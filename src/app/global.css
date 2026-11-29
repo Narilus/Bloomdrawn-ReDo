@@ -2042,6 +2042,33 @@ kbd {
     linear-gradient(90deg, #170f13 0%, var(--charcoal-plum) 55%, #24171f 100%);
 }
 
+/* A painted backdrop, shaded on the left so the name and menu stay clear. */
+.menu-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(18, 11, 16, 0.82) 0%, rgba(18, 11, 16, 0.55) 30%, rgba(18, 11, 16, 0) 55%);
+  pointer-events: none;
+}
+
+.menu-title {
+  display: grid;
+  justify-items: center;
+}
+
+.menu-flourish {
+  width: 620px;
+  margin-top: -6px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
+
 .menu-art {
   position: absolute;
   right: 60px;

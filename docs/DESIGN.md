@@ -462,6 +462,14 @@ The reference set is the four OpenAI concepts from the earlier builds (the garde
 
 > Painterly gothic fantasy overlay for a board-game floor tile, fine linework and crisp edges, seen from directly above with no perspective. Only the marks themselves on a transparent background, spread across the square from edge to edge, so the game can lay them over any floor. No floor, no ground texture, no loose objects, no people, no faces, no figures, no text, no letters, no logos, no border, no frame.
 
+**Title scene stem**, used instead of the prompt stem for the title screen's backdrop (M6.11; owner, 29 Nov: one painted scene behind the name, the menu and the team's front character). The menu sits on the left and the character stands right of centre, so the scene keeps its left side dark and quiet. The brief gives the place, its materials and colours:
+
+> Painterly gothic fantasy illustration for a game's title screen, fine linework and crisp edges, a wide landscape picture of a place seen in depth. The left half is darker, quieter and low in detail, fading into deep plum and charcoal shadow; the scene's light and its focal point lie right of centre and further back, with open level ground in the right half's foreground. Soft vignette. Flesh-coloured vines with visible muscle striation, flowers whose petals are skin with fine veins, blush and ivory petals glowing pink and lilac as the main light source. The glow is soft, with no glints or points of light; everything is solid and opaque. Antique gold filigree accents where they fit. No people, no faces, no figures, no text, no letters, no logos, no border, no frame.
+
+**Title flourish stem**, used instead of the prompt stem for the ornament under the game's name on the title screen (M6.11; owner, 29 Nov). The game writes the name in its own lettering and sets the ornament beneath it. The brief gives the ornament, its materials and colours:
+
+> Painterly gothic fantasy ornament for a game's title, fine linework and crisp edges, lit softly from the upper left. One single wide ornament and nothing else, about four times as wide as it is tall, symmetric left to right, centred with wide empty margin on every side. A bold, simple silhouette with fine detail inside it. Antique gold filigree accents. The ornament is solid and opaque, with no glints or points of light. No panel, no frame behind it, no scenery, no faces, no figures, no text, no letters, no logos.
+
 **Never in any prompt or image:** starfields, galaxies or nebulae; underwater scenes, fish, coral or shells; crystal sparkle; neon; glitch effects; fractals or mirrors; any text baked into the image (all words are added by the game).
 
 ### Content warnings

@@ -69,7 +69,16 @@ const USAGE = `Usage:
       round of symbol options on a floor (art/cut/map-icons.png), in the game's own map gallery
   npm run art -- pick <raw.png> --map <floor-band<N>|kind|party|cracks>
       A floor squared to 1024px as WebP -> src/assets/map/floor-band<N>.webp, a symbol cut out and fitted
-      in a square -> src/assets/map/<kind>.png, or the cracks overlay at 512px -> src/assets/map/cracks.png`;
+      in a square -> src/assets/map/<kind>.png, or the cracks overlay at 512px -> src/assets/map/cracks.png
+  npm run art -- gen title-backdrop --stem title [--n 4]   |   gen title-flourish --stem flourish [--n 4]
+      The title screen's backdrop, wide and opaque, or the ornament under the name, on a transparent
+      canvas, from art/briefs/title-<part>.txt -> art/raw/title-<part>/
+  npm run art -- titles <raw.png...>
+      The title screen with each option in it (a flourish on the first backdrop given, and the reverse)
+      -> art/cut/title-<option>.png
+  npm run art -- pick <raw.png> --title <backdrop|flourish>
+      The backdrop framed to 1920×1080 as WebP -> src/assets/title/backdrop.webp, or the flourish cut out
+      and trimmed -> src/assets/title/flourish.png`;
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -89,6 +98,7 @@ async function main() {
       transcend: { type: 'string' },
       card: { type: 'boolean', default: false },
       map: { type: 'string' },
+      title: { type: 'string' },
     },
   });
   const [command, ...rest] = positionals;
@@ -96,11 +106,11 @@ async function main() {
     const background = values.bg as Background;
     if (!['transparent', 'blue', 'green'].includes(background)) throw new Error(`--bg must be transparent, blue or green`);
     const stem = STEMS[values.stem as keyof typeof STEMS];
-    if (!stem) throw new Error('--stem must be battle, enemy, icon, scene, portrait, ornament, card, floor, mapicon or overlay');
+    if (!stem) throw new Error('--stem must be battle, enemy, icon, scene, portrait, ornament, card, floor, mapicon, overlay, title or flourish');
     if (values.ref && values.like) throw new Error('--ref and --like are different references; give one');
-    const shape = values.stem === 'scene' || values.stem === 'card' ? 'landscape' : values.stem === 'portrait' || values.stem === 'ornament' || values.stem === 'floor' || values.stem === 'overlay' ? 'square' : 'sprite';
-    // Ornament is a kit of pieces cut apart by their transparency, and an overlay lies over a floor, so both are always transparent.
-    const kept = shape === 'sprite' ? background : values.stem === 'ornament' || values.stem === 'overlay' ? 'transparent' : undefined;
+    const shape = values.stem === 'scene' || values.stem === 'card' || values.stem === 'title' || values.stem === 'flourish' ? 'landscape' : values.stem === 'portrait' || values.stem === 'ornament' || values.stem === 'floor' || values.stem === 'overlay' ? 'square' : 'sprite';
+    // Ornament is a kit of pieces cut apart by their transparency, an overlay lies over a floor and a flourish over the backdrop, so all three are always transparent.
+    const kept = shape === 'sprite' ? background : values.stem === 'ornament' || values.stem === 'overlay' || values.stem === 'flourish' ? 'transparent' : undefined;
     // With the ornament stem, an attached image is the frame kit a new piece joins.
     const refKind = values.stem === 'ornament' ? ('set' as const) : ('style' as const);
     const reference = values.like ? { path: values.like, kind: 'likeness' as const } : values.ref ? { path: values.ref, kind: refKind } : undefined;
@@ -111,6 +121,10 @@ async function main() {
     await cards(rest);
   } else if (command === 'maptiles' && rest.length > 0) {
     await maptiles(rest);
+  } else if (command === 'titles' && rest.length > 0) {
+    await titles(rest);
+  } else if (command === 'pick' && rest[0] && values.title) {
+    pickTitle(rest[0], values.title);
   } else if (command === 'pick' && rest[0] && values.map) {
     pickMap(rest[0], values.map);
   } else if (command === 'pick' && rest[0] && values.card) {
@@ -140,7 +154,7 @@ async function main() {
 }
 
 /** The DESIGN.md stem each `--stem` names. */
-const STEMS = { battle: 'Battle sprite stem', enemy: 'Enemy sprite stem', icon: 'Weapon icon stem', scene: 'Prompt stem', portrait: 'Prompt stem', ornament: 'Ornament stem', card: 'Card art stem', floor: 'Map floor stem', mapicon: 'Map icon stem', overlay: 'Map overlay stem' } as const;
+const STEMS = { battle: 'Battle sprite stem', enemy: 'Enemy sprite stem', icon: 'Weapon icon stem', scene: 'Prompt stem', portrait: 'Prompt stem', ornament: 'Ornament stem', card: 'Card art stem', floor: 'Map floor stem', mapicon: 'Map icon stem', overlay: 'Map overlay stem', title: 'Title scene stem', flourish: 'Title flourish stem' } as const;
 
 /** `background` is absent for a scene: opaque and wide. */
 type Shape = 'sprite' | 'landscape' | 'square';
@@ -514,6 +528,56 @@ function pickMap(file: string, name: string) {
 
 /** A floor is drawn about 440px across (4.5 hexes); 1024 covers 2× screens. */
 const FLOOR = 1024;
+
+/** The flourish is shown about 700px wide; this covers larger screens. */
+const FLOURISH_WIDTH = 1400;
+
+/** A flourish cut out of its canvas, trimmed and brought down to FLOURISH_WIDTH. */
+function flourish(file: string): Rgba {
+  const image = cutout(readPng(file));
+  return image.width > FLOURISH_WIDTH ? scaleArea(image, FLOURISH_WIDTH, Math.round((image.height * FLOURISH_WIDTH) / image.width)) : image;
+}
+
+/** The title screen with each option in it: each backdrop under the first flourish given, each flourish over the first backdrop. */
+async function titles(files: string[]) {
+  const backdrops: string[] = [];
+  const flourishes: [name: string, url: string][] = [];
+  for (const file of files) {
+    const name = basename(file, '.png');
+    if (/^title-backdrop-\d+$/.test(name)) backdrops.push(name);
+    else if (/^title-flourish-\d+$/.test(name)) {
+      const out = join('art/cut', basename(dirname(file)), `${name}.png`);
+      save(join(ROOT, out), flourish(file));
+      flourishes.push([name, `/${out}`]);
+    } else throw new Error(`${file} is not a title backdrop (title-backdrop-NN.png) or flourish (title-flourish-NN.png)`);
+  }
+  const url = (name: string) => `/${relative(ROOT, resolve(files.find((f) => basename(f, '.png') === name)!))}`;
+  const query = (backdrop: string | undefined, flourishUrl: string | undefined) =>
+    ['title', ...(backdrop ? [`backdrop=${encodeURIComponent(url(backdrop))}`] : []), ...(flourishUrl ? [`flourish=${encodeURIComponent(flourishUrl)}`] : [])].join('&');
+  const shots: [string, string][] = [
+    ...backdrops.map((name): [string, string] => [query(name, flourishes[0]?.[1]), name]),
+    ...flourishes.map(([name, out]): [string, string] => [query(backdrops[0], out), name]),
+  ];
+  await shootGallery(shots, '.main-menu');
+}
+
+/** The owner's pick of the title screen's backdrop or flourish. */
+function pickTitle(file: string, part: string) {
+  if (part === 'flourish') {
+    save(join(ROOT, 'src/assets/title/flourish.png'), flourish(file));
+    return;
+  }
+  if (part !== 'backdrop') throw new Error('--title must be backdrop or flourish');
+  const scratch = mkdtempSync(join(tmpdir(), 'title-'));
+  const png = join(scratch, 'backdrop.png');
+  writePng(png, frame(readPng(file)));
+  const out = join(ROOT, 'src/assets/title/backdrop.webp');
+  mkdirSync(dirname(out), { recursive: true });
+  const run = spawnSync('ffmpeg', ['-nostdin', '-y', '-loglevel', 'error', '-i', png, '-c:v', 'libwebp', '-quality', '88', out], { stdio: 'inherit' });
+  rmSync(scratch, { recursive: true, force: true });
+  if (run.status !== 0) throw new Error('ffmpeg failed');
+  console.log(`${relative(ROOT, out)} (from ${relative(ROOT, file)})`);
+}
 
 /** Each query (`cards&…`, `maptiles&…`) photographed from the dev build's gallery once `ready` shows, into art/cut/<sheet>.png. */
 async function shootGallery(shots: [query: string, sheet: string][], ready = '.card-gallery-option') {
