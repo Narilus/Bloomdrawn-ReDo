@@ -103,6 +103,9 @@ export function LabyrinthMap({ board, depth, busy, boss, onPick }: Props) {
 const FLOOR_SPAN = 4.5;
 const FLOOR_SIZE = SQRT3 * SIZE * FLOOR_SPAN;
 const HEX_CLIP = 'hex-clip';
+/** The warm light on the party's tile, and the lantern's glow around it. */
+const LIT = 'hex-lit';
+const GLOW = 'lantern-glow';
 
 interface TileProps {
   at: string;
@@ -128,7 +131,7 @@ export function HexTile({ at, shown, floor, classes, x, y, paid, current, step, 
   // The slab is a pattern fill, not a clipped image, so the tile's box (where a pointer or a test aims) is its hex.
   const pattern = `slab-${useId().replace(/:/g, '')}`;
   return (
-    <g className={classes} transform={`translate(${x} ${y})`} onPointerEnter={onPointerEnter} onClick={onClick} data-tile={at} data-kind={shown}>
+    <g className={current ? `${classes} current` : classes} transform={`translate(${x} ${y})`} onPointerEnter={onPointerEnter} onClick={onClick} data-tile={at} data-kind={shown}>
       {floor && (
         <>
           <defs>
@@ -144,6 +147,8 @@ export function HexTile({ at, shown, floor, classes, x, y, paid, current, step, 
           <image href={cracks} x={-SIZE} y={-SIZE} width={SIZE * 2} height={SIZE * 2} transform={`rotate(${cut.turn * 60})`} />
         </g>
       )}
+      {/* The party's own tile is lit by its lantern. */}
+      {floor && current && <polygon className="hex-lit" points={corners(SIZE * 0.94)} fill={`url(#${LIT})`} />}
       <polygon className="hex-shape" points={corners(SIZE * 0.94)} />
       {floor && <polygon className="hex-bevel" points={corners(SIZE * 0.86)} />}
       {icon && !current && (
@@ -169,22 +174,32 @@ export function HexTile({ at, shown, floor, classes, x, y, paid, current, step, 
 /** The emblem disc's radius. */
 const EMBLEM = SIZE * 0.46;
 
-/** The clip each slab of floor is cut with; once per map. */
+/** The clip each slab of floor is cut with and the lantern's light; once per map. */
 export function HexDefs() {
   return (
     <defs>
       <clipPath id={HEX_CLIP}>
         <polygon points={corners(SIZE * 0.94)} />
       </clipPath>
+      <radialGradient id={LIT}>
+        <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.5" />
+        <stop offset="1" stopColor="#ffb870" stopOpacity="0.16" />
+      </radialGradient>
+      <radialGradient id={GLOW}>
+        <stop offset="0" stopColor="#ffd08a" stopOpacity="0.55" />
+        <stop offset="0.35" stopColor="#f0a860" stopOpacity="0.22" />
+        <stop offset="1" stopColor="#e09050" stopOpacity="0" />
+      </radialGradient>
     </defs>
   );
 }
 
-/** The party: its painted marker, or a drawn token. */
+/** The party: its painted marker in a pool of its own light, or a drawn token. */
 export function PartyToken({ x, y }: { x: number; y: number }) {
   const marker = useContext(MapArtContext).icon('party');
   return (
     <g className="party-token" transform={`translate(${x} ${y})`}>
+      {marker && <circle className="lantern-glow" r={SIZE * 2.4} fill={`url(#${GLOW})`} />}
       {marker ? <image href={marker} x={-SIZE * 0.62} y={-SIZE * 0.8} width={SIZE * 1.24} height={SIZE * 1.24} /> : <circle r={SIZE * 0.42} />}
     </g>
   );

@@ -1623,7 +1623,20 @@ kbd {
 .hex-collapsing .emblem circle { fill: #3e1218; }
 .emblem.paid { opacity: 0.45; }
 
-.party-token image { filter: drop-shadow(0 0 8px rgba(242, 196, 196, 0.6)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.7)); }
+.party-token image { filter: drop-shadow(0 0 10px rgba(255, 200, 130, 0.75)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.7)); }
+/* The party's tile is lit and gold-rimmed, and the lantern throws a soft, slowly flickering light. */
+.has-floor .hex.current .hex-shape { stroke: var(--antique-gold); stroke-width: 5; }
+.hex-lit { pointer-events: none; mix-blend-mode: screen; }
+.lantern-glow { mix-blend-mode: screen; animation: lantern-flicker 2.8s ease-in-out infinite alternate; }
+@keyframes lantern-flicker {
+  0% { opacity: 1; }
+  40% { opacity: 0.82; }
+  55% { opacity: 0.94; }
+  100% { opacity: 0.86; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lantern-glow { animation: none; }
+}
 
 .hex.on-route polygon {
   stroke: var(--blush);
@@ -1653,7 +1666,7 @@ kbd {
   pointer-events: none;
 }
 
-.party-token circle {
+.party-token circle:not(.lantern-glow) {
   fill: var(--petal-ivory);
   stroke: var(--antique-gold);
   stroke-width: 4;
