@@ -292,6 +292,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Title screen (owner, 29 Nov): one painted scene behind the main menu, the team's front character kept as her battle sprite, and a painted gold flourish under the typed name.
 - Title art picked (owner, 29 Nov): backdrop 02 (the overgrown gate at dusk) and flourish 02.
 - Banner screens (owner, 29 Nov): a painted backdrop per Domain behind both banners, chosen by the Focus's Domain; the weapon banner keeps its card and the faded wielder; no art for the results.
+- Banner art picked (owner, 29 Nov): Flesh 03 (the infirmary chapel), Rapture 03 (the candlelit sanctum), Spirit 03 (the shrine hall), Unbound 04 (the wardens' lodge).
 
 ## Open
 - Gear at launch or later (recommendation: later).
