@@ -293,6 +293,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Title art picked (owner, 29 Nov): backdrop 02 (the overgrown gate at dusk) and flourish 02.
 - Banner screens (owner, 29 Nov): a painted backdrop per Domain behind both banners, chosen by the Focus's Domain; the weapon banner keeps its card and the faded wielder; no art for the results.
 - Banner art picked (owner, 29 Nov): Flesh 03 (the infirmary chapel), Rapture 03 (the candlelit sanctum), Spirit 03 (the shrine hall), Unbound 04 (the wardens' lodge).
+- Inventory item icons (owner, 29 Nov): every item gets a painted icon; the builder makes and picks them, each logical for its item, with no four-option rounds.
 
 ## Open
 - Gear at launch or later (recommendation: later).

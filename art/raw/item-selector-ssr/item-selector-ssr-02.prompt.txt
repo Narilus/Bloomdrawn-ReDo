@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a22695-bea9-7f42-9a93-a25d9aafedaa
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+A folded parchment letter of invitation, its edges gilded antique gold, tied with a narrow gold ribbon and sealed at the centre with a large blush-pink wax seal pressed with a five-petal flower, a single fresh blush petal tucked under the ribbon. Parchment cream, antique gold and blush pink palette.
+
+Background: fully transparent.

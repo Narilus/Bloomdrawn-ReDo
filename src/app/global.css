@@ -2452,6 +2452,11 @@ kbd {
   color: var(--antique-gold);
 }
 
+/* A painted item icon (M6.11) fills the glyph's square. */
+.item-art {
+  object-fit: contain;
+}
+
 .item-bloom,
 .item-poison {
   color: var(--flesh-pink);

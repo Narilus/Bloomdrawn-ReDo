@@ -4,7 +4,7 @@ import { BLOOM, plural, runBanking, type Profile } from '../game/profile.ts';
 import { levelProgress, unclaimed } from '../game/profileLevel.ts';
 import type { RunSave } from '../save/run.ts';
 import { titleArt } from '../stage/titleArt.ts';
-import { Icon } from './icons.tsx';
+import { ItemIcon } from './ItemIcon.tsx';
 import { Banking, DEF } from './Labyrinth.tsx';
 import { Art } from './Roster.tsx';
 import type { Boot } from './saves.ts';
@@ -16,15 +16,15 @@ import type { Boot } from './saves.ts';
 /** Ducats and Purified Blooms (or just one) as icons and numbers, each named in a tooltip, top right; Pollen beside them where it's spent (the Shop). */
 export function Currencies({ profile, only, pollen = false }: { profile: Profile; only?: 'ducat' | 'bloom'; pollen?: boolean }) {
   const counts = [
-    ...(pollen ? [{ icon: 'pollen', name: 'Pollen', n: profile.items?.pollen ?? 0 }] : []),
-    { icon: 'ducat', name: 'Ducats', n: profile.items?.money ?? 0 },
-    { icon: 'bloom', name: `${BLOOM}s`, n: profile.pulls },
+    ...(pollen ? [{ id: 'pollen', icon: 'pollen', name: 'Pollen', n: profile.items?.pollen ?? 0 }] : []),
+    { id: 'money', icon: 'ducat', name: 'Ducats', n: profile.items?.money ?? 0 },
+    { id: 'pulls', icon: 'bloom', name: `${BLOOM}s`, n: profile.pulls },
   ].filter((c) => !only || c.icon === only);
   return (
     <div className="currencies">
-      {counts.map(({ icon, name, n }) => (
+      {counts.map(({ id, icon, name, n }) => (
         <p key={icon} className={`currency currency-${icon}`} data-tip={name} tabIndex={0}>
-          <Icon name={icon === 'pollen' ? ITEMS.pollen!.icon : icon} />
+          <ItemIcon id={id} icon={icon === 'pollen' ? ITEMS.pollen!.icon : icon} />
           <span className="sr-only">{name}</span>
           <strong>{n.toLocaleString('en-GB')}</strong>
         </p>

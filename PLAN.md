@@ -447,6 +447,8 @@ _Title screen next (owner, 29 Nov): one painted backdrop behind the main menu, s
 
 _Banner screens next (owner, 29 Nov): a painted backdrop per Domain behind both banners, chosen by the Focus's Domain (on the weapon banner, the Domain of the weapon's wielder), shaded on the left and along the bottom; the weapon banner keeps its card and the faded wielder, and the results get no art of their own (`src/stage/bannerArt.ts`, `src/assets/banners/`). Without art the screen keeps its drawn glow. Four options per Domain made 29 Nov (`art/raw/banner-<domain>/`), photographed in the character banner by `npm run art -- banners`. Picked 29 Nov: Flesh 03, Rapture 03, Spirit 03, Unbound 04; `bannerArt.test.ts` fails if any character's Domain lacks one. The banner screens are done._
 
+_Inventory item icons (owner, 29 Nov: overlooked; the builder makes and picks them, logical for each item): a painted icon for each of the eleven items, Purified Blooms included, in the style of the weapon icons, shown in the inventory and the currencies top right (`src/app/ItemIcon.tsx`, `src/assets/items/`). Each has two options (`art/raw/item-<name>/`): the coins are stamped with a five-petal flower, the Pollen is a linen pouch spilling pollen, the Memories are lockets holding a pressed petal (Faint pewter, Clear silver, Vivid gold with a whole rose), and the materials match their names (a stitched skin sac, a ribboned tendril, a porcelain shrine shard, a brass warden's badge); the SSR Selector is a sealed letter of invitation. `ItemIcon.test.ts` fails if an item lacks one._
+
 ### M6.12 Balance
 A pass with the lab and the owner over depths, Trials and weapons.
 

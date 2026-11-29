@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a22695-2e50-7010-ad53-d245d789ddd3
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+A small drawstring pouch of undyed cream linen, tied at the neck with brown cord, tipped on its side with a soft heap of fine pale warm yellow pollen powder spilling out of its mouth. The powder is matte and dusty, like flour, in one soft pile. Cream, pale butter yellow and warm brown palette.
+
+Background: fully transparent.

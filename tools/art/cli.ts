@@ -79,6 +79,9 @@ const USAGE = `Usage:
   npm run art -- pick <raw.png> --title <backdrop|flourish>
       The backdrop framed to 1920×1080 as WebP -> src/assets/title/backdrop.webp, or the flourish cut out
       and trimmed -> src/assets/title/flourish.png
+  npm run art -- gen item-<name> --stem icon [--n 2]   then   pick <raw.png> --item
+      An inventory item's icon, from art/briefs/item-<name>.txt -> src/assets/items/<name>.png (<name> is the
+      item ID with "-" for its ".", e.g. memory-faint; bloom is the Purified Blooms)
   npm run art -- gen banner-<domain> --stem banner [--n 4]
       A banner screen's backdrop for the Focus's Domain (flesh, rapture, spirit or unbound), wide and opaque,
       from art/briefs/banner-<domain>.txt -> art/raw/banner-<domain>/
@@ -107,6 +110,7 @@ async function main() {
       map: { type: 'string' },
       title: { type: 'string' },
       banner: { type: 'string' },
+      item: { type: 'boolean', default: false },
     },
   });
   const [command, ...rest] = positionals;
@@ -131,6 +135,8 @@ async function main() {
     await maptiles(rest);
   } else if (command === 'titles' && rest.length > 0) {
     await titles(rest);
+  } else if (command === 'pick' && rest[0] && values.item) {
+    pickItem(rest[0]);
   } else if (command === 'banners' && rest.length > 0) {
     await banners(rest);
   } else if (command === 'pick' && rest[0] && values.banner) {
@@ -262,6 +268,13 @@ function pick(file: string, icon = false) {
   const name = `${basename(dirname(file))}.png`;
   if (icon) save(join(ROOT, 'src/assets/weapons', name), iconise(cutout(readPng(file))));
   else save(join(ROOT, 'src/assets/battle', name), standardise(cutout(readPng(file))));
+}
+
+/** The owner's pick of an inventory item's icon, from art/raw/item-<name>/ to src/assets/items/<name>.png. */
+function pickItem(file: string) {
+  const folder = basename(dirname(file));
+  if (!folder.startsWith('item-')) throw new Error(`${file} is not an item icon (art/raw/item-<name>/)`);
+  save(join(ROOT, 'src/assets/items', `${folder.slice('item-'.length)}.png`), iconise(cutout(readPng(file))));
 }
 
 /** A background framed to 1920×1080 and stored as WebP (a PNG that size is several megabytes). */

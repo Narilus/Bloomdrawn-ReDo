@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a22694-fd0b-75d0-abad-82d7c8295111
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+A short stack of five thick antique gold coins, the top one lying flat and tilted toward the viewer, stamped with a raised five-petal flower inside a beaded rim, worn smooth at the edges, one coin leaning against the stack. Antique gold and dark brass palette, with deep brown shading.
+
+Background: fully transparent.

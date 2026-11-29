@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a22693-1e66-74f3-8844-e22cc9946c8c
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+A jagged broken shard of an ash-grey glazed porcelain shrine plaque, gold leaf along its cracked edges, a torn scrap of a red-and-white paper talisman still stuck across it, a small pale gold flame burning on its top edge. Matte glaze, not glass. Ash grey, gold leaf, smoke lavender and red palette.
+
+Background: fully transparent.

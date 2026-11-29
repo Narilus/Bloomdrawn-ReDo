@@ -6,7 +6,7 @@ import type { SelectResult } from '../game/gacha.ts';
 import { BLOOM, type Profile } from '../game/profile.ts';
 import { SSR_SELECTOR } from '../game/profileLevel.ts';
 import { MAX_STEP, presetsWith, SALVAGE, type WeaponResult } from '../game/weapons.ts';
-import { Icon } from './icons.tsx';
+import { ItemIcon } from './ItemIcon.tsx';
 import { Currencies } from './MainMenu.tsx';
 import { selectedText, SelectorPicker } from './Profile.tsx';
 import { SideList } from './SideList.tsx';
@@ -90,7 +90,7 @@ export function Inventory({ profile: initial, onSelect, onReinforce, onSalvage, 
             {entries.map((e) => (
               <li key={e.id}>
                 <button className={`inventory-item${e.n === 0 ? ' none' : ''}`} aria-pressed={e.id === shown?.id} aria-label={`${e.name}: ${e.n.toLocaleString('en-GB')}${e.flag && e.n > 0 ? ', ready to use' : ''}`} onClick={() => setChosen(e.id)}>
-                  <Icon name={e.icon} className={`item-icon item-${e.icon}`} />
+                  <ItemIcon id={e.id} icon={e.icon} className={`item-icon item-${e.icon}`} />
                   <span className="inventory-name">{e.name}</span>
                   <strong>{e.n.toLocaleString('en-GB')}</strong>
                   {e.flag && e.n > 0 && (
@@ -104,7 +104,7 @@ export function Inventory({ profile: initial, onSelect, onReinforce, onSalvage, 
           </ul>
           {shown && (
             <aside className="inventory-detail" aria-label="Item">
-              <Icon name={shown.icon} className={`item-icon item-${shown.icon}`} />
+              <ItemIcon id={shown.id} icon={shown.icon} className={`item-icon item-${shown.icon}`} />
               <h3>{shown.name}</h3>
               <p className="inventory-held">Held: {shown.n.toLocaleString('en-GB')}</p>
               <p>{shown.text}</p>
