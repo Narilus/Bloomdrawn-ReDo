@@ -291,6 +291,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - The party stands out on the map (owner, 29 Nov): its tile is lit warm with a gold rim, and the lantern throws a soft amber light over the tiles around it that flickers slowly (still when the system asks for reduced motion). The lantern alone read poorly.
 - Title screen (owner, 29 Nov): one painted scene behind the main menu, the team's front character kept as her battle sprite, and a painted gold flourish under the typed name.
 - Title art picked (owner, 29 Nov): backdrop 02 (the overgrown gate at dusk) and flourish 02.
+- Banner screens (owner, 29 Nov): a painted backdrop per Domain behind both banners, chosen by the Focus's Domain; the weapon banner keeps its card and the faded wielder; no art for the results.
 
 ## Open
 - Gear at launch or later (recommendation: later).

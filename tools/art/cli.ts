@@ -78,7 +78,14 @@ const USAGE = `Usage:
       -> art/cut/title-<option>.png
   npm run art -- pick <raw.png> --title <backdrop|flourish>
       The backdrop framed to 1920×1080 as WebP -> src/assets/title/backdrop.webp, or the flourish cut out
-      and trimmed -> src/assets/title/flourish.png`;
+      and trimmed -> src/assets/title/flourish.png
+  npm run art -- gen banner-<domain> --stem banner [--n 4]
+      A banner screen's backdrop for the Focus's Domain (flesh, rapture, spirit or unbound), wide and opaque,
+      from art/briefs/banner-<domain>.txt -> art/raw/banner-<domain>/
+  npm run art -- banners <raw.png...>
+      The character banner with each option behind a Focus of its Domain -> art/cut/banner-<domain>-NN.png
+  npm run art -- pick <raw.png> --banner <domain>
+      The backdrop framed to 1920×1080 as WebP -> src/assets/banners/<domain>.webp`;
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -99,6 +106,7 @@ async function main() {
       card: { type: 'boolean', default: false },
       map: { type: 'string' },
       title: { type: 'string' },
+      banner: { type: 'string' },
     },
   });
   const [command, ...rest] = positionals;
@@ -106,9 +114,9 @@ async function main() {
     const background = values.bg as Background;
     if (!['transparent', 'blue', 'green'].includes(background)) throw new Error(`--bg must be transparent, blue or green`);
     const stem = STEMS[values.stem as keyof typeof STEMS];
-    if (!stem) throw new Error('--stem must be battle, enemy, icon, scene, portrait, ornament, card, floor, mapicon, overlay, title or flourish');
+    if (!stem) throw new Error('--stem must be battle, enemy, icon, scene, portrait, ornament, card, floor, mapicon, overlay, title, flourish or banner');
     if (values.ref && values.like) throw new Error('--ref and --like are different references; give one');
-    const shape = values.stem === 'scene' || values.stem === 'card' || values.stem === 'title' || values.stem === 'flourish' ? 'landscape' : values.stem === 'portrait' || values.stem === 'ornament' || values.stem === 'floor' || values.stem === 'overlay' ? 'square' : 'sprite';
+    const shape = values.stem === 'scene' || values.stem === 'card' || values.stem === 'title' || values.stem === 'flourish' || values.stem === 'banner' ? 'landscape' : values.stem === 'portrait' || values.stem === 'ornament' || values.stem === 'floor' || values.stem === 'overlay' ? 'square' : 'sprite';
     // Ornament is a kit of pieces cut apart by their transparency, an overlay lies over a floor and a flourish over the backdrop, so all three are always transparent.
     const kept = shape === 'sprite' ? background : values.stem === 'ornament' || values.stem === 'overlay' || values.stem === 'flourish' ? 'transparent' : undefined;
     // With the ornament stem, an attached image is the frame kit a new piece joins.
@@ -123,6 +131,10 @@ async function main() {
     await maptiles(rest);
   } else if (command === 'titles' && rest.length > 0) {
     await titles(rest);
+  } else if (command === 'banners' && rest.length > 0) {
+    await banners(rest);
+  } else if (command === 'pick' && rest[0] && values.banner) {
+    pickBanner(rest[0], values.banner);
   } else if (command === 'pick' && rest[0] && values.title) {
     pickTitle(rest[0], values.title);
   } else if (command === 'pick' && rest[0] && values.map) {
@@ -154,7 +166,7 @@ async function main() {
 }
 
 /** The DESIGN.md stem each `--stem` names. */
-const STEMS = { battle: 'Battle sprite stem', enemy: 'Enemy sprite stem', icon: 'Weapon icon stem', scene: 'Prompt stem', portrait: 'Prompt stem', ornament: 'Ornament stem', card: 'Card art stem', floor: 'Map floor stem', mapicon: 'Map icon stem', overlay: 'Map overlay stem', title: 'Title scene stem', flourish: 'Title flourish stem' } as const;
+const STEMS = { battle: 'Battle sprite stem', enemy: 'Enemy sprite stem', icon: 'Weapon icon stem', scene: 'Prompt stem', portrait: 'Prompt stem', ornament: 'Ornament stem', card: 'Card art stem', floor: 'Map floor stem', mapicon: 'Map icon stem', overlay: 'Map overlay stem', title: 'Title scene stem', flourish: 'Title flourish stem', banner: 'Banner scene stem' } as const;
 
 /** `background` is absent for a scene: opaque and wide. */
 type Shape = 'sprite' | 'landscape' | 'square';
@@ -568,10 +580,14 @@ function pickTitle(file: string, part: string) {
     return;
   }
   if (part !== 'backdrop') throw new Error('--title must be backdrop or flourish');
-  const scratch = mkdtempSync(join(tmpdir(), 'title-'));
+  backdrop(file, join(ROOT, 'src/assets/title/backdrop.webp'));
+}
+
+/** A painted scene framed to 1920×1080 and stored as WebP. */
+function backdrop(file: string, out: string) {
+  const scratch = mkdtempSync(join(tmpdir(), 'backdrop-'));
   const png = join(scratch, 'backdrop.png');
   writePng(png, frame(readPng(file)));
-  const out = join(ROOT, 'src/assets/title/backdrop.webp');
   mkdirSync(dirname(out), { recursive: true });
   const run = spawnSync('ffmpeg', ['-nostdin', '-y', '-loglevel', 'error', '-i', png, '-c:v', 'libwebp', '-quality', '88', out], { stdio: 'inherit' });
   rmSync(scratch, { recursive: true, force: true });
@@ -579,8 +595,41 @@ function pickTitle(file: string, part: string) {
   console.log(`${relative(ROOT, out)} (from ${relative(ROOT, file)})`);
 }
 
-/** Each query (`cards&…`, `maptiles&…`) photographed from the dev build's gallery once `ready` shows, into art/cut/<sheet>.png. */
-async function shootGallery(shots: [query: string, sheet: string][], ready = '.card-gallery-option') {
+/** A banner character of each Domain, to stand in front of that Domain's backdrop options. */
+const BANNER_FOCUS: Record<string, string> = { flesh: 'Virelle', rapture: 'Isadora', spirit: 'Kibane', unbound: 'Hester' };
+
+/** The character banner with each backdrop option behind a Focus of its Domain. */
+async function banners(files: string[]) {
+  const shots: Shot[] = files.map((file) => {
+    const name = basename(file, '.png');
+    const domain = /^banner-(flesh|rapture|spirit|unbound)-\d+$/.exec(name)?.[1];
+    if (!domain) throw new Error(`${file} is not a banner backdrop (banner-<domain>-NN.png)`);
+    const focus = BANNER_FOCUS[domain] as string;
+    return [
+      `bannerbg=${encodeURIComponent(`/${relative(ROOT, resolve(file))}`)}`,
+      name,
+      async (page) => {
+        await page.getByRole('button', { name: 'Banners' }).click();
+        await page.getByRole('button', { name: 'Character banner' }).click();
+        await page.getByRole('button', { name: 'Switch' }).click();
+        await page.getByRole('button', { name: focus, exact: true }).click();
+      },
+    ];
+  });
+  await shootGallery(shots, '.main-menu', '.banner-screen');
+}
+
+/** The owner's pick of a Domain's banner backdrop. */
+function pickBanner(file: string, domain: string) {
+  if (!BANNER_FOCUS[domain]) throw new Error('--banner must be flesh, rapture, spirit or unbound');
+  backdrop(file, join(ROOT, `src/assets/banners/${domain}.webp`));
+}
+
+/** A page to photograph: its query, its sheet's name and, if the view needs clicks to reach, what to click. */
+type Shot = [query: string, sheet: string, prepare?: (page: import('playwright').Page) => Promise<void>];
+
+/** Each query (`cards&…`, `maptiles&…`) photographed from the dev build's gallery once `ready` shows (and, after any clicks, `shown`), into art/cut/<sheet>.png. */
+async function shootGallery(shots: Shot[], ready = '.card-gallery-option', shown = ready) {
   const port = 5181;
   const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
   try {
@@ -593,9 +642,13 @@ async function shootGallery(shots: [query: string, sheet: string][], ready = '.c
     const { chromium } = await import('playwright');
     const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] });
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-    for (const [query, sheet] of shots) {
+    for (const [query, sheet, prepare] of shots) {
       await page.goto(`${url}?${query}`);
       await page.waitForSelector(ready);
+      if (prepare) {
+        await prepare(page);
+        await page.waitForSelector(shown);
+      }
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(300);
       const out = join(ROOT, 'art/cut', `${sheet}.png`);

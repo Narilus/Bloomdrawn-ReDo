@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ITEM_NAMES } from '../content/items.ts';
 import { registry } from '../content/registry.ts';
 import type { BannerDef } from '../engine/index.ts';
+import { bannerArt } from '../stage/bannerArt.ts';
 import {
   FOCUS_CHANCE,
   focusOf,
@@ -105,6 +106,7 @@ export function Banner({ banner, profile: initial, onPull, onFocus, onSettings, 
   // The character on show: the Focus, or the one a signature weapon is for.
   const shown = focus ? (weapon ? weapon.signature : focus) : undefined;
   const def = shown ? registry.characters[shown] : undefined;
+  const backdrop = bannerArt(def?.domain);
   const settings = profile.weaponSettings ?? {};
   const maxed = weapon && (profile.weapons?.[weapon.id]?.step ?? 0) >= MAX_STEP;
   const history = [...(profile.gacha?.history ?? [])].reverse();
@@ -150,6 +152,12 @@ export function Banner({ banner, profile: initial, onPull, onFocus, onSettings, 
 
   return (
     <div className={`banner-screen domain-${def?.domain ?? ''}`}>
+      {backdrop && (
+        <>
+          <img className="banner-backdrop" src={backdrop} alt="" />
+          <div className="banner-shade" />
+        </>
+      )}
       <header className="banner-header">
         <h2>{banner.name} banner</h2>
       </header>
