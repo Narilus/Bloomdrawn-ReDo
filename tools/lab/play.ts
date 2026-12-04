@@ -61,7 +61,7 @@ const enemyDamage = (events: EngineEvent[], state: CombatState) =>
   events.filter((e) => e.type === 'damageDealt' && state.enemies.some((x) => x.id === e.target)).reduce((n, e) => n + (e.amount ?? 0), 0);
 
 /** The simple player: a ready ultimate, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. */
-function choose(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
+export function choose(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
   if (setup.ultimates) {
     for (const m of state.members) {
       const fire: Command = { type: 'fireUltimate', member: m.id };
@@ -119,24 +119,33 @@ export function fight(seed: number, setup: Setup, registry: Registry, options: F
 export const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 
 export interface EncounterResult {
-  /** The turn the last enemy fell, or `maxTurns` if it never did. */
+  /** The turn the last enemy fell; the turn the party fell, or `maxTurns`, if it never did. */
   turns: number;
   won: boolean;
   /** Damage the enemies dealt the party each turn, before Shield, statuses' ticks included. */
   incoming: number[];
+  /** The biggest turn's incoming damage, as a share of the party's max HP. */
+  worst: number;
+  /** Party HP lost over the fight, after Shield and net of heals, as a share of its max HP; 1 if it fell. */
+  lost: number;
+}
+
+export interface EncounterOptions {
+  level: number;
+  ascensions: number;
+  dupes: number;
+  enemyLevel: number;
+  maxTurns: number;
+  /** Each member's weapon, in party order; none if absent. */
+  weapons?: (Wielded | null)[];
 }
 
 /**
- * A real encounter, played by the simple player until it is won or `maxTurns` pass. The caller
- * gives a registry whose characters can't die, so threat is measured however long the fight runs.
+ * A real encounter from full HP with empty gauges, as a Trial is fought, played by the simple player
+ * until it is won, lost or `maxTurns` pass. A registry whose characters can't die measures threat however
+ * long the fight runs; the game's own measures what the party actually loses.
  */
-export function encounterFight(
-  seed: number,
-  setup: Setup,
-  registry: Registry,
-  enemies: EnemyEntry[],
-  options: { level: number; ascensions: number; dupes: number; enemyLevel: number; maxTurns: number },
-): EncounterResult {
+export function encounterFight(seed: number, setup: Setup, registry: Registry, enemies: EnemyEntry[], options: EncounterOptions): EncounterResult {
   const party = setup.party;
   const dupeLevels = party.map((id) => (registry.characters[id]?.dupes?.length ? options.dupes : 0));
   let state = startCombat(
@@ -147,10 +156,12 @@ export function encounterFight(
       levels: party.map(() => options.level),
       ascensions: party.map(() => options.ascensions),
       dupes: dupeLevels,
+      ...(options.weapons && { weapons: options.weapons }),
       ...(options.enemyLevel > 1 && { enemyLevel: options.enemyLevel }),
     },
     registry,
   ).state;
+  const maxHp = state.party.maxHp;
   const incoming: number[] = [];
   while (state.phase === 'player' && state.turn <= options.maxTurns) {
     const turn = state.turn;
@@ -162,5 +173,12 @@ export function encounterFight(
     state = result.state;
   }
   const won = state.outcome === 'victory';
-  return { turns: won ? state.turn : options.maxTurns, won, incoming };
+  const fell = state.outcome === 'defeat';
+  return {
+    turns: won || fell ? state.turn : options.maxTurns,
+    won,
+    incoming,
+    worst: Math.max(0, ...incoming.map((n) => n ?? 0)) / maxHp,
+    lost: fell ? 1 : Math.max(0, maxHp - state.party.hp) / maxHp,
+  };
 }

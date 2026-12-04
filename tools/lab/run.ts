@@ -1,0 +1,190 @@
+// Whole runs (M6.12; owner, 5 Dec): a Labyrinth run from the entrance to the Boss at a depth, with
+// HP, gauges, relics and the run deck carried, the Bloom clock scaling fights, Camps, Shops, Events,
+// Symptoms and Bloom nodes, for the Average and Strong builds (tools/lab/builds.ts) at party level
+// equal to the depth (40 at most). The explorer is the golden replay's (src/app/expedition.test.ts):
+// it stops on every fight and choice it finds, rests when hurt, buys the cheapest relics first, takes
+// the first open Event choice and the first card offered, and cycles a Bloom node's choices; it
+// explores until the Bloom reaches `--linger` (Flowering by default), then heads for the Boss. Fights
+// are played by the lab's simple player.
+// Targets at a depth equal to party level: Average wins 60–80%, Strong 90% or more; at Depths 45–50,
+// Average about 35% and Strong about 60%. A measuring tool, not a test.
+// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind]`.
+import { parseArgs } from 'node:util';
+import { apply, startCombat, type CombatState, type Registry, type Wielded } from '../../src/engine/index.ts';
+import { reached, stageOf, type BloomStage } from '../../src/game/bloom.ts';
+import { routeTo, stopsOn, visibleKind } from '../../src/game/board.ts';
+import {
+  buyRelic,
+  canMove,
+  cannotBuy,
+  cannotChoose,
+  cannotMend,
+  cannotRest,
+  chooseBloom,
+  chooseEvent,
+  chooseExpeditionCard,
+  chooseExpeditionRelic,
+  closeOutcome,
+  eventHere,
+  expeditionFight,
+  expeditionMaxHp,
+  finishExpeditionFight,
+  leaveTile,
+  M3_EXPEDITION,
+  mend,
+  move,
+  onBloomNode,
+  rest,
+  shopHere,
+  startExpedition,
+  takeSymptom,
+  type Expedition,
+  type Growth,
+} from '../../src/game/expedition.ts';
+import { AVERAGE, ascensionsAt, isGate, partyLevel, pct, STRONG, weaponsOf, type Build, type Party } from './builds.ts';
+import { choose, mean } from './play.ts';
+import { loadRegistry } from './registry.ts';
+
+const { values } = parseArgs({
+  options: {
+    seeds: { type: 'string', default: '5' },
+    depths: { type: 'string', default: '1,10,20,30,40,45,50' },
+    linger: { type: 'string', default: 'flowering' },
+    behind: { type: 'boolean', default: false },
+  },
+});
+const SEEDS = Number(values.seeds);
+const DEPTHS = values.depths.split(',').map(Number);
+const LINGER = values.linger as BloomStage;
+/** A fight still going after this many turns counts as lost. */
+const MAX_TURNS = 40;
+const registry: Registry = await loadRegistry();
+
+interface RunResult {
+  won: boolean;
+  /** Party HP at the Boss fight's start, as a share of max HP; undefined if it never got there. */
+  bossHp?: number;
+  /** The Bloom stage the Boss was fought at. */
+  bossStage?: string;
+  /** Where a lost run fell: the tile kind. */
+  fell?: string;
+  fights: number;
+}
+
+function fightOut(exp: Expedition, setup: Party, ultimates: boolean): CombatState {
+  let state = startCombat(expeditionFight(exp, registry), registry).state;
+  while (state.phase !== 'ended' && state.turn <= MAX_TURNS) {
+    const result = apply(state, choose(state, registry, { ...setup, ultimates }) ?? { type: 'endTurn' }, registry);
+    if (!result.ok) throw new Error(result.reason);
+    state = result.state;
+  }
+  // A fight that never ends is lost: the party can't outlast it.
+  return state.phase === 'ended' ? state : { ...state, phase: 'ended', outcome: 'defeat', party: { ...state.party, hp: 0 } };
+}
+
+/** The golden replay's choice of where to walk, but once the Bloom reaches `LINGER` the Boss comes first. */
+function destination(exp: Expedition, left: Set<string>): string | undefined {
+  const board = exp.board;
+  const done = reached(exp.clock, LINGER);
+  const wanted = (key: string): number | undefined => {
+    const kind = visibleKind(board, key);
+    const tile = board.tiles[key]!;
+    if (kind === 'boss') return done ? 0 : 2;
+    if (kind === 'unknown') return 1;
+    if (kind === 'collapsing') return 3;
+    if (done) return undefined;
+    if (kind === 'shop' || kind === 'camp') return left.has(key) ? undefined : 0;
+    return kind !== undefined && stopsOn(tile) ? 0 : undefined;
+  };
+  let best: { key: string; rank: number; steps: number } | undefined;
+  for (const key of board.seen) {
+    const rank = wanted(key);
+    const steps = rank === undefined ? undefined : routeTo(board, key)?.length;
+    if (rank === undefined || steps === undefined) continue;
+    if (!best || rank < best.rank || (rank === best.rank && steps < best.steps)) best = { key, rank, steps };
+  }
+  return best?.key;
+}
+
+function playRun(seed: number, setup: Party, growth: Growth, depth: number, ultimates: boolean): RunResult {
+  let exp = startExpedition(seed, setup.party, M3_EXPEDITION, registry.motifs, growth, depth);
+  const left = new Set<string>();
+  let blooms = 0;
+  let fights = 0;
+  const result: RunResult = { won: false, fights: 0 };
+  for (let decision = 0; decision < 600 && exp.phase !== 'won' && exp.phase !== 'lost'; decision++) {
+    const here = exp.board.at;
+    const tile = exp.board.tiles[here]!;
+    if (exp.phase === 'map' || (exp.phase === 'tile' && canMove(exp) && left.has(here))) {
+      const to = destination(exp, left);
+      if (to === undefined) throw new Error(`Seed ${seed}: nowhere left to walk.`);
+      const steps = move(exp, to, M3_EXPEDITION, registry);
+      if (!steps) throw new Error(`Seed ${seed}: no way to ${to}.`);
+      exp = steps.at(-1)!;
+    } else if (exp.phase === 'fight') {
+      if (tile.kind === 'boss') {
+        result.bossHp = exp.hp === null ? 1 : exp.hp / expeditionMaxHp(exp, registry);
+        result.bossStage = stageOf(exp.clock).name;
+      }
+      const combat = fightOut(exp, setup, ultimates);
+      fights += 1;
+      if (combat.outcome === 'defeat') result.fell = tile.kind;
+      exp = finishExpeditionFight(exp, combat, M3_EXPEDITION, registry);
+    } else if (exp.phase === 'reward') {
+      exp = exp.offeredCards[0] ? chooseExpeditionCard(exp, 0) : chooseExpeditionRelic(exp, exp.offered[0] ?? null);
+    } else if (exp.phase === 'outcome') {
+      exp = closeOutcome(exp);
+    } else if (tile.kind === 'shop') {
+      for (const offer of [...shopHere(exp)!.relics].sort((a, b) => a.price - b.price)) {
+        if (cannotBuy(exp, offer.relic) === undefined) exp = buyRelic(exp, offer.relic);
+      }
+      if (cannotMend(exp, registry) === undefined) exp = mend(exp, registry);
+      left.add(here);
+      exp = leaveTile(exp);
+    } else if (tile.kind === 'camp') {
+      if (cannotRest(exp, M3_EXPEDITION, registry) === undefined) exp = rest(exp, M3_EXPEDITION, registry);
+      else {
+        left.add(here);
+        exp = leaveTile(exp);
+      }
+    } else if (tile.kind === 'event') {
+      const event = eventHere(exp, registry)!;
+      exp = chooseEvent(exp, event.choices.findIndex((_, i) => cannotChoose(exp, i, M3_EXPEDITION, registry) === undefined), M3_EXPEDITION, registry);
+    } else if (tile.kind === 'symptom') {
+      exp = takeSymptom(exp);
+    } else if (onBloomNode(exp)) {
+      exp = chooseBloom(exp, (['fight', 'gamble', 'symptom'] as const)[blooms++ % 3]!, registry);
+    } else throw new Error(`Seed ${seed}: stuck in ${exp.phase} on ${tile.kind}.`);
+  }
+  return { ...result, won: exp.phase === 'won', fights };
+}
+
+function growthOf(build: Build, party: readonly string[], level: number, behind: boolean): Growth {
+  const all = (n: number) => Object.fromEntries(party.map((id) => [id, n]));
+  const weapons = weaponsOf(registry, build, party);
+  return {
+    levels: all(level),
+    ascensions: all(ascensionsAt(level, behind)),
+    dupes: Object.fromEntries(party.map((id) => [id, registry.characters[id]?.dupes?.length ? build.dupes : 0])),
+    ...(weapons && { weapons: Object.fromEntries(party.map((id, i) => [id, weapons[i]!])) as Record<string, Wielded> }),
+  };
+}
+
+function measure(build: Build, depth: number, behind: boolean) {
+  const level = partyLevel(depth);
+  const runs = build.parties.flatMap((p) => Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates)));
+  const won = runs.filter((r) => r.won).length;
+  const atBoss = runs.filter((r) => r.bossHp !== undefined);
+  const fell = (kind: string) => runs.filter((r) => r.fell === kind).length;
+  const stages = [...new Set(atBoss.map((r) => r.bossStage))].map((s) => `${s} ${atBoss.filter((r) => r.bossStage === s).length}`).join(', ');
+  return `${pct(won / runs.length)} (${won}/${runs.length}) | ${atBoss.length ? pct(mean(atBoss.map((r) => r.bossHp!))) : '—'} | ${fell('fight')} / ${fell('elite')} / ${fell('bloom')} / ${fell('boss')} | ${stages} | ${mean(runs.map((r) => r.fights)).toFixed(1)}`;
+}
+
+console.log(`\n## Whole runs (${SEEDS} boards a party; explores until ${LINGER}, then heads for the Boss)\n`);
+console.log('Targets at a depth equal to party level: Average wins 60–80%, Strong 90%+; Depths 45–50: Average about 35%, Strong about 60%.\n');
+console.log('| Depth | Build | Won | HP at the Boss | Fell to fight / elite / Bloom node / Boss | Stage at the Boss | Fights |');
+console.log('|---|---|---:|---:|---:|---|---:|');
+for (const depth of DEPTHS) {
+  for (const build of [AVERAGE, STRONG]) console.log(`| ${depth} | ${build.name} | ${measure(build, depth, false)} |`);
+  if (values.behind && isGate(depth)) console.log(`| ${depth} | Average, not yet ascended | ${measure(AVERAGE, depth, true)} |`);
+}
