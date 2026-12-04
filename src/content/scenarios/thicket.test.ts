@@ -97,12 +97,12 @@ describe('Moth-Mantle (debuffer)', () => {
 });
 
 describe('Litter-Mound (summoner)', () => {
-  it('Shed brings one Kit at a time into a free slot, two at most; Smother deals 34; a Kit Nips for 14', () => {
+  it('Shed brings one Kit at a time into a free slot, two at most; Smother deals 40 (M6.12: the 10% floor); a Kit Nips for 14', () => {
     const start = fromEncounter('encounter.litter-mound', NO_RAPTURE);
     expect(start.enemySlots).toBe(3);
     expect(cycle(start, 2)).toEqual([
       ['Shed', ['summon 1']],
-      ['Smother', ['damage 34']],
+      ['Smother', ['damage 40']],
     ]);
     const kits = (s: CombatState) => s.enemies.filter((e) => e.enemy === 'enemy.kit' && isAlive(e));
     const one = turns(start, 1);

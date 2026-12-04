@@ -85,26 +85,34 @@ describe('Pack Porter (defender)', () => {
 });
 
 describe('Field Surgeon (buffer)', () => {
-  it('Suture heals the most hurt ally 12, by share of its HP; Lancet deals 22 and 5 Bleed', () => {
+  /** The state with the Surgeon at `index` showing Suture, her second intent. */
+  const onSuture = (state: CombatState, index: number) => {
+    const next = structuredClone(state);
+    next.enemies[index]!.intent = 1;
+    return next;
+  };
+
+  it('Lancet deals 22 and 5 Bleed first (M6.12: the 10% floor); Suture heals the most hurt ally 12, by share of its HP', () => {
     const start = fromEncounter('encounter.porter-and-surgeon', NO_RAPTURE);
+    expect(shown(start, 1)).toEqual(['Lancet', ['damage 22', 'applyStatus status.bleed 5']]);
     // The Porter, 20 down, still has more HP than the Surgeon's own 45, but it is the one hurt.
-    const hurt = play(start, 'test.wound', 0).state;
+    const hurt = play(turns(start, 1), 'test.wound', 0).state;
     expect(shown(hurt, 1)).toEqual(['Suture', ['heal 12 → enemy.pack-porter']]);
     const sutured = turns(hurt, 1);
     expect(hp(sutured, 0)).toBe(hp(hurt, 0) + 12);
-    expect(shown(sutured, 1)).toEqual(['Lancet', ['damage 22', 'applyStatus status.bleed 5']]);
   });
 
   it('Suture tends a hurt summoner first, even when another ally is more hurt (owner, 1 Nov)', () => {
-    const start = fromEncounter('encounter.tent-walker-and-surgeon', NO_RAPTURE);
+    const start = onSuture(fromEncounter('encounter.tent-walker-and-surgeon', NO_RAPTURE), 1);
     // The Tent-Walker loses 20 of 90; the Surgeon herself is far more hurt, but comes last.
     const hurt = play(play(start, 'test.wound', 0).state, 'test.deep-wound', 1).state;
     expect(shown(hurt, 1)).toEqual(['Suture', ['heal 12 → enemy.tent-walker']]);
   });
 
   it("in the Leader's crew, Suture tends the Leader first; with him dead, the most hurt of the rest, then herself", () => {
-    const called = turns(fromEncounter('encounter.expedition-leader', NO_RAPTURE), 3);
-    const surgeon = called.enemies.findIndex((e) => e.enemy === 'enemy.field-surgeon');
+    const crew = turns(fromEncounter('encounter.expedition-leader', NO_RAPTURE), 3);
+    const surgeon = crew.enemies.findIndex((e) => e.enemy === 'enemy.field-surgeon');
+    const called = onSuture(crew, surgeon);
     const porter = called.enemies.findIndex((e) => e.enemy === 'enemy.pack-porter');
     const bothHurt = play(play(called, 'test.wound', 0).state, 'test.wound', porter).state;
     expect(shown(bothHurt, surgeon)).toEqual(['Suture', ['heal 12 → enemy.expedition-leader']]);
@@ -136,17 +144,18 @@ describe('Cartographer (debuffer)', () => {
 });
 
 describe('Tent-Walker (summoner)', () => {
-  it('Open the Flap lets out one Seedling at a time, two at most; Collapse deals 36 and 12 Shield on itself', () => {
+  it('Collapse deals 36 and 12 Shield on itself first (M6.12: the 10% floor); Open the Flap lets out one Seedling at a time, two at most', () => {
     const start = fromEncounter('encounter.tent-walker', NO_RAPTURE);
     expect(start.enemySlots).toBe(3);
     expect(cycle(start, 2)).toEqual([
-      ['Open the Flap', ['summon 1']],
       ['Collapse', ['damage 36', 'gainShield 12 on itself']],
+      ['Open the Flap', ['summon 1']],
     ]);
     const seedlings = (s: CombatState) => s.enemies.filter((e) => e.enemy === 'enemy.seedling' && isAlive(e));
-    expect(seedlings(turns(start, 1))).toHaveLength(1);
-    expect(seedlings(turns(start, 3))).toHaveLength(2);
-    expect(seedlings(turns(start, 5))).toHaveLength(2);
+    expect(seedlings(turns(start, 1))).toHaveLength(0);
+    expect(seedlings(turns(start, 2))).toHaveLength(1);
+    expect(seedlings(turns(start, 4))).toHaveLength(2);
+    expect(seedlings(turns(start, 6))).toHaveLength(2);
   });
 });
 

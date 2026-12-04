@@ -88,13 +88,13 @@ describe('Pollinator (debuffer)', () => {
 });
 
 describe('Gardener (buffer)', () => {
-  it("Tend heals 12 and Graft gives 15 Shield by Suture's rule; Prune 32", () => {
+  it("Tend heals 12 and Graft gives 15 Shield by Suture's rule; Prune 32 comes second (M6.12: the 10% floor)", () => {
     // With only itself hurt, both fall to the Gardener (owner, 1 Nov).
     const hurt = play(fromEncounter('encounter.pollinator-and-gardener', NO_RAPTURE), 'test.wound', 1).state;
     expect(cycle(hurt, 3, 1)).toEqual([
       ['Tend', ['heal 12 on itself']],
-      ['Graft', ['gainShield 15 on itself']],
       ['Prune', ['damage 32']],
+      ['Graft', ['gainShield 15 on itself']],
     ]);
   });
 
@@ -103,7 +103,9 @@ describe('Gardener (buffer)', () => {
     expect(shown(hurt, 1)).toEqual(['Tend', ['heal 12 → enemy.stilt-grazer']]);
     const tended = turns(hurt, 1);
     expect(hp(tended)).toBe(hp(hurt) + 12);
-    const hurtAgain = play(tended, 'test.wound', 0).state;
+    // Prune comes between them.
+    expect(shown(tended, 1)).toEqual(['Prune', ['damage 32']]);
+    const hurtAgain = play(turns(tended, 1), 'test.wound', 0).state;
     expect(shown(hurtAgain, 1)).toEqual(['Graft', ['gainShield 15 → enemy.stilt-grazer']]);
     expect(turns(hurtAgain, 1).enemies[0]!.shield).toBe(15);
   });

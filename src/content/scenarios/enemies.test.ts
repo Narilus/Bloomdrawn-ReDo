@@ -77,8 +77,11 @@ describe('Pod-Thrower (summoner)', () => {
 });
 
 describe('Lantern Surveyor (buffer)', () => {
-  it('Tend heals the most hurt ally 6, never past its maximum', () => {
+  it('Lantern Swing 27 first (M6.12: the 10% floor); Tend heals the most hurt ally 6, never past its maximum', () => {
     const state = begin(['enemy.root-mat', 'enemy.lantern-surveyor']);
+    expect(registry.enemies['enemy.lantern-surveyor']!.intents!.map((i) => i.name)).toEqual(['Lantern Swing', 'Tend', 'Signal']);
+    // Start on Tend, its second intent.
+    state.enemies[1]!.intent = 1;
     state.enemies[0]!.hp = 30;
     const { state: after, events } = run(state, endTurn);
     // The Tentacle hit the Mat (lowest HP), then Tend healed it 6: it is the hurt one.

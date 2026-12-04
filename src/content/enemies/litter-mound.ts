@@ -12,6 +12,6 @@ export const litterMound = enemy({
   id: 'enemy.litter-mound', name: 'Litter-Mound', hp: 130,
   intents: [
     { id: 'shed', name: 'Shed', effects: [summon(kit, 1, 2)] },
-    { id: 'smother', name: 'Smother', effects: [damage(34, { target: 'party' })] },
+    { id: 'smother', name: 'Smother', effects: [damage(40, { target: 'party' })] },
   ],
 });
