@@ -92,7 +92,7 @@ describe('Lantern Surveyor (buffer)', () => {
 });
 
 describe('Thorn-Wall Matron (elite)', () => {
-  it('Wall 75 Shield, then Thorn Lash 63 with 8 Bleed on the party; she resists control', () => {
+  it('Wall 75 Shield, then Thorn Lash 54 (M6.12) with 8 Bleed on the party; she resists control', () => {
     const state = fromEncounter('encounter.thorn-wall');
     const card = { uid: `c${state.nextUid++}`, card: 'test.stun', owner: 'm3' };
     state.piles.hand.push(card);
@@ -101,8 +101,8 @@ describe('Thorn-Wall Matron (elite)', () => {
     const one = run(faltered, endTurn).state;
     expect(one.enemies[0]!.shield).toBe(Math.floor(75 * 0.75));
     const two = run(one, endTurn).state;
-    // Bleed 8 ticks once after the enemy phase: 63 + 8.
-    expect(two.party.hp).toBe(210 - 63 - 8);
+    // Bleed 8 ticks once after the enemy phase: 54 + 8.
+    expect(two.party.hp).toBe(210 - 54 - 8);
     expect(two.party.statuses).toEqual([{ status: 'status.bleed', stacks: 7 }]);
   });
 });

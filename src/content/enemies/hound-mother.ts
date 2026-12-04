@@ -12,7 +12,7 @@ export const houndMother = enemy({
   id: 'enemy.hound-mother', name: 'Hound Mother', hp: 520, size: 'large', traits: ['resistsControl'],
   intents: [
     { id: 'howl', name: 'Howl', effects: [summon(bloomRibWhelp, 2, 2)] },
-    { id: 'rend', name: 'Rend', effects: [damage(44, { target: 'party' })] },
+    { id: 'rend', name: 'Rend', effects: [damage(37, { target: 'party' })] },
     { id: 'howl-again', name: 'Howl', effects: [summon(bloomRibWhelp, 2, 2)] },
   ],
 });

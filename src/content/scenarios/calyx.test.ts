@@ -166,20 +166,20 @@ describe('The Pollen Queen (elite: kill order)', () => {
     expect([registry.enemies['enemy.pollen-queen']?.size, registry.enemies['enemy.attending-pollinator']?.size]).toEqual(['large', 'small']);
   });
 
-  it('Crush 70; Royal Jelly heals herself 50; resists control', () => {
+  it('Crush 56 (M6.12); Royal Jelly heals herself 50; resists control', () => {
     const start = play(fromEncounter('encounter.pollen-queen', NO_RAPTURE), 'test.cut').state;
     expect(cycle(start, 2)).toEqual([
-      ['Crush', ['damage 70']],
+      ['Crush', ['damage 56']],
       ['Royal Jelly', ['heal 50 on itself']],
     ]);
     expect(hp(turns(start, 2))).toBe(Math.min(450, hp(start) + 50));
     expect(registry.enemies['enemy.pollen-queen']?.traits).toContain('resistsControl');
   });
 
-  it('her Pollinators Pollen Cloud, Sting, then Attend: 25 Shield to the Queen, or with her dead to the first Pollinator', () => {
+  it('her Pollinators Pollen Cloud (2 Poison each, M6.12), Sting, then Attend: 25 Shield to the Queen, or with her dead to the first Pollinator', () => {
     const start = fromEncounter('encounter.pollen-queen', NO_RAPTURE);
     expect(cycle(start, 3, 1)).toEqual([
-      ['Pollen Cloud', ['applyStatus status.poison 4', 'applyStatus status.weak 2']],
+      ['Pollen Cloud', ['applyStatus status.poison 2', 'applyStatus status.weak 2']],
       ['Sting', ['damage 30']],
       ['Attend', ['gainShield 25 → enemy.pollen-queen']],
     ]);
@@ -192,12 +192,12 @@ describe('The Pollen Queen (elite: kill order)', () => {
 });
 
 describe('The Crowned Pistil (Boss)', () => {
-  it('first bar: Pollen Fall, 6 Poison and 2 Weak; Stamen Lash 60; Call the Pollinators brings two small ones of 50 to the side lanes', () => {
+  it('first bar: Pollen Fall, 4 Poison and 2 Weak; Stamen Lash 36 (M6.12); Call the Pollinators brings two small ones of 50 to the side lanes', () => {
     const start = fromEncounter('encounter.crowned-pistil', NO_RAPTURE);
-    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.crowned-pistil']?.size]).toEqual([3, 1100, 'huge']);
+    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.crowned-pistil']?.size]).toEqual([3, 1320, 'huge']);
     expect(cycle(start, 3)).toEqual([
-      ['Pollen Fall', ['applyStatus status.poison 6', 'applyStatus status.weak 2']],
-      ['Stamen Lash', ['damage 60']],
+      ['Pollen Fall', ['applyStatus status.poison 4', 'applyStatus status.weak 2']],
+      ['Stamen Lash', ['damage 36']],
       ['Call the Pollinators', ['summon 2']],
     ]);
     expect(turns(start, 3).enemies.filter(isAlive).map((e) => [e.enemy, e.slot])).toEqual([
@@ -208,26 +208,26 @@ describe('The Crowned Pistil (Boss)', () => {
     expect([registry.enemies['enemy.flanking-pollinator']?.hp, registry.enemies['enemy.flanking-pollinator']?.size]).toEqual([50, 'small']);
   });
 
-  it('emptying her first bar brings up the second at 1,100; the Petals Part, then Close the Bud 60 Shield, Open 100, Stamen Lash 28 ×3, Pollen Fall', () => {
+  it('emptying her first bar brings up the second at 1,320; the Petals Part, then Close the Bud 60 Shield, Open 60, Stamen Lash 17 ×3, Pollen Fall', () => {
     const broken = play(fromEncounter('encounter.crowned-pistil', NO_RAPTURE), 'test.break').state;
-    expect(broken.enemies[0]).toMatchObject({ hp: 1100, phase: 1, rousing: true });
+    expect(broken.enemies[0]).toMatchObject({ hp: 1320, phase: 1, rousing: true });
     expect(shown(broken)).toEqual(['The Petals Part', ['clearStatuses 0 on itself']]);
     expect(cycle(turns(broken, 1), 4)).toEqual([
       ['Close the Bud', ['gainShield 60 on itself']],
-      ['Open', ['damage 100']],
-      ['Stamen Lash', ['damage 28', 'damage 28', 'damage 28']],
-      ['Pollen Fall', ['applyStatus status.poison 6', 'applyStatus status.weak 2']],
+      ['Open', ['damage 60']],
+      ['Stamen Lash', ['damage 17', 'damage 17', 'damage 17']],
+      ['Pollen Fall', ['applyStatus status.poison 4', 'applyStatus status.weak 2']],
     ]);
   });
 
-  it('at Fruiting she is Full Bloom: Close the Bud, Open 110, Call the Pollinators, Stamen Lash 28 ×4', () => {
+  it('at Fruiting she is Full Bloom: Close the Bud, Open 66, Call the Pollinators, Stamen Lash 17 ×4', () => {
     expect(registry.encounters['encounter.crowned-pistil']?.fruiting).toBe('encounter.crowned-pistil-full-bloom');
     const broken = play(fromEncounter('encounter.crowned-pistil-full-bloom', NO_RAPTURE), 'test.break').state;
     expect(cycle(turns(broken, 1), 4)).toEqual([
       ['Close the Bud', ['gainShield 60 on itself']],
-      ['Open', ['damage 110']],
+      ['Open', ['damage 66']],
       ['Call the Pollinators', ['summon 2']],
-      ['Stamen Lash', ['damage 28', 'damage 28', 'damage 28', 'damage 28']],
+      ['Stamen Lash', ['damage 17', 'damage 17', 'damage 17', 'damage 17']],
     ]);
   });
 

@@ -14,30 +14,30 @@ const callTheCrew: IntentDef = { id: 'call-the-crew', name: 'Call the Crew', eff
 const graft = (id: string): IntentDef => ({ id, name: 'Graft', effects: [gainShield(30, 'leaderFirst'), heal(20, 'leaderFirst')] });
 
 const muster: IntentDef[] = [
-  { id: 'bone-saw', name: 'Bone Saw', effects: [damage(60, { target: 'party' })] },
+  { id: 'bone-saw', name: 'Bone Saw', effects: [damage(45, { target: 'party' })] },
   { id: 'survey', name: 'Survey', effects: [applyStatus(vulnerable, 2)] },
   callTheCrew,
 ];
 
 /** His first bar is the Muster; `second` is his second bar. */
 const leader = (id: string, second: PhaseDef) =>
-  enemy({ id, name: 'The Expedition Leader', hp: 1100, size: 'huge', traits: ['resistsControl'], intents: muster, phases: [second] });
+  enemy({ id, name: 'The Expedition Leader', hp: 1320, size: 'huge', traits: ['resistsControl'], intents: muster, phases: [second] });
 
 export const expeditionLeader = leader('enemy.expedition-leader', {
-  name: 'Opened', hp: 1100, rouse: theRouse,
+  name: 'Opened', hp: 1320, rouse: theRouse,
   intents: [
     graft('graft'),
-    { id: 'needle-threads', name: 'Needle Threads', effects: hits(24, 3) },
-    { id: 'the-last-incision', name: 'The Last Incision', effects: [damage(105, { target: 'party' })] },
+    { id: 'needle-threads', name: 'Needle Threads', effects: hits(18, 3) },
+    { id: 'the-last-incision', name: 'The Last Incision', effects: [damage(79, { target: 'party' })] },
   ],
 });
 
 export const expeditionLeaderFullBloom = leader('enemy.expedition-leader-full-bloom', {
-  name: 'Full Bloom', hp: 1100, rouse: theRouse,
+  name: 'Full Bloom', hp: 1320, rouse: theRouse,
   intents: [
     callTheCrew,
     graft('graft'),
     graft('graft-again'),
-    { id: 'the-last-incision', name: 'The Last Incision', effects: [damage(115, { target: 'party' })] },
+    { id: 'the-last-incision', name: 'The Last Incision', effects: [damage(86, { target: 'party' })] },
   ],
 });

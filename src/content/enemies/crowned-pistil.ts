@@ -10,32 +10,32 @@ import { flankingPollinator } from './pollinator.ts';
 
 const hits = (amount: number, times: number) => Array.from({ length: times }, () => damage(amount, { target: 'party' }));
 const thePetalsPart: IntentDef = { id: 'the-petals-part', name: 'The Petals Part', effects: [clearStatuses()] };
-const pollenFall: IntentDef = { id: 'pollen-fall', name: 'Pollen Fall', effects: [applyStatus(poison, 6), applyStatus(weak, 2)] };
+const pollenFall: IntentDef = { id: 'pollen-fall', name: 'Pollen Fall', effects: [applyStatus(poison, 4), applyStatus(weak, 2)] };
 const callThePollinators: IntentDef = { id: 'call-the-pollinators', name: 'Call the Pollinators', effects: [summon(flankingPollinator, 2, 2)] };
 const closeTheBud: IntentDef = { id: 'close-the-bud', name: 'Close the Bud', effects: [gainShield(60)] };
 
-const crowned: IntentDef[] = [pollenFall, { id: 'stamen-lash', name: 'Stamen Lash', effects: [damage(60, { target: 'party' })] }, callThePollinators];
+const crowned: IntentDef[] = [pollenFall, { id: 'stamen-lash', name: 'Stamen Lash', effects: [damage(36, { target: 'party' })] }, callThePollinators];
 
 /** Her first bar is Crowned; `second` is her second bar. */
 const pistil = (id: string, second: PhaseDef) =>
-  enemy({ id, name: 'The Crowned Pistil', hp: 1100, size: 'huge', traits: ['resistsControl'], intents: crowned, phases: [second] });
+  enemy({ id, name: 'The Crowned Pistil', hp: 1320, size: 'huge', traits: ['resistsControl'], intents: crowned, phases: [second] });
 
 export const crownedPistil = pistil('enemy.crowned-pistil', {
-  name: 'Parted', hp: 1100, rouse: thePetalsPart,
+  name: 'Parted', hp: 1320, rouse: thePetalsPart,
   intents: [
     closeTheBud,
-    { id: 'open', name: 'Open', effects: [damage(100, { target: 'party' })] },
-    { id: 'stamen-lashes', name: 'Stamen Lash', effects: hits(28, 3) },
+    { id: 'open', name: 'Open', effects: [damage(60, { target: 'party' })] },
+    { id: 'stamen-lashes', name: 'Stamen Lash', effects: hits(17, 3) },
     pollenFall,
   ],
 });
 
 export const crownedPistilFullBloom = pistil('enemy.crowned-pistil-full-bloom', {
-  name: 'Full Bloom', hp: 1100, rouse: thePetalsPart,
+  name: 'Full Bloom', hp: 1320, rouse: thePetalsPart,
   intents: [
     closeTheBud,
-    { id: 'open', name: 'Open', effects: [damage(110, { target: 'party' })] },
+    { id: 'open', name: 'Open', effects: [damage(66, { target: 'party' })] },
     callThePollinators,
-    { id: 'stamen-lashes', name: 'Stamen Lash', effects: hits(28, 4) },
+    { id: 'stamen-lashes', name: 'Stamen Lash', effects: hits(17, 4) },
   ],
 });

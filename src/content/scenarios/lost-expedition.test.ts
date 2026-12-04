@@ -221,11 +221,11 @@ describe('The Cocooned Scout (elite: timing)', () => {
 });
 
 describe('The Expedition Leader (Boss)', () => {
-  it('Muster: Bone Saw 60, Survey gives the party 2 Vulnerable, Call the Crew brings a Pack Porter and a Field Surgeon to the side lanes', () => {
+  it('Muster: Bone Saw 45 (M6.12), Survey gives the party 2 Vulnerable, Call the Crew brings a Pack Porter and a Field Surgeon to the side lanes', () => {
     const start = fromEncounter('encounter.expedition-leader', NO_RAPTURE);
-    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.expedition-leader']?.size]).toEqual([3, 1100, 'huge']);
+    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.expedition-leader']?.size]).toEqual([3, 1320, 'huge']);
     expect(cycle(start, 3)).toEqual([
-      ['Bone Saw', ['damage 60']],
+      ['Bone Saw', ['damage 45']],
       ['Survey', ['applyStatus status.vulnerable 2']],
       ['Call the Crew', ['summon 1', 'summon 1']],
     ]);
@@ -236,24 +236,24 @@ describe('The Expedition Leader (Boss)', () => {
     ]);
   });
 
-  it('emptying his first bar brings up the second at 1,100; He Opens Himself, then Graft (30 Shield and 20 HP to the lowest-HP ally), Needle Threads 24 ×3, The Last Incision 105', () => {
+  it('emptying his first bar brings up the second at 1,320; He Opens Himself, then Graft (30 Shield and 20 HP to the lowest-HP ally), Needle Threads 18 ×3, The Last Incision 79', () => {
     const broken = play(fromEncounter('encounter.expedition-leader', NO_RAPTURE), 'test.break').state;
-    expect(broken.enemies[0]).toMatchObject({ hp: 1100, phase: 1, rousing: true });
+    expect(broken.enemies[0]).toMatchObject({ hp: 1320, phase: 1, rousing: true });
     expect(shown(broken)).toEqual(['He Opens Himself', ['clearStatuses 0 on itself']]);
     const opened = cut(turns(broken, 1));
     expect(cycle(opened, 3)).toEqual([
       ['Graft', ['gainShield 30 on itself', 'heal 20 on itself']],
-      ['Needle Threads', ['damage 24', 'damage 24', 'damage 24']],
-      ['The Last Incision', ['damage 105']],
+      ['Needle Threads', ['damage 18', 'damage 18', 'damage 18']],
+      ['The Last Incision', ['damage 79']],
     ]);
   });
 
-  it('at Fruiting he is Full Bloom: Call the Crew, Graft twice, The Last Incision 115', () => {
+  it('at Fruiting he is Full Bloom: Call the Crew, Graft twice, The Last Incision 86', () => {
     expect(registry.encounters['encounter.expedition-leader']?.fruiting).toBe('encounter.expedition-leader-full-bloom');
     const broken = play(fromEncounter('encounter.expedition-leader-full-bloom', NO_RAPTURE), 'test.break').state;
     const names = cycle(turns(broken, 1), 4).map(([name]) => name);
     expect(names).toEqual(['Call the Crew', 'Graft', 'Graft', 'The Last Incision']);
-    expect(shown(turns(broken, 4))).toEqual(['The Last Incision', ['damage 115']]);
+    expect(shown(turns(broken, 4))).toEqual(['The Last Incision', ['damage 86']]);
   });
 
   it('Graft goes where a heal goes (owner, 1 Nov): Shield and HP together to the hurt crew before himself', () => {

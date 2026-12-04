@@ -8,8 +8,8 @@ export const thornWallMatron = enemy({
   id: 'enemy.thorn-wall-matron', name: 'Thorn-Wall Matron', hp: 930, size: 'large', traits: ['resistsControl'],
   intents: [
     { id: 'wall', name: 'Wall', effects: [gainShield(75)] },
-    { id: 'thorn-lash', name: 'Thorn Lash', effects: [damage(63, { target: 'party' }), applyStatus(bleed, 8)] },
+    { id: 'thorn-lash', name: 'Thorn Lash', effects: [damage(54, { target: 'party' }), applyStatus(bleed, 8)] },
     { id: 'wall-again', name: 'Wall', effects: [gainShield(75)] },
-    { id: 'crush', name: 'Crush', effects: [damage(100, { target: 'party' })] },
+    { id: 'crush', name: 'Crush', effects: [damage(85, { target: 'party' })] },
   ],
 });

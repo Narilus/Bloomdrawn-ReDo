@@ -206,12 +206,12 @@ describe('The Seed-Mother (elite: a countdown)', () => {
 });
 
 describe('The Mother Root (Boss)', () => {
-  it('first bar: Pulse, 4 Poison; Root Spear 65; Grow brings one small Petal Horror to a side lane, two at most', () => {
+  it('first bar: Pulse, 4 Poison; Root Spear 49 (M6.12); Grow brings one small Petal Horror to a side lane, two at most', () => {
     const start = fromEncounter('encounter.mother-root', NO_RAPTURE);
-    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.mother-root']?.size]).toEqual([3, 1150, 'huge']);
+    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.mother-root']?.size]).toEqual([3, 1380, 'huge']);
     expect(cycle(start, 3)).toEqual([
       ['Pulse', ['applyStatus status.poison 4']],
-      ['Root Spear', ['damage 65']],
+      ['Root Spear', ['damage 49']],
       ['Grow', ['summon 1']],
     ]);
     expect(living(turns(start, 3), 'enemy.grown-petal-horror').map((e) => e.slot)).toEqual([1]);
@@ -220,33 +220,33 @@ describe('The Mother Root (Boss)', () => {
     expect(registry.enemies['enemy.mother-root']?.traits).toContain('resistsControl');
   });
 
-  it('emptying her first bar brings up the Flowering Heart at 1,150: Opening, then Pollen Breath, 2 Weak and 1 Vulnerable; Petal Storm 18 ×4; Heartbloom 90', () => {
+  it('emptying her first bar brings up the Flowering Heart at 1,380: Opening, then Pollen Breath, 2 Weak and 1 Vulnerable; Petal Storm 14 ×4; Heartbloom 68', () => {
     const broken = play(fromEncounter('encounter.mother-root', NO_RAPTURE), 'test.break').state;
-    expect(broken.enemies[0]).toMatchObject({ hp: 1150, phase: 1, rousing: true });
+    expect(broken.enemies[0]).toMatchObject({ hp: 1380, phase: 1, rousing: true });
     expect(shown(broken)).toEqual(['Opening', ['clearStatuses 0 on itself']]);
-    // The Petal Storm shows Pollen Breath's Vulnerable on it: 18 a hit at its base.
+    // The Petal Storm shows Pollen Breath's Vulnerable on it: 14 a hit at its base.
     expect(cycle(turns(broken, 1), 3)).toEqual([
       ['Pollen Breath', ['applyStatus status.weak 2', 'applyStatus status.vulnerable 1']],
-      ['Petal Storm', ['damage 27', 'damage 27', 'damage 27', 'damage 27']],
-      ['Heartbloom', ['damage 90']],
+      ['Petal Storm', ['damage 21', 'damage 21', 'damage 21', 'damage 21']],
+      ['Heartbloom', ['damage 68']],
     ]);
   });
 
   it("Pollen Breath's Vulnerable is spent on the Petal Storm, so the Heartbloom lands at its base", () => {
     const breathed = turns(turns(play(fromEncounter('encounter.mother-root', NO_RAPTURE), 'test.break').state, 1), 1);
     const stormed = endTurn(breathed);
-    expect(breathed.party.hp - stormed.party.hp).toBe(4 * 27);
-    expect(shown(stormed)).toEqual(['Heartbloom', ['damage 90']]);
+    expect(breathed.party.hp - stormed.party.hp).toBe(4 * 21);
+    expect(shown(stormed)).toEqual(['Heartbloom', ['damage 68']]);
   });
 
-  it('at Fruiting she is Full Bloom: Fruit, two small Husks; Petal Storm 18 ×5; Heartbloom 100', () => {
+  it('at Fruiting she is Full Bloom: Fruit, two small Husks; Petal Storm 14 ×5; Heartbloom 75', () => {
     expect(registry.encounters['encounter.mother-root']?.fruiting).toBe('encounter.mother-root-full-bloom');
     const broken = play(fromEncounter('encounter.mother-root-full-bloom', NO_RAPTURE), 'test.break').state;
     const flowering = turns(broken, 1);
     expect(cycle(flowering, 3)).toEqual([
       ['Fruit', ['summon 2']],
-      ['Petal Storm', ['damage 18', 'damage 18', 'damage 18', 'damage 18', 'damage 18']],
-      ['Heartbloom', ['damage 100']],
+      ['Petal Storm', ['damage 14', 'damage 14', 'damage 14', 'damage 14', 'damage 14']],
+      ['Heartbloom', ['damage 75']],
     ]);
     // Fruit's Husks stagger as the Seed-Mother's do.
     expect(living(turns(flowering, 1), 'enemy.sown-husk').map((e) => e.statuses.map((x) => x.status))).toEqual([[], ['status.delay']]);
@@ -264,9 +264,9 @@ describe('The Open-Hearted Queen (Boss)', () => {
   const lash = (state: CombatState) => previewIntent(state, state.enemies[0]!.id, registry).find((p) => p.op === 'repeat')?.branch?.map((p) => p.amount);
   const queen = () => fromEncounter('encounter.open-hearted-queen', NO_RAPTURE);
 
-  it('first bar: she starts with 2 Vines; Embrace, you draw 1 fewer and she grows a Vine; The Vines, 24 a Vine; Bear the Court, two Heart-Buds', () => {
+  it('first bar: she starts with 2 Vines; Embrace, you draw 1 fewer and she grows a Vine; The Vines, 18 a Vine (M6.12); Bear the Court, two Heart-Buds', () => {
     const start = queen();
-    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.open-hearted-queen']?.size]).toEqual([3, 1200, 'huge']);
+    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.open-hearted-queen']?.size]).toEqual([3, 1440, 'huge']);
     expect(registry.enemies['enemy.open-hearted-queen']?.traits).toContain('resistsControl');
     expect(vines(start)).toBe(2);
     expect(cycle(start, 3)).toEqual([
@@ -274,17 +274,17 @@ describe('The Open-Hearted Queen (Boss)', () => {
       ['The Vines', ['repeat 3']],
       ['Bear the Court', ['summon 2']],
     ]);
-    expect(lash(turns(start, 1))).toEqual([24, 24, 24]);
+    expect(lash(turns(start, 1))).toEqual([18, 18, 18]);
   });
 
   it('her Vines grow every cycle, and The Vines hits once for each: what is not dealt with snowballs', () => {
     const start = queen();
     expect([1, 4, 7].map((n) => vines(turns(start, n)))).toEqual([3, 4, 5]);
-    expect(lash(turns(start, 7))).toEqual([24, 24, 24, 24, 24]);
+    expect(lash(turns(start, 7))).toEqual([18, 18, 18, 18, 18]);
     const lashed = turns(start, 7);
     const { events } = run({ ...lashed, party: { ...lashed.party, hp: lashed.party.maxHp } }, { type: 'endTurn' });
     const dealt = events.filter((e) => e.type === 'damageDealt' && e.source === lashed.enemies[0]!.id).map((e) => e.amount);
-    expect(dealt).toEqual([24, 24, 24, 24, 24]);
+    expect(dealt).toEqual([18, 18, 18, 18, 18]);
   });
 
   it('her Heart-Buds come small to the side lanes, the second a step behind, so one Nourishes her while the other Beats', () => {
@@ -300,10 +300,10 @@ describe('The Open-Hearted Queen (Boss)', () => {
     expect(shown(beat, 1)).toEqual(['Beat', ['applyStatus status.bleed 6']]);
   });
 
-  it('her Rouse clears her Vines; Unveiled at 1,200: Ecstasy grows 3; The Vines; Heartbeat, 10 Bleed; The Last Embrace 130', () => {
+  it('her Rouse clears her Vines; Unveiled at 1,440: Ecstasy grows 3; The Vines; Heartbeat, 10 Bleed; The Last Embrace 98', () => {
     const grown = turns(queen(), 4);
     const broken = play(grown, 'test.break').state;
-    expect(broken.enemies[0]).toMatchObject({ hp: 1200, phase: 1, rousing: true });
+    expect(broken.enemies[0]).toMatchObject({ hp: 1440, phase: 1, rousing: true });
     expect(shown(broken)).toEqual(['She Opens Her Arms', ['clearStatuses 1 on itself']]);
     const unveiled = turns(broken, 1);
     expect(vines(unveiled)).toBe(0);
@@ -311,19 +311,19 @@ describe('The Open-Hearted Queen (Boss)', () => {
       ['Ecstasy', ['applyStatus status.vines 3 on itself']],
       ['The Vines', ['repeat 3']],
       ['Heartbeat', ['applyStatus status.bleed 10']],
-      ['The Last Embrace', ['damage 130']],
+      ['The Last Embrace', ['damage 98']],
     ]);
-    expect(lash(turns(unveiled, 5))).toEqual([24, 24, 24, 24, 24, 24]);
+    expect(lash(turns(unveiled, 5))).toEqual([18, 18, 18, 18, 18, 18]);
   });
 
-  it('at Fruiting she is Full Bloom: Bear the Court; Ecstasy; The Vines; The Last Embrace 145', () => {
+  it('at Fruiting she is Full Bloom: Bear the Court; Ecstasy; The Vines; The Last Embrace 109', () => {
     expect(registry.encounters['encounter.open-hearted-queen']?.fruiting).toBe('encounter.open-hearted-queen-full-bloom');
     const bloomed = turns(play(fromEncounter('encounter.open-hearted-queen-full-bloom', NO_RAPTURE), 'test.break').state, 1);
     expect(cycle(bloomed, 4)).toEqual([
       ['Bear the Court', ['summon 2']],
       ['Ecstasy', ['applyStatus status.vines 3 on itself']],
       ['The Vines', ['repeat 3']],
-      ['The Last Embrace', ['damage 145']],
+      ['The Last Embrace', ['damage 109']],
     ]);
   });
 

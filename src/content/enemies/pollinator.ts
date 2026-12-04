@@ -15,7 +15,9 @@ export const pollinator = enemy({ id: 'enemy.pollinator', name: 'Pollinator', hp
 
 export const flankingPollinator = enemy({ id: 'enemy.flanking-pollinator', name: 'Pollinator', hp: 50, size: 'small', intents: [pollenCloud, sting] });
 
+// Beside the Queen two attend at once, so each leaves half the Poison (M6.12: Poison never wears off).
+const attendingCloud: IntentDef = { ...pollenCloud, effects: [applyStatus(poison, 2), applyStatus(weak, 2)] };
 export const attendingPollinator = enemy({
   id: 'enemy.attending-pollinator', name: 'Pollinator', hp: 90, size: 'small',
-  intents: [pollenCloud, sting, { id: 'attend', name: 'Attend', effects: [gainShield(25, 'largestAlly')] }],
+  intents: [attendingCloud, sting, { id: 'attend', name: 'Attend', effects: [gainShield(25, 'largestAlly')] }],
 });

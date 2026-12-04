@@ -150,11 +150,11 @@ describe('Hive-Bear (elite: kill order)', () => {
 });
 
 describe('The Gathered Beast (Boss)', () => {
-  it('Gathered: Trample 58, Bellow gives the party 2 Weak, Call the Thicket brings two Heron-Stalks to the side lanes', () => {
+  it('Gathered: Trample 35 (M6.12), Bellow gives the party 2 Weak, Call the Thicket brings two Heron-Stalks to the side lanes', () => {
     const start = fromEncounter('encounter.gathered-beast', NO_RAPTURE);
-    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.gathered-beast']?.size]).toEqual([3, 1050, 'huge']);
+    expect([start.enemySlots, start.enemies[0]!.maxHp, registry.enemies['enemy.gathered-beast']?.size]).toEqual([3, 1260, 'huge']);
     expect(cycle(start, 3)).toEqual([
-      ['Trample', ['damage 58']],
+      ['Trample', ['damage 35']],
       ['Bellow', ['applyStatus status.weak 2']],
       ['Call the Thicket', ['summon 2']],
     ]);
@@ -165,26 +165,26 @@ describe('The Gathered Beast (Boss)', () => {
     ]);
   });
 
-  it('emptying its first bar brings up the second at 1,050; the Peony Opens, then Many Heads: Three Heads 26 ×3, Rend, Gore 90 (135 under Rend)', () => {
+  it('emptying its first bar brings up the second at 1,260; the Peony Opens, then Many Heads: Three Heads 16 ×3, Rend, Gore 54 (81 under Rend)', () => {
     const broken = hit(fromEncounter('encounter.gathered-beast', NO_RAPTURE), 0).state;
-    expect(broken.enemies[0]).toMatchObject({ hp: 1050, phase: 1, rousing: true });
+    expect(broken.enemies[0]).toMatchObject({ hp: 1260, phase: 1, rousing: true });
     // The preview counts the statuses it would clear: none here.
     expect(shown(broken)).toEqual(['The Peony Opens', ['clearStatuses 0']]);
     expect(cycle(turns(broken, 1), 3)).toEqual([
-      ['Three Heads', ['damage 26', 'damage 26', 'damage 26']],
+      ['Three Heads', ['damage 16', 'damage 16', 'damage 16']],
       ['Rend', ['applyStatus status.vulnerable 2']],
-      // Gore is 90; Rend's Vulnerable is on the party when it shows, so 135.
-      ['Gore', ['damage 135']],
+      // Gore is 54; Rend's Vulnerable is on the party when it shows, so 81.
+      ['Gore', ['damage 81']],
     ]);
   });
 
-  it('at Fruiting it is Full Bloom: Brood brings two Kits, Many Heads 26 ×4, Gore 100', () => {
+  it('at Fruiting it is Full Bloom: Brood brings two Kits, Many Heads 16 ×4, Gore 60', () => {
     expect(registry.encounters['encounter.gathered-beast']?.fruiting).toBe('encounter.gathered-beast-full-bloom');
     const broken = hit(fromEncounter('encounter.gathered-beast-full-bloom', NO_RAPTURE), 0).state;
     expect(cycle(turns(broken, 1), 3)).toEqual([
       ['Brood', ['summon 2']],
-      ['Many Heads', ['damage 26', 'damage 26', 'damage 26', 'damage 26']],
-      ['Gore', ['damage 100']],
+      ['Many Heads', ['damage 16', 'damage 16', 'damage 16', 'damage 16']],
+      ['Gore', ['damage 60']],
     ]);
   });
 

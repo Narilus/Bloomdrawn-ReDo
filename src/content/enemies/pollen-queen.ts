@@ -6,7 +6,7 @@ import { enemy } from '../define.ts';
 export const pollenQueen = enemy({
   id: 'enemy.pollen-queen', name: 'The Pollen Queen', hp: 450, size: 'large', traits: ['resistsControl'],
   intents: [
-    { id: 'crush', name: 'Crush', effects: [damage(70, { target: 'party' })] },
+    { id: 'crush', name: 'Crush', effects: [damage(56, { target: 'party' })] },
     { id: 'royal-jelly', name: 'Royal Jelly', effects: [heal(50)] },
   ],
 });
