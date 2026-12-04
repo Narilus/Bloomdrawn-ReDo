@@ -27,7 +27,7 @@ Status: **answered by the owner, 31 Oct** (his answers are in his `docs/notes/m6
 **Retuned (owner, 31 Oct: "completely retune all level 1 stats so you can reach expected targets"; every initial stat is a placeholder).**
 - **Characters:** level-1 Attack and Defense are tripled. Damage then outweighs HP enough that elite and Boss pools grow toward the owner's anchors, and Shield keeps pace with harder-hitting enemies. HP is unchanged, since party HP at 40 already meets its anchor. P2 gives +3 Attack and +3 Defense, keeping its share. Card ratios are unchanged.
 - **Enemies:** level-1 HP, Shield, heals and damage are retuned per enemy. The Average build plays the real encounters at Depth 1 against the targets, and single hits are capped near half the party's HP. The training dummy goes from 60 HP to 600, since it is only a lab and test target.
-- **The curve, in the engine:** HP is 1 + 0.13 × (level − 1) + 0.86 × ascensions due; damage is 1 + 0.1144 × (level − 1) + 0.639 × ascensions due. The steps land at 10, 20 and 30. Past 40, HP rises 9.6% of level 40's a level. Damage rises 4.8%: half HP's rate, a placeholder, since the fit gives almost nothing (a P2 Strong build has barely more HP).
+- **The curve, in the engine:** HP is 1 + 0.13 × (level − 1) + 0.86 × ascensions due; damage is 1 + 0.1144 × (level − 1) + 0.639 × ascensions due. The steps land at 11, 21 and 31, the level after each ascension gate (moved from 10, 20 and 30 in M6.12). Past 40, HP rises 9.6% of level 40's a level and damage 7.5% (4.8% until M6.12).
 
 Real encounters, the Average build at the depth's level (`npm run lab:depth`):
 
@@ -56,6 +56,29 @@ Real encounters, the Average build at the depth's level (`npm run lab:depth`):
 - **Anchors:** party HP at 40 is about 1,500 ("well over 1,000"), and damage a turn is about 2,900 (Average) and 5,600 (Strong). Elites at 40 are about 4,500–8,000 HP and the Boss about 17,500. At 50 they are about 12,000 and 34,000. Elites reach the 10,000–20,000 anchor only past 40, and the Boss stays well short of 100,000. Raising both further means longer fights than the turn targets allow, unless party damage rises again (the ×10 rebase, or weapons).
 
 **Rewards:** a won run of 6 fights, 2 elites and the Boss pays 3,600 EXP and 1,100 Ducats at Depth 1. Levelling one character from 1 to 40 is 78,000 EXP, which is 22 such runs at Depth 1. With a multiplier of 1 + 0.25 × (depth − 1) (×3.25 at Depth 10, ×10.75 at 40, ×13.25 at 50), about one won run levels one character through a band of ten at that band's depths. That is about 3.5 runs from 1 to 40 while raising the depth. Ducats run about 1.2–1.4 runs a band in the middle bands, because the ascension costs come on top.
+
+## Balance (M6.12, 5 Dec)
+
+Targets and decisions are in PLAN.md and DECISIONS.md. The lab plays with the owner's measuring player: it plays a Shield card while the enemies' shown damage is more than the party's Shield, and fires ultimates (`npm run lab:run`, `lab:depth -- --only encounters`, `lab:trials`, `lab:weapons -- --real`; `--scale` tries enemy numbers on a copy of the content).
+
+**What changed:** the enemy steps moved to 11, 21 and 31; seven weak normal fights were raised to a worst turn of at least 10% (supports attack first, Smother 40); run Bosses got HP ×1.2 and damage ×0.75 (×0.6 for the Gathered Beast and Crowned Pistil); the Pollen Queen, Thorn-Wall Matron and Hound Mother were trimmed, and the Queen's attendants and the Pistil's Pollen Fall leave less Poison; Trial bosses got HP ×1.1, with the Veiled Hierophant and the Grand Anatomist hitting harder; enemy damage past 40 rises 7.5% a level; Bone Rosary is 7% and Wax Candle 3.5%.
+
+**Whole runs** (20–24 boards a party; the explorer heads for the Boss at Flowering):
+
+| Depth | 1 | 10 | 11 | 21 | 31 | 40 | 42 | 45 | 48 | 50 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Average | 79% | ~95% | 74% | 64% | 63% | 61% | 33% | 10% | 1% | 1% |
+| Strong | 100% | 100% | 100% | 100% | 98% | 100% | 99% | 82% | 65% | 38% |
+
+Depth 10 is easy for a party that has made its ascension there, since the step now lands at 11; one that hasn't won about 50%.
+
+**Single fights, Average build:** normal fights take 2.4–3.6 turns, with a worst turn of 10–31% and 0–19% of HP lost. Elite fights take 5.5–6.6 turns, with a worst turn of 23–41% and 18–57% of HP lost. Boss fights take 10–11 turns, with a worst turn of 34–39% and 37–56% of HP lost. Elite HP lost stays above 15–25%: with this player, bringing it into range would push worst turns under 30% and runs over 80%. The Strong build takes about 2.4, 4.6 and 8 turns (reported, not gated: owner, 5 Dec).
+
+**Trials**, before the ascension each pays for (Tiers 1–3): Average wins 15–24 of 24 in 8.7–10.7 turns, with a worst turn of 34–45% and 31–70% of HP lost. Tier 5: Strong wins 10–18 of 18 in 8–10 turns.
+
+**Weapons** (level 40, dummy): R sets +10–14%; SR sets +19–28% (the Starters 27% and Rapture 28%, over +25% since main stats alone give 18%); signatures +12–38%, beating the SR set on HP lost in every party.
+
+**Economy:** unchanged; about one won run still levels a character through a band of ten.
 
 ## Trials
 
