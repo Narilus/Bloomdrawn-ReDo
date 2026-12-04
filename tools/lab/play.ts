@@ -28,7 +28,10 @@ export interface Setup {
   /** Play a Ritual only once it costs this or less. */
   holdRitualsAt?: number;
   ultimates: boolean;
-  /** Play a card that gives Shield first whenever the enemies' shown damage this turn is more than the party's Shield (a lab variant, off by default). */
+  /**
+   * Play a card that gives Shield first whenever the enemies' shown damage this turn is more than the
+   * party's Shield: the measuring player puts survival first (owner, 5 Dec). On unless false.
+   */
   blocks?: boolean;
 }
 
@@ -64,7 +67,7 @@ const previewDamage = (previews: Preview[]) =>
 const enemyDamage = (events: EngineEvent[], state: CombatState) =>
   events.filter((e) => e.type === 'damageDealt' && state.enemies.some((x) => x.id === e.target)).reduce((n, e) => n + (e.amount ?? 0), 0);
 
-/** The simple player: a ready ultimate, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. */
+/** The simple player: a ready ultimate, a Shield card while shown damage is unblocked, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. */
 export function choose(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
   if (setup.ultimates) {
     for (const m of state.members) {
@@ -72,7 +75,7 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
       if (validate(state, fire, registry) === undefined) return fire;
     }
   }
-  if (setup.blocks) {
+  if (setup.blocks !== false) {
     const shown = flatten([...state.enemies.flatMap((e) => previewIntent(state, e.id, registry)), ...previewPartyTicks(state, registry)]);
     const incoming = shown.filter((p) => (p.op === 'damage' || p.op === 'loseHp') && p.target === PARTY).reduce((n, p) => n + (p.amount ?? 0), 0);
     if (incoming > state.party.shield) {

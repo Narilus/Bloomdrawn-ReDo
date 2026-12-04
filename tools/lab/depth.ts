@@ -17,13 +17,14 @@
 //   At the ascension gates (10, 20, 30) the Average build is also played before that ascension.
 // Parts: `--only fit`, `--only encounters` or `--only rewards`; `--depths 1,10,41` picks the depths.
 import { parseArgs } from 'node:util';
-import { statsAt, withDupes, type EnemyDef, type Registry } from '../../src/engine/index.ts';
+import { ENEMY_STEPS, statsAt, withDupes, type EnemyDef, type Registry } from '../../src/engine/index.ts';
 import { M3_EXPEDITION } from '../../src/game/expedition.ts';
 import { poolsAt } from '../../src/game/labyrinth.ts';
 import { ASCENSIONS, expToNext, MAX_LEVEL, moneyToNext } from '../../src/game/levels.ts';
 import { AVERAGE, ascensionsAt, isGate, marked, PARTIES, partyLevel, pct, STRONG as STRONG_BUILD, TARGETS, weaponsOf, type Build, type Party, type Tier } from './builds.ts';
 import { encounterFight, fight, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
+import { withScale } from './variants.ts';
 
 const { values } = parseArgs({
   options: {
@@ -33,6 +34,9 @@ const { values } = parseArgs({
     elites: { type: 'string', default: '2' },
     only: { type: 'string', default: '' },
     depths: { type: 'string', default: '1,10,11,20,21,30,31,40,41,45,50' },
+    // Only these encounters (IDs without `encounter.`), and tuning levers on a copy of the content (tools/lab/variants.ts).
+    encounters: { type: 'string', default: '' },
+    scale: { type: 'string', default: '' },
   },
 });
 const ONLY = values.only;
@@ -50,7 +54,7 @@ const STRONG = STRONG_BUILD.parties;
 const TIERS = { normal: { window: 3 }, elite: { window: 6 }, boss: { window: 12 } } as const;
 const TIER_LIST = Object.keys(TIERS) as Tier[];
 
-const content = await loadRegistry();
+const content = withScale(await loadRegistry(), values.scale);
 // A dummy nothing can kill, so long windows at high levels count every hit.
 const registry: Registry = { ...content, enemies: { ...content.enemies, 'enemy.practice-dummy': { ...content.enemies['enemy.practice-dummy']!, hp: 1e9 } } };
 
@@ -137,7 +141,8 @@ function fitReport() {
   const pastHp = (strongTop.dpt.elite / top.dpt.elite - 1) / (DEPTH_MAX - MAX_LEVEL);
   const pastDmg = (strongTop.hp / top.hp - 1) / (DEPTH_MAX - MAX_LEVEL);
   const curve = (f: { a: number; b: number }, past: number, depth: number) => {
-    const on = 1 + f.a * (Math.min(depth, MAX_LEVEL) - 1) + f.b * ascensionsAt(Math.min(depth, MAX_LEVEL));
+    // The engine's steps land the level after each ascension gate (owner, 5 Dec).
+    const on = 1 + f.a * (Math.min(depth, MAX_LEVEL) - 1) + f.b * ENEMY_STEPS.filter((at) => at <= Math.min(depth, MAX_LEVEL)).length;
     return on * (1 + past * Math.max(0, depth - MAX_LEVEL));
   };
 
@@ -214,7 +219,8 @@ function encounterReport() {
   for (const depth of DEPTHS) {
     const pools = poolsAt(BANDS, depth);
     const gate = isGate(partyLevel(depth)) && depth <= MAX_LEVEL;
-    const ids = [...new Set([...pools.fight, ...pools.elite, ...pools.boss])];
+    const only = values.encounters ? values.encounters.split(',').map((e) => `encounter.${e}`) : undefined;
+    const ids = [...new Set([...pools.fight, ...pools.elite, ...pools.boss])].filter((id) => !only || only.includes(id));
     console.log(`\n### Depth ${depth} (party level ${partyLevel(depth)})\n`);
     const head = ['Encounter', 'Tier', 'Average', ...(gate ? ['Average, not yet ascended'] : []), 'Strong'];
     console.log(`| ${head.join(' | ')} |`);

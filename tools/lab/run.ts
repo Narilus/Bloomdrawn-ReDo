@@ -5,10 +5,10 @@
 // it stops on every fight and choice it finds, rests when hurt, buys the cheapest relics first, takes
 // the first open Event choice and the first card offered, and cycles a Bloom node's choices; it
 // explores until the Bloom reaches `--linger` (Flowering by default), then heads for the Boss. Fights
-// are played by the lab's simple player.
+// are played by the lab's simple player, which blocks shown damage first (`--plain` to not).
 // Targets at a depth equal to party level: Average wins 60–80%, Strong 90% or more; at Depths 45–50,
 // Average about 35% and Strong about 60%. A measuring tool, not a test.
-// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind]`.
+// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--scale <enemy>=<factor>,…]`.
 import { parseArgs } from 'node:util';
 import { apply, startCombat, type CombatState, type Registry, type Wielded } from '../../src/engine/index.ts';
 import { reached, stageOf, type BloomStage } from '../../src/game/bloom.ts';
@@ -44,6 +44,7 @@ import {
 import { AVERAGE, ascensionsAt, isGate, partyLevel, pct, STRONG, weaponsOf, type Build, type Party } from './builds.ts';
 import { choose, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
+import { withScale } from './variants.ts';
 
 const { values } = parseArgs({
   options: {
@@ -51,19 +52,18 @@ const { values } = parseArgs({
     depths: { type: 'string', default: '1,10,20,30,40,45,50' },
     linger: { type: 'string', default: 'flowering' },
     behind: { type: 'boolean', default: false },
-    // Lab variants of the player: fire ultimates on the Average build too, and block shown damage first.
-    'average-ultimates': { type: 'boolean', default: false },
-    blocks: { type: 'boolean', default: false },
+    // The player before 5 Dec, which never blocked first.
+    plain: { type: 'boolean', default: false },
+    scale: { type: 'string', default: '' },
   },
 });
 const SEEDS = Number(values.seeds);
 const DEPTHS = values.depths.split(',').map(Number);
 const LINGER = values.linger as BloomStage;
-const BLOCKS = values.blocks;
-const AVERAGE_ULTIMATES = values['average-ultimates'];
+const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = await loadRegistry();
+const registry: Registry = withScale(await loadRegistry(), values.scale);
 
 interface RunResult {
   won: boolean;
@@ -177,7 +177,7 @@ function growthOf(build: Build, party: readonly string[], level: number, behind:
 
 function measure(build: Build, depth: number, behind: boolean) {
   const level = partyLevel(depth);
-  const runs = build.parties.flatMap((p) => Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates || AVERAGE_ULTIMATES)));
+  const runs = build.parties.flatMap((p) => Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates)));
   const won = runs.filter((r) => r.won).length;
   const atBoss = runs.filter((r) => r.bossHp !== undefined);
   const fell = (kind: string) => runs.filter((r) => r.fell === kind).length;
@@ -185,7 +185,7 @@ function measure(build: Build, depth: number, behind: boolean) {
   return `${pct(won / runs.length)} (${won}/${runs.length}) | ${atBoss.length ? pct(mean(atBoss.map((r) => r.bossHp!))) : '—'} | ${fell('fight')} / ${fell('elite')} / ${fell('bloom')} / ${fell('boss')} | ${stages} | ${mean(runs.map((r) => r.fights)).toFixed(1)}`;
 }
 
-console.log(`\n## Whole runs (${SEEDS} boards a party; explores until ${LINGER}, then heads for the Boss${BLOCKS ? '; the player blocks shown damage' : ''}${AVERAGE_ULTIMATES ? '; Average fires ultimates' : ''})\n`);
+console.log(`\n## Whole runs (${SEEDS} boards a party; explores until ${LINGER}, then heads for the Boss${BLOCKS ? '' : '; the plain player, which never blocks first'})\n`);
 console.log('Targets at a depth equal to party level: Average wins 60–80%, Strong 90%+; Depths 45–50: Average about 35%, Strong about 60%.\n');
 console.log('| Depth | Build | Won | HP at the Boss | Fell to fight / elite / Bloom node / Boss | Stage at the Boss | Fights |');
 console.log('|---|---|---:|---:|---:|---|---:|');

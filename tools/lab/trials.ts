@@ -4,18 +4,19 @@
 // for. Each cell: wins · turns to win · worst turn before Shield · HP lost after Shield.
 // Targets: Tier 1 8–10 turns, a real challenge but winnable; Tiers 2–4 like a run Boss (10–12 turns,
 // big hits 40–60%); Tier 5 for Strong builds (10–12 turns). A measuring tool, not a test.
-// Run `npm run lab:trials -- [--seeds 5]`.
+// Run `npm run lab:trials -- [--seeds 5] [--scale <enemy>=<factor>,…]` (tools/lab/variants.ts).
 import { parseArgs } from 'node:util';
 import { TRIALS } from '../../src/content/trials.ts';
 import { TRIAL_TIERS } from '../../src/game/trials.ts';
 import { AVERAGE, ascensionsAt, isGate, marked, partyLevel, pct, STRONG, weaponsOf, type Build } from './builds.ts';
 import { encounterFight, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
+import { withScale } from './variants.ts';
 
-const { values } = parseArgs({ options: { seeds: { type: 'string', default: '5' } } });
+const { values } = parseArgs({ options: { seeds: { type: 'string', default: '5' }, scale: { type: 'string', default: '' } } });
 const SEEDS = Number(values.seeds);
 const MAX_TURNS = 30;
-const registry = await loadRegistry();
+const registry = withScale(await loadRegistry(), values.scale);
 
 /** Turns to win by tier: Tier 1 8–10, then like a run Boss. */
 const turnsTarget = (tier: number) => (tier === 1 ? ([8, 10] as const) : ([10, 12] as const));

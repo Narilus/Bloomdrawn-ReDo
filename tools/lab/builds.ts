@@ -24,8 +24,11 @@ export interface Build {
   signatures: boolean;
 }
 
-/** Party level equal to depth (40 at most), every ascension due made, P0, no weapons, no ultimates, over the four parties. */
-export const AVERAGE: Build = { name: 'Average', parties: PARTIES, ultimates: false, dupes: 0, signatures: false };
+/**
+ * Party level equal to depth (40 at most), every ascension due made, P0, no weapons, over the four
+ * parties. It fires ultimates, as even a low-skill player does with gauges carried through a run (owner, 5 Dec).
+ */
+export const AVERAGE: Build = { name: 'Average', parties: PARTIES, ultimates: true, dupes: 0, signatures: false };
 /** The same at P2 with ultimates fired and signature weapons at +0 (owner, 5 Dec). The game has two of each Domain, so the three Domain pairs stand in for single-Domain teams. */
 export const STRONG: Build = { name: 'Strong', parties: PARTIES.slice(1), ultimates: true, dupes: 2, signatures: true };
 
