@@ -16,10 +16,10 @@ const theRite: IntentDef = {
 };
 
 export const kirinOracle = enemy({
-  id: 'enemy.kirin-oracle', name: 'The Kirin Oracle', hp: 1000, size: 'huge', traits: ['resistsControl'],
+  id: 'enemy.kirin-oracle', name: 'The Kirin Oracle', hp: 1100, size: 'huge', traits: ['resistsControl'],
   intents: [hangTalismans, { id: 'hoof-strike', name: 'Hoof Strike', effects: [damage(50, { target: 'party' })] }, kindle, theRite],
   phases: [{
-    name: 'Ascension', hp: 1000,
+    name: 'Ascension', hp: 1100,
     rouse: { id: 'the-horn-unveiled', name: 'The Horn Unveiled', effects: [clearStatuses()] },
     intents: [hangTalismans, { id: 'tranquil-ward', name: 'Tranquil Ward', effects: [gainShield(60)] }, kindle, theRite],
   }],

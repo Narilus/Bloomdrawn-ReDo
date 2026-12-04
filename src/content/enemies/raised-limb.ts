@@ -5,5 +5,5 @@ import { enemy } from '../define.ts';
 // her count grows unless you cut it down. Her Sermon's Fervour raises every Lash.
 export const raisedLimb = enemy({
   id: 'enemy.raised-limb', name: 'Raised Limb', hp: 40, size: 'small',
-  intents: [{ id: 'lash', name: 'Lash', effects: [damage(12, { target: 'party' })] }],
+  intents: [{ id: 'lash', name: 'Lash', effects: [damage(17, { target: 'party' })] }],
 });

@@ -66,27 +66,27 @@ describe('The Grand Anatomist (Flesh: build and burst)', () => {
   const anatomist = () => fromEncounter('encounter.grand-anatomist');
   const gestation = (state: CombatState) => stacksOf(state, 'status.gestation');
 
-  it('Consultation at 1,100: Incision 30 and 6 Bleed; Gestate 3; Suture heals 40 and gains 30 Shield; Delivery hits 20 for each Gestation, shown on the intent, then spends it all', () => {
+  it('Consultation at 1,210: Incision 38 and 6 Bleed; Gestate 3; Suture heals 40 and gains 30 Shield; Delivery hits 24 for each Gestation (M6.12), shown on the intent, then spends it all', () => {
     const start = play(anatomist(), 'test.wound').state;
-    expect(start.enemies[0]!.maxHp).toBe(1100);
+    expect(start.enemies[0]!.maxHp).toBe(1210);
     expect(cycle(start, 4)).toEqual([
-      ['Incision', ['damage 30', 'applyStatus status.bleed 6']],
+      ['Incision', ['damage 38', 'applyStatus status.bleed 6']],
       ['Gestate', ['applyStatus status.gestation 3 on itself']],
       ['Suture', ['heal 20 on itself', 'gainShield 30 on itself']],
-      ['Delivery', ['damage 60', 'reduceStacks status.gestation 3']],
+      ['Delivery', ['damage 72', 'reduceStacks status.gestation 3']],
     ]);
     expect(gestation(turns(start, 4))).toBe(0);
   });
 
   it('The Theatre: Gestate 3; Incision; Gestate 3; Delivery, so twice the first bar\'s', () => {
     const theatre = secondBar(anatomist());
-    expect(theatre.enemies[0]!.maxHp).toBe(1100);
+    expect(theatre.enemies[0]!.maxHp).toBe(1210);
     expect(cycle(theatre, 3).map(([name]) => name)).toEqual(['Gestate', 'Incision', 'Gestate']);
     const due = turns(theatre, 3);
     expect(gestation(due)).toBe(6);
-    expect(shown(due)).toEqual(['Delivery', ['damage 120', 'reduceStacks status.gestation 6']]);
+    expect(shown(due)).toEqual(['Delivery', ['damage 144', 'reduceStacks status.gestation 6']]);
     const { state: delivered, events } = run({ ...due, party: { ...due.party, hp: due.party.maxHp } }, { type: 'endTurn' });
-    expect(events.filter((e) => e.type === 'damageDealt' && e.source === due.enemies[0]!.id).map((e) => e.amount)).toEqual([120]);
+    expect(events.filter((e) => e.type === 'damageDealt' && e.source === due.enemies[0]!.id).map((e) => e.amount)).toEqual([144]);
     expect(gestation(delivered)).toBe(0);
   });
 
@@ -101,9 +101,9 @@ describe('The Veiled Hierophant (Rapture: count × damage)', () => {
   const hierophant = () => fromEncounter('encounter.veiled-hierophant');
   const fervour = (state: CombatState, index = 0) => stacksOf(state, 'status.fervour', index);
 
-  it('Vespers at 1,000: Raise a Limb; Sermon, every enemy 1 Fervour; Censer, 2 Weak', () => {
+  it('Vespers at 1,100: Raise a Limb; Sermon, every enemy 1 Fervour; Censer, 2 Weak', () => {
     const start = hierophant();
-    expect([start.enemies[0]!.maxHp, start.enemySlots]).toEqual([1000, 4]);
+    expect([start.enemies[0]!.maxHp, start.enemySlots]).toEqual([1100, 4]);
     expect(cycle(start, 3)).toEqual([
       ['Raise a Limb', ['summon 1']],
       ['Sermon', ['applyStatus status.fervour 1 on itself', 'applyStatus status.fervour 1 → enemy.raised-limb']],
@@ -111,13 +111,13 @@ describe('The Veiled Hierophant (Rapture: count × damage)', () => {
     ]);
   });
 
-  it('her Limbs are small and Lash 12 every turn; each Fervour adds 6 to every hit', () => {
+  it('her Limbs are small and Lash 17 every turn (M6.12); each Fervour adds 6 to every hit', () => {
     expect([registry.enemies['enemy.raised-limb']?.hp, registry.enemies['enemy.raised-limb']?.size]).toEqual([40, 'small']);
     const raised = turns(hierophant(), 1);
-    expect(shown(raised, 1)).toEqual(['Lash', ['damage 12']]);
+    expect(shown(raised, 1)).toEqual(['Lash', ['damage 17']]);
     const preached = turns(raised, 1);
     expect([fervour(preached), fervour(preached, 1)]).toEqual([1, 1]);
-    expect(shown(preached, 1)).toEqual(['Lash', ['damage 18']]);
+    expect(shown(preached, 1)).toEqual(['Lash', ['damage 23']]);
   });
 
   it('she stands in the middle, and her Limbs rise in front of her and to either side (owner, 6 Nov)', () => {
@@ -133,14 +133,14 @@ describe('The Veiled Hierophant (Rapture: count × damage)', () => {
     expect(living(cut, 'enemy.raised-limb')).toHaveLength(2);
   });
 
-  it('Compline: Raise Two Limbs; Sermon 2; Communion 90, and her own Fervour raises it. Her Rouse clears her Fervour; her Limbs keep theirs', () => {
+  it('Compline: Raise Two Limbs; Sermon 2; Communion 126 (M6.12), and her own Fervour raises it. Her Rouse clears her Fervour; her Limbs keep theirs', () => {
     const preached = turns(hierophant(), 2);
     const compline = secondBar(preached);
     expect([fervour(compline), fervour(compline, 1)]).toEqual([0, 1]);
     expect(cycle(compline, 3).map(([name, effects]) => [name, effects[0]])).toEqual([
       ['Raise Two Limbs', 'summon 2'],
       ['Sermon', 'applyStatus status.fervour 2 on itself'],
-      ['Communion', 'damage 102'],
+      ['Communion', 'damage 138'],
     ]);
   });
 });
@@ -149,9 +149,9 @@ describe('The Kirin Oracle (Spirit: the delayed payoff)', () => {
   const oracle = () => fromEncounter('encounter.kirin-oracle');
   const sanctity = (state: CombatState) => stacksOf(state, 'status.sanctity');
 
-  it('Invocation at 1,000: Hang Talismans, two; Hoof Strike 50; Kindle names The Rite a turn ahead; The Rite 40 and 20 a Sanctity, then spends it', () => {
+  it('Invocation at 1,100: Hang Talismans, two; Hoof Strike 50; Kindle names The Rite a turn ahead; The Rite 40 and 20 a Sanctity, then spends it', () => {
     const start = oracle();
-    expect(start.enemies[0]!.maxHp).toBe(1000);
+    expect(start.enemies[0]!.maxHp).toBe(1100);
     expect(cycle(start, 4)).toEqual([
       ['Hang Talismans', ['summon 2']],
       ['Hoof Strike', ['damage 50']],
@@ -189,9 +189,9 @@ describe('The Kirin Oracle (Spirit: the delayed payoff)', () => {
 describe('The Ringmaster (Unbound: the economy)', () => {
   const ringmaster = () => fromEncounter('encounter.ringmaster');
 
-  it('The Overture at 1,000: Whip Crack 45 and 2 Vulnerable; Sleight of Hand, draw 2 fewer; Raise the Marionettes, two', () => {
+  it('The Overture at 1,100: Whip Crack 45 and 2 Vulnerable; Sleight of Hand, draw 2 fewer; Raise the Marionettes, two', () => {
     const start = ringmaster();
-    expect(start.enemies[0]!.maxHp).toBe(1000);
+    expect(start.enemies[0]!.maxHp).toBe(1100);
     expect(cycle(start, 3)).toEqual([
       ['Whip Crack', ['damage 45', 'applyStatus status.vulnerable 2']],
       ['Sleight of Hand', ['drawFewer 2']],

@@ -12,14 +12,14 @@ import { marionette } from './marionette.ts';
 const whipCrack: IntentDef = { id: 'whip-crack', name: 'Whip Crack', effects: [damage(45, { target: 'party' }), applyStatus(vulnerable, 2)] };
 
 export const ringmaster = enemy({
-  id: 'enemy.ringmaster', name: 'The Ringmaster', hp: 1000, size: 'huge', traits: ['resistsControl'],
+  id: 'enemy.ringmaster', name: 'The Ringmaster', hp: 1100, size: 'huge', traits: ['resistsControl'],
   intents: [
     whipCrack,
     { id: 'sleight-of-hand', name: 'Sleight of Hand', effects: [drawFewer(2)] },
     { id: 'raise-the-marionettes', name: 'Raise the Marionettes', effects: [summon(marionette, 2, 2, delay)] },
   ],
   phases: [{
-    name: 'The Main Act', hp: 1000,
+    name: 'The Main Act', hp: 1100,
     rouse: { id: 'the-main-act', name: 'The Main Act', effects: [clearStatuses()] },
     intents: [
       whipCrack,

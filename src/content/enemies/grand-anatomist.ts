@@ -10,15 +10,15 @@ import { gestation } from '../statuses/gestation.ts';
 // Two bars; resists control. Her Rouse clears her Gestation, so breaking the first bar fast takes
 // away what she grew.
 
-const incision: IntentDef = { id: 'incision', name: 'Incision', effects: [damage(30, { target: 'party' }), applyStatus(bleed, 6)] };
+const incision: IntentDef = { id: 'incision', name: 'Incision', effects: [damage(38, { target: 'party' }), applyStatus(bleed, 6)] };
 const gestate = (n: number): IntentDef => ({ id: 'gestate', name: 'Gestate', effects: [applyStatus(gestation, n, 'self')] });
-const delivery: IntentDef = { id: 'delivery', name: 'Delivery', effects: [damage(mul(20, stacks(gestation)), { target: 'party' }), reduceStacks(gestation, stacks(gestation))] };
+const delivery: IntentDef = { id: 'delivery', name: 'Delivery', effects: [damage(mul(24, stacks(gestation)), { target: 'party' }), reduceStacks(gestation, stacks(gestation))] };
 
 export const grandAnatomist = enemy({
-  id: 'enemy.grand-anatomist', name: 'The Grand Anatomist', hp: 1100, size: 'huge', traits: ['resistsControl'],
+  id: 'enemy.grand-anatomist', name: 'The Grand Anatomist', hp: 1210, size: 'huge', traits: ['resistsControl'],
   intents: [incision, gestate(3), { id: 'suture', name: 'Suture', effects: [heal(40), gainShield(30)] }, delivery],
   phases: [{
-    name: 'The Theatre', hp: 1100,
+    name: 'The Theatre', hp: 1210,
     rouse: { id: 'scrub-in', name: 'Scrub In', effects: [clearStatuses()] },
     intents: [gestate(3), incision, gestate(3), delivery],
   }],
