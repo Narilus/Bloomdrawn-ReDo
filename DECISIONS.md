@@ -297,6 +297,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Falling pollen signed off (owner, 29 Nov): pale motes over Labyrinth fights, none at Dormant and 14, 26, 42, 60 at the later stages, a few in front of the actors; "Disable pollen effects" in Options' Visual tab.
 - Bloom stages on the map (owner, 29 Nov: go ahead): DESIGN's marks (shoots, veins, petals, pods) painted over the tiles, spreading unevenly so the latest stage covers a quarter of the board and every tile is marked by Fruiting; the builder picked the art for the owner to swap.
 - Bloom stages on the map (owner, 4 Dec): no marks painted over the tiles, as they spoil the map's art; the falling pollen shows each stage on the map instead, as over the fights. Supersedes 29 Nov's marks.
+- M6.11 Art pass signed off (owner, 5 Dec), the pollen over the map included; M6.12 Balance is next.
 
 ## Open
 - Gear at launch or later (recommendation: later).

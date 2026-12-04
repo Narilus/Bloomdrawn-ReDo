@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** M6 Depth and polish (M5 signed off 31 Oct)
-**Current task:** M6.11 Art pass: portraits (M6.11a signed off 28 Nov)
+**Current task:** M6.12 Balance (M6.11 signed off 5 Dec)
 
 ## Milestones
 
@@ -16,7 +16,7 @@ Each milestone ends with the owner playing the build. **Bold** milestones are ga
 | **M4** | **First winnable run** | Rewards, Boss, banking, save and resume. Owner wins, quits and resumes a full run |
 | M5 | Collection | Profile, levels, EXP bank, ascension, gacha and dupes; the four banner characters |
 | M6 | Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
-| Later | | Gear, desktop packaging, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov); subtle stage particles such as falling pollen, with a setting in Options' Visual tab to turn them off (owner, 27 Nov) |
+| Later | | Gear, desktop packaging, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov) |
 
 ## M0 tasks
 
@@ -434,7 +434,7 @@ _Crests approved 28 Nov (owner). Options has a Visual tab (`Options.tsx`) with "
 
 _Step 3 done 28 Nov: the owner's Strike (Flesh 05, Rapture 08) and Defense (Flesh 04, Rapture 04, Spirit 02, Unbound 03) picks are in, so every card has its picture; `cardArt.test.ts` fails if a card lacks one. Shots: `art/cut/cards-all-*.png`, `art/cut/cards/hand-*`. Signed off 28 Nov (owner); portraits resume._
 
-### M6.11 Art pass
+### M6.11 Art pass ✅ (signed off by the owner 5 Dec)
 Portraits, card art, battle backgrounds, map tiles, the title screen and banner screens, through `npm run art`; the owner picks.
 
 _Battle backgrounds first (owner, 27 Nov; `docs/notes/battle-backgrounds.md`): one level floor in the lower 60% and the far wall's foot in a straight line across, so no actor seems to stand on a wall. `npm run art -- gen <scene> --stem scene` makes options; `npm run art -- stage` previews each with the real sprites at their feet positions. A biome per band of depths, with a pool for normal fights and elites and richer scenes for Bosses (owner, 27 Nov). All five bands' pools are in the game (the naves, the greener woods, the frozen camps, the petal chambers, the craters; `src/stage/scenes.ts`, `src/assets/scenes/`). Boss scenes have begun: the Hollow Abbess's, the Gathered Beast's, every run Boss and Trial Boss has its own. Six were removed after a sweep of the back slot's feet (owner, 27 Nov). Bloom-stage variants are dropped for subtle particle effects (falling pollen) after the art pass, with a Visual tab in Options to turn them off._
@@ -451,7 +451,7 @@ _Inventory item icons (owner, 29 Nov: overlooked; the builder makes and picks th
 
 _Falling pollen next (owner, 29 Nov: go ahead): pale, warm motes drift down and sway over the battlefield in Labyrinth fights, none at Dormant and more at each later stage (14, 26, 42, 60), most behind the actors and a few larger ones in front (`src/stage/pollen.ts`, drawn by Pixi on the stage's ticker). Trials and dev test fights have no Bloom clock, so none; none under reduced motion. Options' Visual tab has "Disable pollen effects" (profile v16 `visual.noPollen`). Dev builds take `?pollen=<stage>` in any fight. Tests: `src/stage/pollen.test.ts`, `src/save/profile.test.ts`, `src/app/saves.test.ts`, `e2e/labyrinth.spec.ts` (Flowering's 42), `e2e/visual.spec.ts` (none when off). Signed off 29 Nov (owner: feels good)._
 
-_Bloom stages on the map next (owner, 29 Nov: go ahead): painted marks over the tiles (shoots, veins, petals, pods) were built and then dropped (owner, 4 Dec: they spoil the map's art); the art and briefs are gone with them, and git history keeps them. Instead the pollen falls over the map too, the same counts at each stage as over the fights, over the tiles and under the plaques and the tile tooltip, on a 2D canvas (`src/app/MapPollen.tsx`; `PollenField` in `src/stage/pollen.ts` moves the motes for both). "Disable pollen effects" (now under "Map and battlefield") and reduced motion turn it off there too. Dev builds take `?seen=all` to lift the layout fog. Tests: `src/stage/pollen.test.ts` (the motes never run out), `e2e/labyrinth.spec.ts` (42 at Flowering, 60 at Fruiting), `e2e/visual.spec.ts` (none when off). Waiting on the owner's feel check._
+_Bloom stages on the map next (owner, 29 Nov: go ahead): painted marks over the tiles (shoots, veins, petals, pods) were built and then dropped (owner, 4 Dec: they spoil the map's art); the art and briefs are gone with them, and git history keeps them. Instead the pollen falls over the map too, the same counts at each stage as over the fights, over the tiles and under the plaques and the tile tooltip, on a 2D canvas (`src/app/MapPollen.tsx`; `PollenField` in `src/stage/pollen.ts` moves the motes for both). "Disable pollen effects" (now under "Map and battlefield") and reduced motion turn it off there too. Dev builds take `?seen=all` to lift the layout fog. Tests: `src/stage/pollen.test.ts` (the motes never run out), `e2e/labyrinth.spec.ts` (42 at Flowering, 60 at Fruiting), `e2e/visual.spec.ts` (none when off). Signed off 5 Dec with the rest of M6.11 (owner)._
 
 ### M6.12 Balance
 A pass with the lab and the owner over depths, Trials and weapons.
