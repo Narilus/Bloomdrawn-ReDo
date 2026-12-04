@@ -1,6 +1,8 @@
 import {
   apply,
   cardCost,
+  previewIntent,
+  previewPartyTicks,
   hasKeyword,
   previewCard,
   startCombat,
@@ -26,6 +28,8 @@ export interface Setup {
   /** Play a Ritual only once it costs this or less. */
   holdRitualsAt?: number;
   ultimates: boolean;
+  /** Play a card that gives Shield first whenever the enemies' shown damage this turn is more than the party's Shield (a lab variant, off by default). */
+  blocks?: boolean;
 }
 
 export interface FightOptions {
@@ -66,6 +70,17 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
     for (const m of state.members) {
       const fire: Command = { type: 'fireUltimate', member: m.id };
       if (validate(state, fire, registry) === undefined) return fire;
+    }
+  }
+  if (setup.blocks) {
+    const shown = flatten([...state.enemies.flatMap((e) => previewIntent(state, e.id, registry)), ...previewPartyTicks(state, registry)]);
+    const incoming = shown.filter((p) => (p.op === 'damage' || p.op === 'loseHp') && p.target === PARTY).reduce((n, p) => n + (p.amount ?? 0), 0);
+    if (incoming > state.party.shield) {
+      for (const card of state.piles.hand) {
+        const command: Command = { type: 'playCard', card: card.uid };
+        const preview = validate(state, command, registry) === undefined ? previewCard(state, command, registry) : undefined;
+        if (preview && flatten(preview).some((p) => p.op === 'gainShield')) return command;
+      }
     }
   }
   const target = state.enemies.find((e) => e.hp > 0)?.id;

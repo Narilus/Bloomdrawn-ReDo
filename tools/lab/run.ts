@@ -51,11 +51,16 @@ const { values } = parseArgs({
     depths: { type: 'string', default: '1,10,20,30,40,45,50' },
     linger: { type: 'string', default: 'flowering' },
     behind: { type: 'boolean', default: false },
+    // Lab variants of the player: fire ultimates on the Average build too, and block shown damage first.
+    'average-ultimates': { type: 'boolean', default: false },
+    blocks: { type: 'boolean', default: false },
   },
 });
 const SEEDS = Number(values.seeds);
 const DEPTHS = values.depths.split(',').map(Number);
 const LINGER = values.linger as BloomStage;
+const BLOCKS = values.blocks;
+const AVERAGE_ULTIMATES = values['average-ultimates'];
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
 const registry: Registry = await loadRegistry();
@@ -74,7 +79,7 @@ interface RunResult {
 function fightOut(exp: Expedition, setup: Party, ultimates: boolean): CombatState {
   let state = startCombat(expeditionFight(exp, registry), registry).state;
   while (state.phase !== 'ended' && state.turn <= MAX_TURNS) {
-    const result = apply(state, choose(state, registry, { ...setup, ultimates }) ?? { type: 'endTurn' }, registry);
+    const result = apply(state, choose(state, registry, { ...setup, ultimates, blocks: BLOCKS }) ?? { type: 'endTurn' }, registry);
     if (!result.ok) throw new Error(result.reason);
     state = result.state;
   }
@@ -172,7 +177,7 @@ function growthOf(build: Build, party: readonly string[], level: number, behind:
 
 function measure(build: Build, depth: number, behind: boolean) {
   const level = partyLevel(depth);
-  const runs = build.parties.flatMap((p) => Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates)));
+  const runs = build.parties.flatMap((p) => Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates || AVERAGE_ULTIMATES)));
   const won = runs.filter((r) => r.won).length;
   const atBoss = runs.filter((r) => r.bossHp !== undefined);
   const fell = (kind: string) => runs.filter((r) => r.fell === kind).length;
@@ -180,7 +185,7 @@ function measure(build: Build, depth: number, behind: boolean) {
   return `${pct(won / runs.length)} (${won}/${runs.length}) | ${atBoss.length ? pct(mean(atBoss.map((r) => r.bossHp!))) : '—'} | ${fell('fight')} / ${fell('elite')} / ${fell('bloom')} / ${fell('boss')} | ${stages} | ${mean(runs.map((r) => r.fights)).toFixed(1)}`;
 }
 
-console.log(`\n## Whole runs (${SEEDS} boards a party; explores until ${LINGER}, then heads for the Boss)\n`);
+console.log(`\n## Whole runs (${SEEDS} boards a party; explores until ${LINGER}, then heads for the Boss${BLOCKS ? '; the player blocks shown damage' : ''}${AVERAGE_ULTIMATES ? '; Average fires ultimates' : ''})\n`);
 console.log('Targets at a depth equal to party level: Average wins 60–80%, Strong 90%+; Depths 45–50: Average about 35%, Strong about 60%.\n');
 console.log('| Depth | Build | Won | HP at the Boss | Fell to fight / elite / Bloom node / Boss | Stage at the Boss | Fights |');
 console.log('|---|---|---:|---:|---:|---|---:|');
