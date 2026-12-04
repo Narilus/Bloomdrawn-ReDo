@@ -69,8 +69,9 @@ const endTurn = (state: ReturnType<typeof start>) => {
 
 describe('enemy levels', () => {
   // The fitted curve (owner, 31 Oct): HP 1 + 0.13 a level + 0.86 at each step; damage 1 + 0.1144 a
-  // level + 0.639 at each; past 40, HP +9.6% and damage +4.8% of level 40's a level. The steps land at
-  // 11, 21 and 31, the level after each ascension gate (owner, 5 Dec).
+  // level + 0.639 at each; past 40, HP +9.6% and damage +7.5% of level 40's a level (fitted 5 Dec so a
+  // Strong build wins about 60% across Depths 45–50). The steps land at 11, 21 and 31, the level after
+  // each ascension gate (owner, 5 Dec).
   it('level 1 is 1,000 thousandths; HP and damage climb a share a level and step at 11, 21 and 31, then rise past 40', () => {
     expect(enemyLevelScale()).toEqual({ hp: 1000, damage: 1000 });
     expect(enemyLevelScale(1)).toEqual({ hp: 1000, damage: 1000 });
@@ -78,7 +79,7 @@ describe('enemy levels', () => {
     expect(enemyLevelScale(10)).toEqual({ hp: 2170, damage: 2030 });
     expect(enemyLevelScale(11)).toEqual({ hp: 3160, damage: 2783 });
     expect(enemyLevelScale(40)).toEqual({ hp: 8650, damage: 7379 });
-    expect(enemyLevelScale(50)).toEqual({ hp: 16954, damage: 10920 });
+    expect(enemyLevelScale(50)).toEqual({ hp: 16954, damage: 12913 });
   });
 
   it('a level 1 fight is the same state as one with no level, so the golden replay is unchanged', () => {
