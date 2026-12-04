@@ -454,7 +454,14 @@ _Falling pollen next (owner, 29 Nov: go ahead): pale, warm motes drift down and 
 _Bloom stages on the map next (owner, 29 Nov: go ahead): painted marks over the tiles (shoots, veins, petals, pods) were built and then dropped (owner, 4 Dec: they spoil the map's art); the art and briefs are gone with them, and git history keeps them. Instead the pollen falls over the map too, the same counts at each stage as over the fights, over the tiles and under the plaques and the tile tooltip, on a 2D canvas (`src/app/MapPollen.tsx`; `PollenField` in `src/stage/pollen.ts` moves the motes for both). "Disable pollen effects" (now under "Map and battlefield") and reduced motion turn it off there too. Dev builds take `?seen=all` to lift the layout fog. Tests: `src/stage/pollen.test.ts` (the motes never run out), `e2e/labyrinth.spec.ts` (42 at Flowering, 60 at Fruiting), `e2e/visual.spec.ts` (none when off). Signed off 5 Dec with the rest of M6.11 (owner)._
 
 ### M6.12 Balance
-A pass with the lab and the owner over depths, Trials and weapons.
+A pass with the lab and the owner over depths, Trials and weapons. Targets agreed by the owner 5 Dec (DECISIONS.md). First the lab additions, which change no content numbers: `lab:depth` plays each band's encounters at its own depths with a party that can die (Average, and Strong: P2 with signature weapons at +0), for turns, worst turn and HP lost after Shield, and also against a party that hasn't made the ascension due at 10, 20 and 30; `lab:trials` plays each Trial boss at each tier's level; `lab:run` plays whole runs at Depths 1, 10, 20, 30, 40, 45 and 50 with the golden replay's explorer; `lab:weapons` measures loadouts in real encounters. The lab's simple player stays (it stands in for a low-skill player).
+**Done when:**
+- every band's encounters at their own depths sit inside the agreed ranges. Turns: Average normal 2–3, elite 5–6, Boss 10–12; Strong about 1, 2–3, 4–5. Worst turn: normal 10–25% of party HP, elite 30–45%, Boss 40–60% and never above 60%. HP lost after Shield: 5–10%, 15–25%, 30–50%;
+- whole runs at a depth equal to party level: the simple player wins 60–80% with an Average build and 90% or more with a Strong one; at Depths 45–50 (party level 40), Average about 35% and Strong about 60%, the curve past 40 fitted to that;
+- Trials: Tier 1 at its level takes 8–10 turns, a real challenge but winnable; Tiers 2–4 play like a run Boss (10–12 turns, big hits 40–60%); Tier 5 is for Strong builds (10–12 turns);
+- weapons, party gain over none: R set +8–15%, SR set +15–25%, signatures on their owners +25–40%, +5 at most 15 points over +0; a signature beats an SR set on its owner's party in damage and survival together;
+- the owner has played Depth 1 with the starters at level 1; Depth 20 at level 20, P0, with an SR set; Depth 40 at level 40, P0, then Depth 50 at level 40, P2, with signatures; Trial Tier 1 at level 10, and the Kirin Oracle at Tier 4 or 5 with a Strong team, and agreed;
+- PLAN, DESIGN, DECISIONS and the notes hold the final curves and numbers.
 
 ### M6.13 The owner's playtest
 **Done when:** the owner plays the deeper game and signs off.

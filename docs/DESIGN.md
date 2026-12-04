@@ -324,7 +324,7 @@ Bloomdrawn keeps a Morimens-style RPG layer: characters level, ascend, take dupe
 
 Materials drop from ordinary runs, scaled by depth. **Trials** are optional boss challenges that let the player target a specific material. No material has a single mandatory source.
 
-- **Trials are the main source of ascension materials.** Each Domain has Trials in difficulty tiers, and a higher tier pays more. A Trial is a fight straight against a boss, with no map; a defeat pays nothing. Tier 1 is no real challenge, but not impossible, for a team at its level (owner, 25 Oct). Each Domain has one new boss, in five tiers at levels 10 to 50; a tier pays enough material to ascend a character at its level (Tier 5, two), and first clears give a pull (Tier 5, three) (owner, 31 Oct).
+- **Trials are the main source of ascension materials.** Each Domain has Trials in difficulty tiers, and a higher tier pays more. A Trial is a fight straight against a boss, with no map; a defeat pays nothing. Tier 1 is a real challenge, but not impossible: reasonably winnable for a team at its level (owner, 25 Oct; corrected 5 Dec). Each Domain has one new boss, in five tiers at levels 10 to 50; a tier pays enough material to ascend a character at its level (Tier 5, two), and first clears give a pull (Tier 5, three) (owner, 31 Oct).
 - **A won run gives a random material on the side,** generally one, with the Boss victory. It isn't doubled at Fruiting and isn't given on defeat (owner, 25 Oct).
 
 ### Depth tiers

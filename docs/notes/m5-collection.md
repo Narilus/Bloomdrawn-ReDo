@@ -53,7 +53,7 @@ DESIGN.md fixes the rules: SSR 3%, SR 15%, R 82%; hard pity at pull 30; no soft 
 - **Ascension** needs that Domain's material plus Ducats.
 - **Numbers (owner, 29 Oct, placeholders):** each level adds 2.5% of base stats; the next level costs 100 × the level in EXP and 20 × it in Ducats; ascension at 10, 20 and 30 costs 1, 2 and 3 materials plus 1,000, 3,000 and 6,000 Ducats. A win banks per fight 1 Faint Memory and 50 Ducats, per elite 1 Clear and 150, for the Boss 1 Vivid and 500 (doubled at Fruiting) and one material; a defeat banks the elite share. Presets: 500 Ducats, then 250 more each. Deeper or harder runs will multiply Memories and Ducats by a percentage.
 - **Where materials come from** (owner):
-  - **Domain Trials (M6), the main source.** Each Domain has Trials in difficulty tiers; a higher tier pays more. A Trial is a fight straight against a boss, with no map, and a defeat pays nothing. Tier 1 is no real challenge but not impossible for a team at its level.
+  - **Domain Trials (M6), the main source.** Each Domain has Trials in difficulty tiers; a higher tier pays more. A Trial is a fight straight against a boss, with no map, and a defeat pays nothing. Tier 1 is a real challenge but not impossible for a team at its level (corrected 5 Dec).
   - **A won run, on the side:** the Boss victory gives a random material, generally one. It isn't doubled at Fruiting and isn't given on defeat.
   - **SR results**, until weapons arrive.
   - In M5, then, materials come only from SR results and Boss wins, so ascension costs are set low enough for that (my call).
@@ -83,6 +83,6 @@ Virelle (Flesh, striker), Isadora (Rapture, spender and scaler), Kibane (Spirit,
 6. Starters get dupes another way: a "dust" currency from pulls, more from lost 50/50s, buys specific characters' dupes, starters included, in a shop, keeping them out of the Standard banner.
 7. Yes: count overflow now, and migrate it when the Profile Shop arrives.
 8. Yes.
-9. Mainly Domain Trials, in Domain and difficulty tiers (a direct-to-boss fight with no map; defeat gives nothing; tier 1 easy but not impossible for level-appropriate teams). On the side, a random material for a won run, on the Boss victory, not doubled and not on defeat.
+9. Mainly Domain Trials, in Domain and difficulty tiers (a direct-to-boss fight with no map; defeat gives nothing; tier 1 a real challenge but not impossible for level-appropriate teams, corrected 5 Dec). On the side, a random material for a won run, on the Boss victory, not doubled and not on defeat.
 10. Profile level in M6; he'll be careful not to over-level in testing.
 11. In-universe names: money as Marks or Ducats; small, medium and large Memories; Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge; pulls named thematically (such as Purified Blooms), with a dust such as Bloom Pollen or Nectar.
