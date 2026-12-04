@@ -61,9 +61,10 @@ const volleyGuard = (id: string, name: string, rarity: 'sr' | 'r', share: number
     }),
   });
 
-export const boneRosary = tentacleEdge('weapon.bone-rosary', 'Bone Rosary', 'sr', 10);
+// Bone Rosary 7% and Wax Candle 3.5% (owner, 5 Dec: from 10% and 5%, so the SR set stays near +25% in Tentacle teams).
+export const boneRosary = tentacleEdge('weapon.bone-rosary', 'Bone Rosary', 'sr', 7);
 export const processionBell = volleyGuard('weapon.procession-bell', 'Procession Bell', 'sr', 30);
-export const waxCandle = tentacleEdge('weapon.wax-candle', 'Wax Candle', 'r', 5);
+export const waxCandle = tentacleEdge('weapon.wax-candle', 'Wax Candle', 'r', 3.5);
 export const prayerRope = volleyGuard('weapon.prayer-rope', 'Prayer Rope', 'r', 15);
 
 // Spirit

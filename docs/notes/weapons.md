@@ -52,9 +52,9 @@ There are two SR and two R per Domain, 16 in all, with more to come. Their effec
 | Flesh | Womb-Glass Lantern | SR | HP | When the party consumes Embryo, the wielder gains Shield equal to 30% of their own Defense (once a turn) |
 | Flesh | Suture Hook | R | Attack | Bleed and Poison the wielder applies are 6% more |
 | Flesh | Pod Sling | R | Defense | When the party consumes Embryo, the wielder gains Shield equal to 15% of their own Defense (once a turn) |
-| Rapture | Bone Rosary | SR | Attack | Tentacles deal 10% more damage |
+| Rapture | Bone Rosary | SR | Attack | Tentacles deal 7% more damage (10% until 5 Dec) |
 | Rapture | Procession Bell | SR | HP | The first time each turn a card triggers a volley, gain Shield equal to 30% of the wielder's Defense |
-| Rapture | Wax Candle | R | Attack | Tentacles deal 5% more damage |
+| Rapture | Wax Candle | R | Attack | Tentacles deal 3.5% more damage (5% until 5 Dec) |
 | Rapture | Prayer Rope | R | Defense | The first time each turn a card triggers a volley, gain Shield equal to 15% of the wielder's Defense |
 | Spirit | Talisman Fan | SR | Attack | The wielder's Ritual cards deal 10% more |
 | Spirit | Gold-Leaf Lamp | SR | Defense | At end of turn, if you hold a Ritual, gain Shield equal to 25% of the wielder's Defense |

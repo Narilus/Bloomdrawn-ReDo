@@ -165,8 +165,9 @@ describe('Flesh weapons', () => {
 });
 
 describe('Rapture weapons', () => {
-  for (const [id, bonus] of [['weapon.bone-rosary', 1.1], ['weapon.wax-candle', 1.05]] as const) {
-    it(`${registry.weapons[id]!.name}: every Tentacle hit is ${Math.round((bonus - 1) * 100)}% more, whoever wields it`, () => {
+  // 7% and 3.5% (owner, 5 Dec: from 10% and 5%).
+  for (const [id, bonus] of [['weapon.bone-rosary', 1.07], ['weapon.wax-candle', 1.035]] as const) {
+    it(`${registry.weapons[id]!.name}: every Tentacle hit is ${Math.round((bonus - 1) * 1000) / 10}% more, whoever wields it`, () => {
       // Leonora wields it; the hits are the Domain's end-of-turn attack.
       const [armed, blank] = both({ party: RAPTURE, play: [{ endTurn: true }] }, 'leonora', id);
       const start = armed.plays[0]!.before;
