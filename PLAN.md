@@ -463,6 +463,8 @@ A pass with the lab and the owner over depths, Trials and weapons. Targets agree
 - the owner has played Depth 1 with the starters at level 1; Depth 20 at level 20, P0, with an SR set; Depth 40 at level 40, P0, then Depth 50 at level 40, P2, with signatures; Trial Tier 1 at level 10, and the Kirin Oracle at Tier 4 or 5 with a Strong team, and agreed;
 - PLAN, DESIGN, DECISIONS and the notes hold the final curves and numbers.
 
+_Lab built 5 Dec (`tools/lab/builds.ts`, `npm run lab:depth -- --only encounters`, `lab:trials`, `lab:run`, `lab:weapons -- --real`); no content numbers changed. First measurements: with the simple player the Average build wins 10–25% of runs (target 60–80%) and loses 59–94% of HP to elites and Bosses; with a player that blocks shown damage and fires ultimates (`lab:run -- --blocks --average-ultimates`) it wins 48–63%. Strong wins 94–100% at Depths 1–40, 72–89% at 45 and 19–56% at 50. Not yet ascended at 10, 20 and 30 is a wall, so the enemy steps move to 11, 21 and 31 (owner's Q4). Four decisions are with the owner before tuning: which player the targets apply to, Strong or Average deciding Depths 45–50, Strong's turn targets, and Bone Rosary._
+
 ### M6.13 The owner's playtest
 **Done when:** the owner plays the deeper game and signs off.
 
