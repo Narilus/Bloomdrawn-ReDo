@@ -307,6 +307,11 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Trial Tier 1 (owner, 5 Dec): a real challenge but not impossible, reasonably winnable at its expected level. The 25 Oct line's "easy" was a typo. The Kirin Oracle's Rite is tuned only if its biggest hit passes 60% of party HP.
 - M6.12's scope (owner, 5 Dec): the Bloom clock's scaling is measured inside whole runs and retuned only if they show a problem; the reward economy waits until after M6.13, beyond checking that about one won run still levels a character through a band of ten.
 - The lab's simple player stays (owner, 5 Dec): it also stands in for a low-skill player; it may need improving as kits are added.
+- The measuring player puts survival first (owner, 5 Dec, after the first measurements): it plays a Shield card while the enemies' shown damage is more than the party's Shield, and the Average build fires ultimates. The run and HP-lost targets apply to it.
+- Depths 45–50 are fitted to the Strong build at about 60% (owner, 5 Dec); the Average build at about 5–15% there is accepted for now. Future survival-oriented kits are meant to narrow the gap.
+- Strong's turn targets are reported, not gates (owner, 5 Dec): win rate and HP lost decide for Strong.
+- Bone Rosary's Tentacle bonus goes from 10% to 7% and Wax Candle's from 5% to 3.5% (owner, 5 Dec), bringing the Starters' and Rapture's SR sets back toward +15–25%. Flesh's signatures stay, since they beat the SR set on HP lost.
+- Enemy steps move to 11, 21 and 31 (owner's rule of 5 Dec, applied): a party that hasn't yet made the ascension due at 10, 20 or 30 lost 0–4% of runs at that depth.
 
 ## Open
 - Gear at launch or later (recommendation: later).

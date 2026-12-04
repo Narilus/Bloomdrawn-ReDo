@@ -56,7 +56,9 @@ export function withGrowth(def: CharacterDef, level = 1, ascensions = 0): Charac
  * 4.10). Fitted by the depth model (`npm run lab:depth`), so a depth's enemies last as many turns and
  * threaten as much of the party's HP as Depth 1's do against an Average build at that level: HP (with
  * Shield and heals) follows the party's damage and damage its HP, each a share of level 1 rising
- * `perLevel` a level and `perAscension` at each of ENEMY_STEPS, where the party ascends. Past
+ * `perLevel` a level and `perAscension` at each of ENEMY_STEPS, the level after each ascension gate, so
+ * a party that hasn't yet made the ascension due at 10, 20 or 30 isn't walled at that depth or Trial
+ * tier (owner, 5 Dec). Past
  * ENEMY_CURVE_TOP characters stop levelling, and enemies rise `past` of that level's numbers a level:
  * HP until a Strong build at 50 meets what an Average build meets at 40; damage at half HP's rate, a
  * placeholder (the fit gives almost none, since a Strong build has little more HP).
@@ -65,7 +67,7 @@ export const ENEMY_CURVE = {
   hp: { perLevel: 0.13, perAscension: 0.86, past: 0.096 },
   damage: { perLevel: 0.1144, perAscension: 0.639, past: 0.048 },
 };
-export const ENEMY_STEPS = [10, 20, 30];
+export const ENEMY_STEPS = [11, 21, 31];
 export const ENEMY_CURVE_TOP = 40;
 
 /** An enemy's HP and its damage at a level, in thousandths of level 1's; level 1 (or none) is 1000. */
