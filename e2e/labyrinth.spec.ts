@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // The Labyrinth: walk to the start gate's fight, win it against training dummies, and come back to
 // the map with that tile cleared. The Bloom clock starts one tick short of Fruiting, so the Boss
 // marker shows and the win reaches Fruiting; the Victory panel gives Flowering's Obols and a card,
-// and Flowering's pollen falls over the fight.
+// and the Bloom's pollen falls over the map and the fight, thicker at Fruiting.
 test('walks into a fight and back to the map', async ({ page }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];
@@ -13,8 +13,8 @@ test('walks into a fight and back to the map', async ({ page }) => {
   await page.getByRole('button', { name: 'Start expedition' }).click();
   await expect(page.locator('.bloom-clock')).toContainText('Flowering');
   await expect(page.locator('[data-boss-marker]')).toBeVisible();
-  // The Bloom has grown over some of the tiles in sight (owner, 29 Nov).
-  await expect(page.locator('.hex-growth').first()).toBeVisible();
+  // Flowering's pollen falls over the map (owner, 4 Dec).
+  await expect(page.locator('.map-pollen')).toHaveAttribute('data-motes', '42');
   // The start gate is drawn "E o F X": its fight is two steps east of the entrance on every board.
   const fight = page.locator('[data-tile="2,0"]');
   await expect(fight).toHaveAttribute('data-kind', 'fight');
@@ -49,6 +49,7 @@ test('walks into a fight and back to the map', async ({ page }) => {
   await expect(page.locator('.map-obols')).toContainText('27');
   await expect(fight).toHaveAttribute('data-kind', 'path');
   await expect(page.locator('.bloom-clock')).toContainText('Fruiting');
+  await expect(page.locator('.map-pollen')).toHaveAttribute('data-motes', '60');
   await page.screenshot({ path: 'test-results/screenshots/labyrinth-after-fight.png' });
   expect(errors).toEqual([]);
 });

@@ -232,15 +232,15 @@ First visit: in through one Collapsing tile, out through the other, each vanishi
 
 ### The Bloom clock
 
-The region blooms as the expedition lingers. Fights, Events and using a Camp advance the clock; walking, shopping and Symptoms do not. Each stage is shown on the map itself.
+The region blooms as the expedition lingers. Fights, Events and using a Camp advance the clock; walking, shopping and Symptoms do not. Each stage shows on the map, and over its fights, as falling pollen, thicker at each stage; the tiles themselves are left as painted (owner, 4 Dec: marks painted over the tiles spoil the map's art). Options' Visual tab can turn the pollen off.
 
-| Stage | On the map | Effect (direction) |
+| Stage | Pollen | Effect (direction) |
 | --- | --- | --- |
-| Dormant | Buds hidden in walls | Baseline |
-| Seeded | Pale shoots between tiles | Enemies stronger; richer rewards |
-| Rooted | Veins across the floor | Stronger again; rarer Events appear |
-| Flowering | Petals open across rooms | Elite-grade threats; best rewards |
-| Fruiting | Pods swell and burst | Severe pressure to finish the run |
+| Dormant | None | Baseline |
+| Seeded | A few motes | Enemies stronger; richer rewards |
+| Rooted | More | Stronger again; rarer Events appear |
+| Flowering | Drifting thickly | Elite-grade threats; best rewards |
+| Fruiting | Thickest | Severe pressure to finish the run |
 
 The number of clock ticks per stage and exact effects are open for tuning.
 

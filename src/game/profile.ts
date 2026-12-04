@@ -103,7 +103,7 @@ export interface VisualSettings {
 export interface Visual {
   /** Cards keep their coloured borders but drop the ornament and crests (owner, 28 Nov). */
   plainFrames: boolean;
-  /** No pollen falls over the battlefield, whatever the Bloom stage (owner, 27 Nov). */
+  /** No pollen falls over the map or the battlefield, whatever the Bloom stage (owner, 27 Nov; 4 Dec). */
   noPollen: boolean;
 }
 

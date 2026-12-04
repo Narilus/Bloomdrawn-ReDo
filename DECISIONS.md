@@ -296,6 +296,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Inventory item icons (owner, 29 Nov): every item gets a painted icon; the builder makes and picks them, each logical for its item, with no four-option rounds.
 - Falling pollen signed off (owner, 29 Nov): pale motes over Labyrinth fights, none at Dormant and 14, 26, 42, 60 at the later stages, a few in front of the actors; "Disable pollen effects" in Options' Visual tab.
 - Bloom stages on the map (owner, 29 Nov: go ahead): DESIGN's marks (shoots, veins, petals, pods) painted over the tiles, spreading unevenly so the latest stage covers a quarter of the board and every tile is marked by Fruiting; the builder picked the art for the owner to swap.
+- Bloom stages on the map (owner, 4 Dec): no marks painted over the tiles, as they spoil the map's art; the falling pollen shows each stage on the map instead, as over the fights. Supersedes 29 Nov's marks.
 
 ## Open
 - Gear at launch or later (recommendation: later).

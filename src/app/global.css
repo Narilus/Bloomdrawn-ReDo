@@ -1564,6 +1564,15 @@ kbd {
   height: 1080px;
 }
 
+/* The Bloom's pollen over the board (owner, 4 Dec): over the tiles, under the plaques, never in the way of a click. */
+.map-pollen {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
 .hex polygon {
   fill: #3a2a34;
   stroke: #1a1217;
@@ -1603,10 +1612,7 @@ kbd {
 .has-floor .hex-collapsing .hex-shape { fill: rgba(106, 30, 40, 0.28); stroke-dasharray: 8 5; }
 .has-floor .hex.reachable:hover .hex-shape { stroke: var(--petal-ivory); }
 .has-floor .hex.on-route .hex-shape { stroke: var(--blush); stroke-width: 4; }
-.hex-cracks,
-.hex-growth { pointer-events: none; }
-/* The first shoots are faint, so the Bloom's stages read in order: shoots, veins, petals, pods. */
-.growth-seeded { opacity: 0.6; }
+.hex-cracks { pointer-events: none; }
 
 .emblem { pointer-events: none; }
 .emblem circle {

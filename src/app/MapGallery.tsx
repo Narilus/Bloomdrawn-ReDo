@@ -1,11 +1,9 @@
-import { BLOOM_STAGES, type BloomStage } from '../game/bloom.ts';
 import { mapArt, type MapArt } from '../stage/mapArt.ts';
 import { HexDefs, HexTile, hexCentre, MapArtContext, PartyToken, type Shown } from './LabyrinthMap.tsx';
 
 // Dev builds only: `?maptiles` shows a strip of every kind of Labyrinth tile on each band's floor,
 // with the game's own art. `?maptiles&rows=[{"label":…,"floor":url,"icons":{"fight":url,…}},…]`
-// shows options instead, one strip a row, for the owner to pick (`npm run art -- maptiles`). A row
-// with `"bloom":"<stage>"` lays that Bloom stage's marks over every tile.
+// shows options instead, one strip a row, for the owner to pick (`npm run art -- maptiles`).
 
 const params = () => (import.meta.env.DEV ? new URLSearchParams(window.location.search) : new URLSearchParams());
 
@@ -15,7 +13,6 @@ interface Row {
   label: string;
   floor?: string;
   icons?: Record<string, string>;
-  bloom?: BloomStage;
 }
 
 /** Two rows of hexes holding every kind once, a paid Symptom, and the party on a path tile. */
@@ -42,14 +39,10 @@ const PARTY = '-1,1';
 function rows(): Row[] {
   const given = params().get('rows');
   if (given) return JSON.parse(given) as Row[];
-  const bands = [1, 2, 3, 4, 5].map((band): Row => {
+  return [1, 2, 3, 4, 5].map((band) => {
     const floor = mapArt.floor(band);
     return floor ? { label: `band ${band}`, floor } : { label: `band ${band}` };
   });
-  // Each Bloom stage's marks on band 1's floor.
-  const floor = mapArt.floor(1);
-  const stages = BLOOM_STAGES.slice(1).map((s): Row => ({ label: `band 1 · ${s.name}`, ...(floor && { floor }), bloom: s.id }));
-  return [...bands, ...stages];
 }
 
 function Strip({ row }: { row: Row }) {
@@ -63,7 +56,7 @@ function Strip({ row }: { row: Row }) {
           <HexDefs />
           {STRIP.map(([key, shown, paid]) => {
             const { x, y } = hexCentre(key);
-            return <HexTile key={key} at={key} shown={shown} floor={row.floor} bloom={row.bloom} classes={`hex hex-${shown}${paid ? ' paid' : ''}`} x={x} y={y} paid={paid === true} current={key === PARTY} step={undefined} />;
+            return <HexTile key={key} at={key} shown={shown} floor={row.floor} classes={`hex hex-${shown}${paid ? ' paid' : ''}`} x={x} y={y} paid={paid === true} current={key === PARTY} step={undefined} />;
           })}
           <PartyToken x={party.x} y={party.y} />
         </svg>

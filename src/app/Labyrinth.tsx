@@ -43,12 +43,14 @@ import {
 } from '../game/expedition.ts';
 import { BLOOM, plural, runBanking, type Banked, type Profile, type RunEnd } from '../game/profile.ts';
 import type { RunSave } from '../save/run.ts';
+import { POLLEN } from '../stage/pollen.ts';
 import { CardFace, markNumber } from './CardView.tsx';
 import { Combat } from './Combat.tsx';
 import { RelicChoice } from './Gauntlet.tsx';
 import { RelicBar } from './Hud.tsx';
 import { LabyrinthMap, listOf } from './LabyrinthMap.tsx';
 import type { Saves } from './saves.ts';
+import { pollenShown } from './visual.ts';
 
 // The M3 run: walk the Labyrinth, fight where you stop, win at the Boss.
 
@@ -167,6 +169,8 @@ export function Labyrinth({ initial, saves, onAgain, onTitle }: Props) {
 
   const tile = exp.board.tiles[exp.board.at];
   const maxHp = expeditionMaxHp(exp, registry);
+  // The map's pollen thickens with the Bloom, as over its fights (owner, 4 Dec).
+  const pollen = pollenShown() ? POLLEN[stageOf(exp.clock).id] : 0;
   if (exp.phase === 'fight' && !walking) {
     // Only the fight the run was saved in resumes; any later one starts fresh.
     const resumed = initial.combat && initial.exp.fightSeed === exp.fightSeed ? initial.combat : undefined;
@@ -188,7 +192,7 @@ export function Labyrinth({ initial, saves, onAgain, onTitle }: Props) {
 
   return (
     <div className={`labyrinth bloom-${stageOf(exp.clock).id}`}>
-      <LabyrinthMap board={exp.board} depth={exp.depth ?? 1} bloom={stageOf(exp.clock).id} busy={walking || !canMove(exp)} boss={bossDirection(exp.board, exp.clock)} onPick={pick} />
+      <LabyrinthMap board={exp.board} depth={exp.depth ?? 1} busy={walking || !canMove(exp)} boss={bossDirection(exp.board, exp.clock)} pollen={pollen} onPick={pick} />
       <RelicBar relics={exp.relics} />
       <BloomClock clock={exp.clock} />
       <div className="map-obols plaque" aria-label="Obols">

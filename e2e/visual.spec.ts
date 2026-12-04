@@ -38,9 +38,9 @@ test('plain card frames are kept across a reload and drop the ornament from card
   expect(errors).toEqual([]);
 });
 
-// Options > Visual (owner, 27 Nov): "Disable pollen effects" is kept, and no pollen falls in a fight
-// even late in the Bloom.
-test('turning the pollen off keeps it out of fights', async ({ page }) => {
+// Options > Visual (owner, 27 Nov; 4 Dec): "Disable pollen effects" is kept, and no pollen falls over
+// the map or in a fight even late in the Bloom.
+test('turning the pollen off keeps it off the map and out of fights', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto('/?encounters=encounter.training&clock=11');
@@ -58,6 +58,8 @@ test('turning the pollen off keeps it out of fights', async ({ page }) => {
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'Expedition' }).click();
   await page.getByRole('button', { name: 'Start expedition' }).click();
+  await expect(page.locator('.bloom-clock')).toContainText('Flowering');
+  await expect(page.locator('.map-pollen')).toHaveCount(0);
   await page.locator('[data-tile="2,0"]').click();
   await expect(page.locator('.mana strong')).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __bloomdrawn: { pollen: () => number | null } }).__bloomdrawn.pollen())).toBe(0);
