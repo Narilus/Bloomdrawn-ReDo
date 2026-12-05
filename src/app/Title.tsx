@@ -52,6 +52,14 @@ const DEV_DUPES = devNumber('dupes', 5);
 const DEV_LEVEL = devNumber('level', MAX_LEVEL);
 /** Dev builds only: `?depths=all` opens every depth in party select, to try deep runs. Nothing is saved. */
 const DEV_ALL_DEPTHS = import.meta.env.DEV && new URLSearchParams(window.location.search).get('depths') === 'all';
+/**
+ * Dev builds only: `?weapons=all` puts every weapon in the armory, at +0 unless the profile holds it higher, to equip in
+ * presets for runs and Trials. No weapon is added to the profile; a preset saved holding one it doesn't own shows none without the switch.
+ */
+const DEV_ALL_WEAPONS = import.meta.env.DEV && new URLSearchParams(window.location.search).get('weapons') === 'all';
+/** The profile, with every weapon in its armory under `?weapons=all`. Only for fielding: never saved. */
+const armed = (profile: Profile): Profile =>
+  DEV_ALL_WEAPONS ? { ...profile, weapons: { ...Object.fromEntries(Object.keys(registry.weapons).map((id) => [id, {}])), ...profile.weapons } } : profile;
 /** The profile's dupe levels, levels and ascensions, or `?dupes`'s and `?level`'s. Weapons come from the preset a run starts with. */
 const growthOf = (profile: Profile): Growth => ({
   dupes: DEV_DUPES ? Object.fromEntries(Object.values(registry.characters).filter((c) => c.dupes?.length).map((c) => [c.id, DEV_DUPES])) : profile.dupes,
@@ -119,9 +127,9 @@ export function Game() {
         depth={DEV_ALL_DEPTHS ? (screen.profile.depth ?? 1) : depthOf(screen.profile)}
         depthOpen={DEV_ALL_DEPTHS ? DEPTH_MAX : depthOpen(screen.profile)}
         onDepth={(depth) => void saves.depth(depth)}
-        armory={screen.profile.weapons}
+        armory={armed(screen.profile).weapons}
         growth={growthOf(screen.profile)}
-        onStart={(party, depth, weapons) => void startNew(party, { ...growthOf(screen.profile), weapons: wieldedOf(screen.profile, party, weapons, registry) }, depth)}
+        onStart={(party, depth, weapons) => void startNew(party, { ...growthOf(screen.profile), weapons: wieldedOf(armed(screen.profile), party, weapons, registry) }, depth)}
         onBack={toTitle}
       />
     );
@@ -154,7 +162,7 @@ export function Game() {
         }}
         onChange={(teams, team) => void saves.teams(teams, team)}
         startLabel={`Start Tier ${tier}`}
-        armory={profile.weapons}
+        armory={armed(profile).weapons}
         growth={growthOf(profile)}
         onStart={(party, _depth, weapons) => setScreen({ kind: 'trial-fight', profile, domain, tier, party, weapons, seed: Math.floor(Math.random() * 2 ** 31) })}
         onBack={() => void saves.profile().then((fresh) => setScreen({ kind: 'trials', profile: fresh, last: { domain, tier } }))}
@@ -172,7 +180,7 @@ export function Game() {
         domain={domain}
         tier={tier}
         encounter={encounter.id}
-        setup={trialFight(seed, party, { ...growthOf(profile), weapons: wieldedOf(profile, party, weapons, registry) }, encounter.enemies, tier)}
+        setup={trialFight(seed, party, { ...growthOf(profile), weapons: wieldedOf(armed(profile), party, weapons, registry) }, encounter.enemies, tier)}
         onEnd={(won) => saves.trial(domain, tier, won)}
         onAgain={() => setScreen({ ...screen, seed: Math.floor(Math.random() * 2 ** 31) })}
         onBack={toTrials}
