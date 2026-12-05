@@ -8,7 +8,7 @@
 // are played by the lab's simple player, which blocks shown damage first (`--plain` to not).
 // Targets at a depth equal to party level: Average wins 60–80%, Strong 90% or more; at Depths 45–50,
 // Average about 35% and Strong about 60%. A measuring tool, not a test.
-// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--scale <enemy>=<factor>,…]`.
+// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--teams Spirit,Starters] [--scale <enemy>=<factor>,…]`.
 import { parseArgs } from 'node:util';
 import { apply, startCombat, type CombatState, type Registry, type Wielded } from '../../src/engine/index.ts';
 import { reached, stageOf, type BloomStage } from '../../src/game/bloom.ts';
@@ -54,6 +54,8 @@ const { values } = parseArgs({
     behind: { type: 'boolean', default: false },
     // The player before 5 Dec, which never blocked first.
     plain: { type: 'boolean', default: false },
+    // Only teams whose name contains one of these, comma-separated (tools/lab/builds.ts).
+    teams: { type: 'string', default: '' },
     scale: { type: 'string', default: '' },
   },
 });
@@ -180,7 +182,8 @@ const byTeam = new Map<string, Map<string, Map<number, number>>>();
 
 function measure(build: Build, depth: number, behind: boolean) {
   const level = partyLevel(depth);
-  const perTeam = build.parties.map((p) => ({
+  const wanted = values.teams ? values.teams.split(',') : undefined;
+  const perTeam = build.parties.filter((p) => !wanted || wanted.some((w) => p.name.includes(w))).map((p) => ({
     name: p.name,
     runs: Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates)),
   }));

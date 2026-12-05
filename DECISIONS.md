@@ -313,6 +313,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Bone Rosary's Tentacle bonus goes from 10% to 7% and Wax Candle's from 5% to 3.5% (owner, 5 Dec), bringing the Starters' and Rapture's SR sets back toward +15–25%. Flesh's signatures stay, since they beat the SR set on HP lost.
 - Enemy steps move to 11, 21 and 31 (owner's rule of 5 Dec, applied): a party that hasn't yet made the ascension due at 10, 20 or 30 lost 0–4% of runs at that depth.
 - The lab measures every pairing of two Domains, both of each Domain's characters in each team, as well as the starters (owner, 5 Dec): a team of only starters isn't synergistic. The Average build averages the starters and the six pairings; the Strong build the six pairings.
+- Each pairing is judged against the run target, with the average as a second check (owner, 5 Dec). A Domain that does well doesn't by itself warrant a heavy nerf. Spirit's intended play is building Essence and holding Rituals for burst.
 
 ## Open
 - Gear at launch or later (recommendation: later).
