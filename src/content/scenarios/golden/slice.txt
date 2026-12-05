@@ -1,5 +1,6 @@
 combatStart
 resourceGained src=m0 tentacles amt=1
+resourceGained src=m2 essence amt=2
 turnStart
 cardDrawn card=c18
 cardDrawn card=c8
@@ -102,7 +103,7 @@ handDrawn
   handDrawn
 > playCard anthe.votive-candle
   cardPlayed src=m2 tgt=e20 card=c13
-  damageDealt src=m2 tgt=e20 amt=60 abs=7
+  damageDealt src=m2 tgt=e20 amt=96 abs=7
   combatEnd victory
 
-final: {"turn":3,"outcome":"victory","party":{"hp":210,"maxHp":210,"shield":0,"statuses":[]},"enemies":[0],"resources":{"tentacles":4,"potency":9,"embryo":2,"essence":2},"gauges":[0,80,90,90]}
+final: {"turn":3,"outcome":"victory","party":{"hp":210,"maxHp":210,"shield":0,"statuses":[]},"enemies":[0],"resources":{"tentacles":4,"potency":9,"embryo":2,"essence":4},"gauges":[0,80,90,90]}

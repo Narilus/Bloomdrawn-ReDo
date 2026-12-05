@@ -46,6 +46,15 @@ describe('Rapture', () => {
 });
 
 describe('Spirit', () => {
+  it("starts at no Essence of its own: each Spirit character's passive adds 2, so it follows who is fielded", () => {
+    // Anthe's Vigil and Kibane's Foxfire each give 2 at combat start (owner, 5 Dec); the Domain gives none.
+    const essence = (party: string[]) => begin(party).resources['essence'];
+    expect(essence(['maelia', 'agathe', 'anthe', 'leonora'])).toBe(2);
+    expect(essence(['kibane', 'virelle'])).toBe(2);
+    expect(essence(['anthe', 'kibane', 'leonora', 'hester'])).toBe(4);
+    expect(essence(['maelia', 'agathe', 'leonora', 'hester'])).toBeUndefined();
+  });
+
   function heldRitual(party: string[]) {
     const state = begin(party);
     const anthe = state.members.find((m) => m.character === 'anthe')!;

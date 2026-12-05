@@ -48,15 +48,18 @@ export const longVigil = card({
 // Potential, the lighter set (owner, 15 Nov; docs/notes/starter-kits.md, "Potential"): Shield, cost
 // and card flow instead of more Essence. Numbers are placeholders.
 
-// Vigil at P0 gives 2 Essence per Ritual held; at P1 also Shield per Ritual; at P5 held Rituals also
-// get 1 cheaper again at cleanup, beside the Domain's own 1.
+// Vigil at P0 gives 2 Essence at combat start (owner, 5 Dec: Spirit's starting Essence comes from its
+// characters, so it follows who is fielded) and 2 per Ritual held; at P1 also Shield per Ritual; at P5
+// held Rituals also get 1 cheaper again at cleanup, beside the Domain's own 1.
 const vigil = (shield: boolean, cheaper = false) => ({
   name: 'Vigil', scope: 'combat' as const,
   text:
+    'At combat start, gain {triggers.0.do.0.amount} Essence. ' +
     (shield
       ? 'At end of turn, for each Ritual in hand, gain 2 Essence and Shield equal to her Defense.'
       : 'At end of turn, gain 2 Essence for each Ritual in hand.') + (cheaper ? ' Held Rituals cost 2 less each turn, not 1.' : ''),
   triggers: [
+    { on: 'combatStart' as const, do: [gainResource('essence', 2)] },
     { on: 'turnEnd' as const, do: [gainResource('essence', mul(2, handCount('ritual'))), ...(shield ? [gainShield(mul(stat('defense'), handCount('ritual')))] : [])] },
     ...(cheaper ? [{ on: 'cleanup' as const, do: [changeCost(-1, 'hand', 'ritual')] }] : []),
   ],

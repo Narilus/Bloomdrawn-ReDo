@@ -72,7 +72,7 @@ describe('signature weapons', () => {
   });
 
   it('Vigil Lamp: Ritual damage +10% a turn held, up to 3', () => {
-    const candle = (held: number) => both({ setup: { hand: ['anthe.votive-candle'], held: { 'anthe.votive-candle': held } }, play: [{ card: 'anthe.votive-candle', target: 0 }] }, 'anthe', 'weapon.vigil-lamp');
+    const candle = (held: number) => both({ setup: { hand: ['anthe.votive-candle'], held: { 'anthe.votive-candle': held }, resources: { essence: 0 } }, play: [{ card: 'anthe.votive-candle', target: 0 }] }, 'anthe', 'weapon.vigil-lamp');
     for (const [held, mul] of [[0, 1], [2, 1.2], [5, 1.3]] as const) {
       const [armed, blank] = candle(held);
       const attack = statOf(armed.state, 'anthe', 'attack');
@@ -195,7 +195,7 @@ describe('Rapture weapons', () => {
 describe('Spirit weapons', () => {
   for (const [id, bonus] of [['weapon.talisman-fan', 1.1], ['weapon.paper-charm', 1.05]] as const) {
     it(`${registry.weapons[id]!.name}: the wielder's Ritual cards deal ${Math.round((bonus - 1) * 100)}% more`, () => {
-      const [armed, blank] = both({ party: SPIRIT, setup: { hand: ['anthe.votive-candle'] }, play: [{ card: 'anthe.votive-candle', target: 0 }] }, 'anthe', id);
+      const [armed, blank] = both({ party: SPIRIT, setup: { hand: ['anthe.votive-candle'], resources: { essence: 0 } }, play: [{ card: 'anthe.votive-candle', target: 0 }] }, 'anthe', id);
       const attack = statOf(armed.state, 'anthe', 'attack');
       expect(lost(blank)).toBe(down(2.67 * attack));
       expect(lost(armed)).toBe(down(2.67 * attack * bonus));

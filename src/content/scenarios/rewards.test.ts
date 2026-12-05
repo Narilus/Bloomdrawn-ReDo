@@ -54,7 +54,7 @@ describe('Agathe', () => {
 
 describe('Anthe', () => {
   scenario('Ash Offering gains 2 Essence', {
-    setup: { hand: ['anthe.ash-offering'] },
+    setup: { hand: ['anthe.ash-offering'], resources: { essence: 0 } },
     play: [{ card: 'anthe.ash-offering' }],
     expect: { resources: { essence: 2 }, mana: 5 },
   });

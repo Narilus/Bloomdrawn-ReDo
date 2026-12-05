@@ -108,7 +108,7 @@ describe('Anthe', () => {
   });
 
   scenario('Vigil: each Ritual held at end of turn gains 2 Essence, and the Ritual gets 1 cheaper', {
-    setup: { hand: ['anthe.votive-candle'] },
+    setup: { hand: ['anthe.votive-candle'], resources: { essence: 0 } },
     play: [{ endTurn: true }],
     expect: { resources: { essence: 2 } },
     check: ({ state }) => {
@@ -118,7 +118,7 @@ describe('Anthe', () => {
   });
 
   scenario('Gilded Thread: held Rituals cost 1 less, gain 1 Essence, draw 1', {
-    setup: { hand: ['anthe.gilded-thread', 'anthe.votive-candle'] },
+    setup: { hand: ['anthe.gilded-thread', 'anthe.votive-candle'], resources: { essence: 0 } },
     play: [{ card: 'anthe.gilded-thread' }],
     expect: { resources: { essence: 1 }, handSize: 2, mana: 4 },
     check: ({ state }) => {
@@ -128,7 +128,7 @@ describe('Anthe', () => {
   });
 
   scenario('Hours Kept: 1 Essence per turn the held Rituals have been held', {
-    setup: { hand: ['anthe.votive-candle'], gauges: { anthe: 100 } },
+    setup: { hand: ['anthe.votive-candle'], gauges: { anthe: 100 }, resources: { essence: 0 } },
     play: [{ endTurn: true }, { endTurn: true }, { ultimate: 'anthe' }],
     // Vigil gave 2 each turn; Votive has been held 2 turns.
     expect: { resources: { essence: 4 + 2 }, gauges: { anthe: 0 } },
@@ -194,7 +194,7 @@ describe('Transcend', () => {
   });
 
   scenario('The Riddle Answered: 2 Essence, held Rituals cheaper; Transcended Hours Kept doubles', {
-    setup: { hand: ['anthe.votive-candle', 'anthe.the-riddle-answered'], gauges: { anthe: 100 } },
+    setup: { hand: ['anthe.votive-candle', 'anthe.the-riddle-answered'], gauges: { anthe: 100 }, resources: { essence: 0 } },
     play: [{ card: 'anthe.the-riddle-answered' }, { endTurn: true }, { ultimate: 'anthe' }],
     // The card 2, Vigil 2, then Votive held 1 turn × 2. Votive: 5, −1 from the card, −1 at cleanup.
     expect: { resources: { essence: 2 + 2 + 2 } },

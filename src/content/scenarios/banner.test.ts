@@ -318,21 +318,21 @@ describe('Kibane', () => {
   scenario('Foxfire: 2 Essence per Ritual held at end of turn; with Anthe, 4', {
     party: ['kibane', 'anthe', 'hester', 'virelle'],
     enemies: [BIG],
-    setup: { hand: ['kibane.foxfire-rite', 'anthe.votive-candle'] },
+    setup: { hand: ['kibane.foxfire-rite', 'anthe.votive-candle'], resources: { essence: 0 } },
     play: [{ endTurn: true }],
     expect: { resources: { essence: 8 } },
   });
 
   scenario('Shrine Bell: 2 Essence, 3 while holding a Ritual', {
     party: BANNER,
-    setup: { hand: ['kibane.shrine-bell', 'kibane.foxfire-rite'] },
+    setup: { hand: ['kibane.shrine-bell', 'kibane.foxfire-rite'], resources: { essence: 0 } },
     play: [{ card: 'kibane.shrine-bell' }],
     expect: { resources: { essence: 3 }, mana: 4 },
   });
 
   scenario('Shrine Bell without a Ritual in hand gains 2', {
     party: BANNER,
-    setup: { hand: ['kibane.shrine-bell'] },
+    setup: { hand: ['kibane.shrine-bell'], resources: { essence: 0 } },
     play: [{ card: 'kibane.shrine-bell' }],
     expect: { resources: { essence: 2 } },
   });
@@ -340,7 +340,7 @@ describe('Kibane', () => {
   scenario('The Ninth Tail: 3 Essence, a Foxfire Wisp in hand, and Transcend; the Wisp deals 120% of her Attack per Essence to every enemy and exhausts', {
     party: BANNER,
     enemies: [DUMMY, DUMMY],
-    setup: { hand: ['kibane.the-ninth-tail'], mana: 7 },
+    setup: { hand: ['kibane.the-ninth-tail'], mana: 7, resources: { essence: 0 } },
     play: [{ card: 'kibane.the-ninth-tail' }, { card: 'kibane.foxfire-wisp' }],
     expect: { enemyHp: [600 - 54, 600 - 54], resources: { essence: 3 }, gauges: { kibane: 35 + 10 }, mana: 0 },
     check: ({ state, plays }) => {
@@ -362,7 +362,7 @@ describe('Kibane', () => {
 
   scenario("Kyubi's Judgement with no Essence still deals 200% of her Attack", {
     party: BANNER,
-    setup: { hand: [], gauges: { kibane: 100 } },
+    setup: { hand: [], gauges: { kibane: 100 }, resources: { essence: 0 } },
     play: [{ ultimate: 'kibane' }],
     expect: { enemyHp: [600 - 30] },
   });
@@ -378,14 +378,14 @@ describe('Kibane', () => {
 
   scenario('Fox Lantern: 1 Essence, draw 1', {
     party: BANNER,
-    setup: { hand: ['kibane.fox-lantern'] },
+    setup: { hand: ['kibane.fox-lantern'], resources: { essence: 0 } },
     play: [{ card: 'kibane.fox-lantern' }],
     expect: { resources: { essence: 1 }, handSize: 1, mana: 5 },
   });
 
   scenario('Gauntlet Rake: 200% of Attack, 1 Essence', {
     party: BANNER,
-    setup: { hand: ['kibane.gauntlet-rake'] },
+    setup: { hand: ['kibane.gauntlet-rake'], resources: { essence: 0 } },
     play: [{ card: 'kibane.gauntlet-rake', target: 0 }],
     expect: { enemyHp: [600 - 30], resources: { essence: 1 }, mana: 4 },
   });

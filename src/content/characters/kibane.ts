@@ -72,11 +72,12 @@ const kyubi = (bonus: number, refund = false) => ({
   transcended: { text: judgementText(refund), effects: judgement(2.4 + bonus, refund) },
 });
 
-// Foxfire at P0 charges 10 per Ritual played, at P1 15.
+// Foxfire gives 2 Essence at combat start (owner, 5 Dec), and charges 10 per Ritual played, at P1 15.
 const foxfire = (charge: number) => ({
   name: 'Foxfire', scope: 'combat' as const,
-  text: 'At end of turn, gain 2 Essence for each Ritual in hand. When you play a Ritual, charge her ultimate by {triggers.1.do.0.amount}.',
+  text: 'At combat start, gain {triggers.0.do.0.amount} Essence. At end of turn, gain 2 Essence for each Ritual in hand. When you play a Ritual, charge her ultimate by {triggers.2.do.0.amount}.',
   triggers: [
+    { on: 'combatStart' as const, do: [gainResource('essence', 2)] },
     { on: 'turnEnd' as const, do: [gainResource('essence', mul(2, handCount('ritual')))] },
     { on: 'cardPlayed' as const, filter: { keyword: 'ritual' as const, source: 'party' as const }, do: [chargeUltimate(charge)] },
   ],

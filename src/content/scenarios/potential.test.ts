@@ -110,7 +110,7 @@ describe('Maelia', () => {
 describe('Anthe', () => {
   scenario('P1: Vigil also gives Shield equal to her Defense for each Ritual in hand', {
     dupes: { anthe: 1 },
-    setup: { hand: ['anthe.votive-candle', 'anthe.long-vigil'] },
+    setup: { hand: ['anthe.votive-candle', 'anthe.long-vigil'], resources: { essence: 0 } },
     play: [{ endTurn: true }],
     expect: { resources: { essence: 4 } },
     check: ({ plays }) => {
@@ -128,7 +128,7 @@ describe('Anthe', () => {
 
   scenario('P4: Hours Kept also draws 1 card', {
     dupes: { anthe: 4 },
-    setup: { hand: ['anthe.votive-candle-c3'], held: { 'anthe.votive-candle-c3': 2 }, gauges: { anthe: 100 } },
+    setup: { hand: ['anthe.votive-candle-c3'], held: { 'anthe.votive-candle-c3': 2 }, gauges: { anthe: 100 }, resources: { essence: 0 } },
     play: [{ ultimate: 'anthe' }],
     expect: { resources: { essence: 2 }, handSize: 2 },
   });

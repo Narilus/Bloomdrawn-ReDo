@@ -1,6 +1,6 @@
-fight 1: encounter.roots-and-smoke -> victory on turn 3, HP 156, gauges 20/20/10/45
+fight 1: encounter.roots-and-smoke -> victory on turn 2, HP 210, gauges 10/20/10/45
   offered relic.choir-bell, relic.cracked-reliquary, relic.brass-thimble; took relic.choir-bell
-fight 2: encounter.two-hounds -> victory on turn 2, HP 155, gauges 30/40/20/65
+fight 2: encounter.two-hounds -> victory on turn 2, HP 209, gauges 20/40/20/65
   offered relic.midwifes-shears, relic.cracked-reliquary, relic.brass-thimble; took relic.midwifes-shears
-fight 3: encounter.thorn-wall -> victory on turn 5, HP 82, gauges 85/95/65/20
-run won: HP 82, relics relic.choir-bell, relic.midwifes-shears
+fight 3: encounter.thorn-wall -> victory on turn 5, HP 136, gauges 75/95/65/20
+run won: HP 136, relics relic.choir-bell, relic.midwifes-shears

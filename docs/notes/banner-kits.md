@@ -74,7 +74,7 @@ Agathe builds the Tentacle count; Isadora raises the damage per hit and spends i
 
 | | Cost | Text |
 |---|---|---|
-| **Passive: Foxfire** (combat) | — | At end of turn, gain 2 Essence for each Ritual in hand. When you play a Ritual, charge Kibane's ultimate by 10. |
+| **Passive: Foxfire** (combat) | — | At combat start, gain 2 Essence (owner, 5 Dec). At end of turn, gain 2 Essence for each Ritual in hand. When you play a Ritual, charge Kibane's ultimate by 10. |
 | **A: Foxfire Rite** (Ritual) | 5 | Deal 4 + 10 × Essence damage to all enemies (owner, 5 Dec). |
 | **B: Shrine Bell** | 2 | Gain 2 Essence. If you hold a Ritual, gain 1 more. |
 | **Transcend: The Ninth Tail** | 4 | Gain 3 Essence. Create a Foxfire Wisp in your hand. Transcend. |
