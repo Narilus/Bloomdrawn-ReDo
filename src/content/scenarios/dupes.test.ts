@@ -176,18 +176,19 @@ describe('Kibane', () => {
     party: BANNER,
     dupes: { kibane: 1 },
     setup: { hand: ['kibane.foxfire-rite'] },
-    play: [{ card: 'kibane.foxfire-rite', target: 0 }],
+    play: [{ card: 'kibane.foxfire-rite' }],
     expect: { gauges: { kibane: 15 } },
   });
 
   // At P2's Attack 18: 18 × (0.8 + 2.4 × 3).
-  scenario('P3: Foxfire Rite deals 80% of her Attack plus 240% per Essence', {
+  scenario('P3: Foxfire Rite deals 80% of her Attack plus 240% per Essence to every enemy', {
     party: BANNER,
     dupes: { kibane: 3 },
+    enemies: [DUMMY, DUMMY],
     setup: { hand: ['kibane.foxfire-rite-c3'], resources: { essence: 3 } },
-    play: [{ card: 'kibane.foxfire-rite-c3', target: 0 }],
-    expect: { enemyHp: [600 - 144] },
-    check: ({ plays }) => expect(describeCardLive(plays[0]!.before.piles.hand[0]!, plays[0]!.before, registry, { keywords: false })).toBe('Deal 144 damage.'),
+    play: [{ card: 'kibane.foxfire-rite-c3' }],
+    expect: { enemyHp: [600 - 144, 600 - 144] },
+    check: ({ plays }) => expect(describeCardLive(plays[0]!.before.piles.hand[0]!, plays[0]!.before, registry, { keywords: false })).toBe('Deal 144 damage to all enemies.'),
   });
 
   scenario("P4: Kyubi's Judgement deals 200% of her Attack plus 200% per Essence consumed to every enemy", {

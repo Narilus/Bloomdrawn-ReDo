@@ -299,11 +299,12 @@ describe('Isadora', () => {
 });
 
 describe('Kibane', () => {
-  scenario('Foxfire Rite deals 80% of Attack plus 200% per Essence (12 + 30 × Essence), and a Ritual played charges Kibane by 10', {
+  scenario('Foxfire Rite deals 80% of Attack plus 200% per Essence (12 + 30 × Essence) to every enemy, and a Ritual played charges Kibane by 10', {
     party: BANNER,
+    enemies: [DUMMY, DUMMY],
     setup: { hand: ['kibane.foxfire-rite'], resources: { essence: 4 } },
-    play: [{ card: 'kibane.foxfire-rite', target: 0 }],
-    expect: { enemyHp: [600 - 132], gauges: { kibane: 10 }, mana: 1 },
+    play: [{ card: 'kibane.foxfire-rite' }],
+    expect: { enemyHp: [600 - 132, 600 - 132], gauges: { kibane: 10 }, mana: 1 },
     check: ({ plays }) => previewMatchesResult(plays[0] as ScenarioPlay),
   });
 
@@ -336,11 +337,12 @@ describe('Kibane', () => {
     expect: { resources: { essence: 2 } },
   });
 
-  scenario('The Ninth Tail: 3 Essence, a Foxfire Wisp in hand, and Transcend; the Wisp deals 120% of her Attack per Essence and exhausts', {
+  scenario('The Ninth Tail: 3 Essence, a Foxfire Wisp in hand, and Transcend; the Wisp deals 120% of her Attack per Essence to every enemy and exhausts', {
     party: BANNER,
+    enemies: [DUMMY, DUMMY],
     setup: { hand: ['kibane.the-ninth-tail'], mana: 7 },
-    play: [{ card: 'kibane.the-ninth-tail' }, { card: 'kibane.foxfire-wisp', target: 0 }],
-    expect: { enemyHp: [600 - 54], resources: { essence: 3 }, gauges: { kibane: 35 + 10 }, mana: 0 },
+    play: [{ card: 'kibane.the-ninth-tail' }, { card: 'kibane.foxfire-wisp' }],
+    expect: { enemyHp: [600 - 54, 600 - 54], resources: { essence: 3 }, gauges: { kibane: 35 + 10 }, mana: 0 },
     check: ({ state, plays }) => {
       expect(plays[0]?.after.piles.hand.map((c) => c.card)).toEqual(['kibane.foxfire-wisp']);
       expect(transcended(state, 'kibane')).toBe(true);

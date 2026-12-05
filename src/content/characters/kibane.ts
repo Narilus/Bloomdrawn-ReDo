@@ -3,6 +3,7 @@ import { p2, card, character, variant } from '../define.ts';
 
 // Banner kit reviewed by the owner (docs/notes/banner-kits.md). Numbers are placeholders for tuning;
 // Ritual damage per Essence and Foxfire's Essence were doubled from the lab curves (owner, 27 Oct).
+// Foxfire Rite and Foxfire Wisp hit every enemy (owner, 5 Dec): Spirit's slow start lost fights to summons.
 
 export const strike = card({
   id: 'kibane.strike', name: 'Strike', owner: 'kibane', slot: 'strike', cost: 1, target: 'chosenEnemy', charge: 10,
@@ -15,9 +16,9 @@ export const defense = card({
 });
 
 export const foxfireRite = card({
-  id: 'kibane.foxfire-rite', name: 'Foxfire Rite', owner: 'kibane', slot: 'flavourA', cost: 5, target: 'chosenEnemy',
+  id: 'kibane.foxfire-rite', name: 'Foxfire Rite', owner: 'kibane', slot: 'flavourA', cost: 5, target: 'allEnemies',
   keywords: ['ritual'],
-  effects: [damage(mul(stat('attack'), add(0.8, mul(2, resource('essence')))))],
+  effects: [damage(mul(stat('attack'), add(0.8, mul(2, resource('essence')))), { target: 'allEnemies' })],
 });
 
 export const shrineBell = card({
@@ -27,9 +28,9 @@ export const shrineBell = card({
 });
 
 export const foxfireWisp = card({
-  id: 'kibane.foxfire-wisp', name: 'Foxfire Wisp', owner: 'kibane', generated: true, cost: 3, target: 'chosenEnemy',
+  id: 'kibane.foxfire-wisp', name: 'Foxfire Wisp', owner: 'kibane', generated: true, cost: 3, target: 'allEnemies',
   keywords: ['ritual', 'exhaust'],
-  effects: [damage(mul(1.2, stat('attack'), resource('essence')))],
+  effects: [damage(mul(1.2, stat('attack'), resource('essence')), { target: 'allEnemies' })],
 });
 
 export const theNinthTail = card({
@@ -82,7 +83,7 @@ const foxfire = (charge: number) => ({
 });
 
 // P3: more damage per Essence. Placeholder 12 × (the draft's 5 to 6, a fifth more, on today's 10); the owner sets it.
-export const foxfireRiteC3 = variant(foxfireRite, 3, { effects: [damage(mul(stat('attack'), add(0.8, mul(2.4, resource('essence')))))] });
+export const foxfireRiteC3 = variant(foxfireRite, 3, { effects: [damage(mul(stat('attack'), add(0.8, mul(2.4, resource('essence')))), { target: 'allEnemies' })] });
 
 const STATS = { hp: 50, attack: 15, defense: 9 };
 
