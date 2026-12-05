@@ -317,6 +317,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Kibane's Foxfire Rite and Foxfire Wisp hit every enemy (owner, 5 Dec). Spirit's Rituals landed late while Boss summons piled up; Kyubi's Judgement stays her one Essence-consuming hit.
 - Spirit never gets Essence at combat start from the Domain itself (owner, 5 Dec). Any starting Essence comes from a Spirit character's own passive, so it follows who is fielded, as Agathe's First Hymn Tentacle does; the amounts are the owner's, after the lab measures them.
 - Anthe's Vigil and Kibane's Foxfire each give 2 Essence at combat start (owner, 5 Dec, from the lab's 2, 3 and 4): Anthe alone starts at 2, Anthe and Kibane at 4.
+- Flesh + Spirit at about 56–60% of Average runs is accepted for now (owner, 5 Dec), to revisit with the survival kits. It kills fastest of all pairings but wears down across a run: its only healing, Maelia's Birthing Bloom, finds little Embryo when two Flesh members spend it.
 
 ## Open
 - Gear at launch or later (recommendation: later).
