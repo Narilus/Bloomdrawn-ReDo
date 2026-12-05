@@ -54,7 +54,7 @@ Only the owner can sign off feel. When something feels-related is ready, give hi
 - Bumping `@playwright/test` needs `npx playwright install chromium` afterwards; there is no system Chromium on this machine.
 - Headless Chromium renders WebGL with SwiftShader (~6 fps with the Pixi stage) unless launched with GPU flags. `playwright.config.ts` passes them; reuse them in any ad-hoc browser script.
 - `codex exec` reads piped stdin until EOF, so in a tool shell it hangs forever. Always run it with `< /dev/null`.
-- `pkill -f <pattern>` inside a tool shell also matches that shell's own command line and kills it (exit 144). Kill by PID, or use a pattern that can't match the calling command.
+- `pkill -f <pattern>` inside a tool shell also matches that shell's own command line and kills it (exit 144). Kill by PID, or use a pattern that can't match the calling command. `pgrep -f` has the same catch: an `until pgrep -f …` wait loop finds itself and never ends. Wait on the PIDs (`wait`), or on output files, instead.
 - Several `codex exec` runs at once can each reply with another run's image path. Find the image by the run's own thread ID (`--json`, then `generated_images/<thread>/`), as `tools/art` does.
 - Chroma-key backgrounds leak the key colour into see-through parts (membrane holes, lace). Ask for a transparent background (the default); its alpha is a clean soft matte. Use `--bg blue|green` only if transparency fails.
 - The Pixi canvas must never sit inside a CSS transform or at a fractional position: the browser resamples it and the whole stage goes soft. It lives in a screen-space layer sized to whole device pixels, and Pixi scales its own content (`Frame.tsx`, `StageView.tsx`).
