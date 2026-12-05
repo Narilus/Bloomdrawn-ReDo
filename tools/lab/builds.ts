@@ -7,11 +7,30 @@ import type { Setup } from './play.ts';
 
 export type Party = Omit<Setup, 'ultimates'>;
 
+const PAIRS = {
+  flesh: ['maelia', 'virelle'],
+  rapture: ['agathe', 'isadora'],
+  spirit: ['anthe', 'kibane'],
+  unbound: ['leonora', 'hester'],
+} as const;
+const pairing = (a: keyof typeof PAIRS, b: keyof typeof PAIRS): Party => ({
+  name: `${a[0]!.toUpperCase()}${a.slice(1)} + ${b[0]!.toUpperCase()}${b.slice(1)}`,
+  party: [...PAIRS[a], ...PAIRS[b]],
+});
+
+/**
+ * The starters, then every pairing of two Domains, both of each Domain's characters in it (owner,
+ * 5 Dec: a team built from the starters isn't synergistic, so the limited characters' pairings
+ * measure balance better).
+ */
 export const PARTIES: Party[] = [
   { name: 'Starters', party: ['agathe', 'maelia', 'anthe', 'leonora'] },
-  { name: 'Flesh', party: ['maelia', 'virelle', 'leonora', 'hester'] },
-  { name: 'Rapture', party: ['agathe', 'isadora', 'leonora', 'hester'] },
-  { name: 'Spirit', party: ['anthe', 'kibane', 'leonora', 'hester'] },
+  pairing('flesh', 'unbound'),
+  pairing('rapture', 'unbound'),
+  pairing('spirit', 'unbound'),
+  pairing('rapture', 'flesh'),
+  pairing('spirit', 'rapture'),
+  pairing('flesh', 'spirit'),
 ];
 
 export interface Build {
@@ -25,11 +44,11 @@ export interface Build {
 }
 
 /**
- * Party level equal to depth (40 at most), every ascension due made, P0, no weapons, over the four
- * parties. It fires ultimates, as even a low-skill player does with gauges carried through a run (owner, 5 Dec).
+ * Party level equal to depth (40 at most), every ascension due made, P0, no weapons, over the
+ * starters and the six pairings. It fires ultimates, as even a low-skill player does with gauges carried through a run (owner, 5 Dec).
  */
 export const AVERAGE: Build = { name: 'Average', parties: PARTIES, ultimates: true, dupes: 0, signatures: false };
-/** The same at P2 with ultimates fired and signature weapons at +0 (owner, 5 Dec). The game has two of each Domain, so the three Domain pairs stand in for single-Domain teams. */
+/** The same at P2 with ultimates fired and signature weapons at +0, over the six pairings (owner, 5 Dec). */
 export const STRONG: Build = { name: 'Strong', parties: PARTIES.slice(1), ultimates: true, dupes: 2, signatures: true };
 
 export const partyLevel = (depth: number) => Math.min(depth, MAX_LEVEL);

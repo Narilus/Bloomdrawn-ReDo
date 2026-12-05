@@ -175,9 +175,24 @@ function growthOf(build: Build, party: readonly string[], level: number, behind:
   };
 }
 
+/** Wins by team, for the table after the main one: build name → team name → depth → share won. */
+const byTeam = new Map<string, Map<string, Map<number, number>>>();
+
 function measure(build: Build, depth: number, behind: boolean) {
   const level = partyLevel(depth);
-  const runs = build.parties.flatMap((p) => Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates)));
+  const perTeam = build.parties.map((p) => ({
+    name: p.name,
+    runs: Array.from({ length: SEEDS }, (_, i) => playRun(1000 * depth + i + 1, p, growthOf(build, p.party, level, behind), depth, build.ultimates)),
+  }));
+  const label = behind ? `${build.name}, not yet ascended` : build.name;
+  for (const { name, runs } of perTeam) {
+    const teams = byTeam.get(label) ?? new Map<string, Map<number, number>>();
+    byTeam.set(label, teams);
+    const depths = teams.get(name) ?? new Map<number, number>();
+    teams.set(name, depths);
+    depths.set(depth, runs.filter((r) => r.won).length / runs.length);
+  }
+  const runs = perTeam.flatMap((t) => t.runs);
   const won = runs.filter((r) => r.won).length;
   const atBoss = runs.filter((r) => r.bossHp !== undefined);
   const fell = (kind: string) => runs.filter((r) => r.fell === kind).length;
@@ -186,10 +201,17 @@ function measure(build: Build, depth: number, behind: boolean) {
 }
 
 console.log(`\n## Whole runs (${SEEDS} boards a party; explores until ${LINGER}, then heads for the Boss${BLOCKS ? '' : '; the plain player, which never blocks first'})\n`);
-console.log('Targets at a depth equal to party level: Average wins 60–80%, Strong 90%+; Depths 45–50: Average about 35%, Strong about 60%.\n');
+console.log('Targets at a depth equal to party level: Average wins 60–80%, Strong 90%+; Depths 45–50: Strong about 60%, Average about 5–15% accepted (owner, 5 Dec).\n');
 console.log('| Depth | Build | Won | HP at the Boss | Fell to fight / elite / Bloom node / Boss | Stage at the Boss | Fights |');
 console.log('|---|---|---:|---:|---:|---|---:|');
 for (const depth of DEPTHS) {
   for (const build of [AVERAGE, STRONG]) console.log(`| ${depth} | ${build.name} | ${measure(build, depth, false)} |`);
   if (values.behind && isGate(depth)) console.log(`| ${depth} | Average, not yet ascended | ${measure(AVERAGE, depth, true)} |`);
+}
+
+for (const [build, teams] of byTeam) {
+  console.log(`\n### ${build}: won by team\n`);
+  console.log(`| Team | ${DEPTHS.filter((d) => [...teams.values()][0]!.has(d)).map((d) => `Depth ${d}`).join(' | ')} |`);
+  console.log(`|---|${DEPTHS.filter((d) => [...teams.values()][0]!.has(d)).map(() => '---:').join('|')}|`);
+  for (const [team, depths] of teams) console.log(`| ${team} | ${[...depths.values()].map(pct).join(' | ')} |`);
 }

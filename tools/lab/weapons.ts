@@ -12,6 +12,7 @@ import type { Registry, WeaponDef, Wielded } from '../../src/engine/index.ts';
 import { M3_EXPEDITION } from '../../src/game/expedition.ts';
 import { poolsAt } from '../../src/game/labyrinth.ts';
 import { DUMMY, encounterFight, fight, mean, type Setup } from './play.ts';
+import { PARTIES as TEAMS } from './builds.ts';
 import { loadRegistry } from './registry.ts';
 
 const { values } = parseArgs({
@@ -30,12 +31,7 @@ const ENEMIES = Number(values.enemies);
 const LEVEL = Number(values.level);
 const ASCENSIONS = LEVEL >= 30 ? 3 : LEVEL >= 20 ? 2 : LEVEL >= 10 ? 1 : 0;
 
-const PARTIES: Setup[] = [
-  { name: 'Starters', party: ['maelia', 'agathe', 'anthe', 'leonora'], ultimates: true },
-  { name: 'Flesh', party: ['maelia', 'virelle', 'leonora', 'hester'], ultimates: true },
-  { name: 'Rapture', party: ['agathe', 'isadora', 'leonora', 'hester'], ultimates: true },
-  { name: 'Spirit', party: ['anthe', 'kibane', 'leonora', 'hester'], ultimates: true },
-];
+const PARTIES: Setup[] = TEAMS.map((p) => ({ ...p, ultimates: true }));
 
 const registry = await loadRegistry();
 const weapons = Object.values(registry.weapons);

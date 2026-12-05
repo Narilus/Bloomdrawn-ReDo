@@ -4,7 +4,7 @@
 // Run `npm run lab:depth -- [--seeds 20] [--fights 6] [--elites 2]`.
 //
 // - Average build: every member at the depth's level (40 at most) with every ascension due made, P0,
-//   no ultimates, the lab's simple player, averaged over the four parties.
+//   the lab's simple player, averaged over the starters and the six Domain pairings (tools/lab/builds.ts).
 // - Strong build: the same at P2 with ultimates fired. A single-Domain team needs four of a Domain and
 //   the game has two each, so the three Domain pairs stand in for it.
 // - Enemy HP (with Shield and heals) follows the Average build's damage, and enemy damage its HP, each
