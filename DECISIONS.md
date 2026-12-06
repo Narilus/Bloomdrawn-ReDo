@@ -319,6 +319,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Anthe's Vigil and Kibane's Foxfire each give 2 Essence at combat start (owner, 5 Dec, from the lab's 2, 3 and 4): Anthe alone starts at 2, Anthe and Kibane at 4.
 - Flesh + Spirit at about 56–60% of Average runs is accepted for now (owner, 5 Dec), to revisit with the survival kits. It kills fastest of all pairings but wears down across a run: its only healing, Maelia's Birthing Bloom, finds little Embryo when two Flesh members spend it.
 - M6.12's balance pass is approved (owner, 6 Dec), with more passes as further kits are built: survival kits especially will change which parties are viable, so the targets are measured again then.
+- M6 signed off (owner, 6 Dec): M6.13, the playtest of the deeper game, passed, and with it M6.1, M6.2, M6.4 and M6.6, which it covered. What comes next is the owner's choice from Later.
 
 ## Open
 - Gear at launch or later (recommendation: later).

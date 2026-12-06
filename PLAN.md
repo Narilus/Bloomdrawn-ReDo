@@ -1,7 +1,7 @@
 # PLAN
 
-**Current milestone:** M6 Depth and polish (M5 signed off 31 Oct)
-**Current task:** M6.13 The owner's playtest (M6.12 signed off 6 Dec)
+**Current milestone:** none: M6 Depth and polish signed off 6 Dec, the last milestone in this table
+**Current task:** the owner chooses what comes next from Later
 
 ## Milestones
 
@@ -321,7 +321,7 @@ _Built 29 Oct, with the owner's placeholder numbers (DECISIONS.md). Each level p
 
 Rules and readings are in `docs/notes/m6-depth.md` (answered by the owner 31 Oct, in his `docs/notes/m6-direction.md`).
 
-### M6.1 Main menu and Options
+### M6.1 Main menu and Options ✅ (signed off by the owner 6 Dec, in the M6.13 playtest)
 A layout pass on the title screen as a main menu: Expedition, Trials, Roster, Banners (character, weapon), Inventory, Options, Exit. Ducats and Purified Blooms top right as icons with tooltips. Options holds Profile management: export, import, and Reset behind a ticked box, "RESET" typed and Confirm.
 **Done when:**
 - a test proves Reset leaves a new profile and no run;
@@ -329,7 +329,7 @@ A layout pass on the title screen as a main menu: Expedition, Trials, Roster, Ba
 
 _Built 31 Oct. The title screen is now the main menu (`src/app/MainMenu.tsx`): the name and the menu down the left, the chosen team's front character large on the right, Ducats and Purified Blooms top right as icons (a stamped coin, a five-petal bloom) whose names show on hover or focus. With a run saved, Expedition opens on Continue and New expedition (which asks before abandoning); otherwise it goes straight to party select, whose button is now Start expedition. Banners opens Character banner and Weapon banner; Trials, Inventory and the weapon banner are marked "soon" until their tasks. Exit closes the window where the browser allows it, and otherwise says the tab can be closed. Options (`src/app/Options.tsx`) holds Profile management: the expeditions ended, Export and Import (moved from the title screen), and Reset, which deletes the profile and any run once the box is ticked and RESET typed. Tests: the reset in `src/app/saves.test.ts`, `e2e/menu.spec.ts`; the other specs load saves through Options (`e2e/menu.ts`)._
 
-### M6.2 Inventory
+### M6.2 Inventory ✅ (signed off by the owner 6 Dec, in the M6.13 playtest)
 Items carry tags; the inventory lists what the profile holds in a tab per tag.
 **Done when:** content validation proves every item has a tag, and e2e opens each tab.
 
@@ -350,7 +350,7 @@ _31 Oct, retune (owner: every level-1 stat is a placeholder; reach the targets):
 
 _Signed off 31 Oct: the owner played the retune and agreed the curves._
 
-### M6.4 Depth tiers
+### M6.4 Depth tiers ✅ (signed off by the owner 6 Dec, in the M6.13 playtest)
 Party select chooses a depth. A new profile's first run is at Depth 1, then 1–10 open; winning Depth 10 opens 11–20, and so on to 50. The run fields enemies at its depth's level and banks rewards at its multiplier.
 **Done when:** tests prove the unlocks, the enemy levels in a run, and the banked multiplier; a run save keeps its depth; e2e starts a run at a chosen depth.
 
@@ -380,7 +380,7 @@ _Band 5's second Boss built 1 Nov: the Open-Hearted Queen (`src/content/enemies/
 
 _Band 5 signed off 1 Nov. The Heart-Buds stay at 60 HP, and the Heart-Bud's sprite is 01 (DECISIONS.md). Next: M6.6._
 
-### M6.6 Profile level and the profile page
+### M6.6 Profile level and the profile page ✅ (signed off by the owner 6 Dec, in the M6.13 playtest)
 Profile EXP from fights, elites, bosses, Trials, first Trial clears and SSR pulls, on an exponential curve to 50. Each level gives a Purified Bloom claimed on the profile page, which also shows wins, losses and enemies defeated. Ascensions need profile level 5, 10 and 15. Levels 25 and 50 give an SSR selector. A badge top left of the menu.
 **Done when:** tests prove the EXP sources, the curve, claims, the ascension gates and the selector (pity untouched); e2e claims a level's Bloom.
 
@@ -465,8 +465,10 @@ A pass with the lab and the owner over depths, Trials and weapons. Targets agree
 
 _Lab built and first measured 5 Dec; the owner answered D1–D4 the same day. Tuned 5 Dec (results in `docs/notes/m6-depth.md`, "Balance"): enemy steps at 11, 21 and 31; weak normal fights raised to 10%; run Bosses longer and softer; the costliest elites and their Poison trimmed; Trials toward a run Boss; damage past 40 7.5% a level; Bone Rosary 7%, Wax Candle 3.5%. Whole runs: Average 61–79% at Depths 1–40, Strong 98–100%; Strong 82% / 65% / 38% at 45 / 48 / 50. Still outside the ranges: elite HP lost (18–57%), Boss worst turns (34–39%), Average at 48–50 (1%), and the Starters' and Rapture's SR sets (+27%, +28%). From 5 Dec the lab measures every pairing of two Domains; Spirit then got Rites that hit every enemy and 2 Essence at combat start from Anthe's and Kibane's passives. All seven teams: Average 71–96% at Depths 1–40 (13% / 2% at 45 / 50), Strong 100% (83% / 50%). Flesh + Spirit at about 56–60% is accepted until the survival kits; the Rapture teams sit above the band, untouched (no heavy nerf for doing well). Dev builds take `?weapons=all` for the play sessions. Signed off 6 Dec (owner), with more balance passes to come as kits land, the survival kits above all, since they will change which parties are viable._
 
-### M6.13 The owner's playtest
+### M6.13 The owner's playtest ✅ (signed off by the owner 6 Dec)
 **Done when:** the owner plays the deeper game and signs off.
+
+_Signed off 6 Dec. The playtest covered a new player's path (menu, Options, a Depth 1 run, depth unlocks, the profile page and Inventory), Depths 20–50 and Trials, so it also signed off M6.1, M6.2, M6.4 and M6.6. M6 is done._
 
 ## Notes
 - Numbers in fixture content are placeholders; tuning happens in M1–M2 with the owner.
