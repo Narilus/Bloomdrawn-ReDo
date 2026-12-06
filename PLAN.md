@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** M6 Depth and polish (M5 signed off 31 Oct)
-**Current task:** M6.12 Balance (M6.11 signed off 5 Dec)
+**Current task:** M6.13 The owner's playtest (M6.12 signed off 6 Dec)
 
 ## Milestones
 
@@ -453,7 +453,7 @@ _Falling pollen next (owner, 29 Nov: go ahead): pale, warm motes drift down and 
 
 _Bloom stages on the map next (owner, 29 Nov: go ahead): painted marks over the tiles (shoots, veins, petals, pods) were built and then dropped (owner, 4 Dec: they spoil the map's art); the art and briefs are gone with them, and git history keeps them. Instead the pollen falls over the map too, the same counts at each stage as over the fights, over the tiles and under the plaques and the tile tooltip, on a 2D canvas (`src/app/MapPollen.tsx`; `PollenField` in `src/stage/pollen.ts` moves the motes for both). "Disable pollen effects" (now under "Map and battlefield") and reduced motion turn it off there too. Dev builds take `?seen=all` to lift the layout fog. Tests: `src/stage/pollen.test.ts` (the motes never run out), `e2e/labyrinth.spec.ts` (42 at Flowering, 60 at Fruiting), `e2e/visual.spec.ts` (none when off). Signed off 5 Dec with the rest of M6.11 (owner)._
 
-### M6.12 Balance
+### M6.12 Balance ✅ (signed off by the owner 6 Dec)
 A pass with the lab and the owner over depths, Trials and weapons. Targets agreed by the owner 5 Dec (DECISIONS.md). First the lab additions, which change no content numbers: `lab:depth` plays each band's encounters at its own depths with a party that can die (Average, and Strong: P2 with signature weapons at +0), for turns, worst turn and HP lost after Shield, and also against a party that hasn't made the ascension due at 10, 20 and 30; `lab:trials` plays each Trial boss at each tier's level; `lab:run` plays whole runs at Depths 1, 10, 20, 30, 40, 45 and 50 with the golden replay's explorer; `lab:weapons` measures loadouts in real encounters. The lab's simple player stays (it stands in for a low-skill player); from 5 Dec it puts survival first, blocking shown damage and firing ultimates (owner's D1).
 **Done when:**
 - every band's encounters at their own depths sit inside the agreed ranges. Turns: Average normal 2–3, elite 5–6, Boss 10–12; Strong about 1, 2–3, 4–5 (reported, not gated: owner's D3). Worst turn: normal 10–25% of party HP, elite 30–45%, Boss 40–60% and never above 60%. HP lost after Shield: 5–10%, 15–25%, 30–50%;
@@ -463,7 +463,7 @@ A pass with the lab and the owner over depths, Trials and weapons. Targets agree
 - the owner has played Depth 1 with the starters at level 1; Depth 20 at level 20, P0, with an SR set; Depth 40 at level 40, P0, then Depth 50 at level 40, P2, with signatures; Trial Tier 1 at level 10, and the Kirin Oracle at Tier 4 or 5 with a Strong team, and agreed;
 - PLAN, DESIGN, DECISIONS and the notes hold the final curves and numbers.
 
-_Lab built and first measured 5 Dec; the owner answered D1–D4 the same day. Tuned 5 Dec (results in `docs/notes/m6-depth.md`, "Balance"): enemy steps at 11, 21 and 31; weak normal fights raised to 10%; run Bosses longer and softer; the costliest elites and their Poison trimmed; Trials toward a run Boss; damage past 40 7.5% a level; Bone Rosary 7%, Wax Candle 3.5%. Whole runs: Average 61–79% at Depths 1–40, Strong 98–100%; Strong 82% / 65% / 38% at 45 / 48 / 50. Still outside the ranges: elite HP lost (18–57%), Boss worst turns (34–39%), Average at 48–50 (1%), and the Starters' and Rapture's SR sets (+27%, +28%). From 5 Dec the lab measures every pairing of two Domains; Spirit then got Rites that hit every enemy and 2 Essence at combat start from Anthe's and Kibane's passives. All seven teams: Average 71–96% at Depths 1–40 (13% / 2% at 45 / 50), Strong 100% (83% / 50%). Flesh + Spirit at about 56–60% is accepted until the survival kits; the Rapture teams sit above the band, untouched (no heavy nerf for doing well). Next: the owner's four play sessions._
+_Lab built and first measured 5 Dec; the owner answered D1–D4 the same day. Tuned 5 Dec (results in `docs/notes/m6-depth.md`, "Balance"): enemy steps at 11, 21 and 31; weak normal fights raised to 10%; run Bosses longer and softer; the costliest elites and their Poison trimmed; Trials toward a run Boss; damage past 40 7.5% a level; Bone Rosary 7%, Wax Candle 3.5%. Whole runs: Average 61–79% at Depths 1–40, Strong 98–100%; Strong 82% / 65% / 38% at 45 / 48 / 50. Still outside the ranges: elite HP lost (18–57%), Boss worst turns (34–39%), Average at 48–50 (1%), and the Starters' and Rapture's SR sets (+27%, +28%). From 5 Dec the lab measures every pairing of two Domains; Spirit then got Rites that hit every enemy and 2 Essence at combat start from Anthe's and Kibane's passives. All seven teams: Average 71–96% at Depths 1–40 (13% / 2% at 45 / 50), Strong 100% (83% / 50%). Flesh + Spirit at about 56–60% is accepted until the survival kits; the Rapture teams sit above the band, untouched (no heavy nerf for doing well). Dev builds take `?weapons=all` for the play sessions. Signed off 6 Dec (owner), with more balance passes to come as kits land, the survival kits above all, since they will change which parties are viable._
 
 ### M6.13 The owner's playtest
 **Done when:** the owner plays the deeper game and signs off.

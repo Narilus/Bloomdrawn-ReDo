@@ -100,7 +100,7 @@ test("a character's Potential shows on the roster, and the page shows her at it,
   // P2's +10% HP and +3 Attack; P3's Foxfire Rite at 80% of Attack 18 plus 240% of it per Essence.
   await expect(page.locator('.character-stats')).toContainText('HP55Attack18');
   await page.getByRole('tab', { name: 'Kit' }).click();
-  await expect(page.locator('.character-cards').first()).toContainText('Deal 14 + 43 × Essence damage.');
+  await expect(page.locator('.character-cards').first()).toContainText('Deal 14 + 43 × Essence damage to all enemies.');
   await page.getByRole('tab', { name: 'Potential' }).click();
   await expect(page.locator('.character-dupes li')).toHaveCount(5);
   await expect(page.locator('.character-dupes li.reached')).toHaveCount(3);
