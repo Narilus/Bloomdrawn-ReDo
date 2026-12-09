@@ -1,6 +1,6 @@
 # Survival kits, round 1: healing (draft for owner review)
 
-Status: **draft, 6 Dec**, for the owner's answers. It's shaped like the banner kits (`docs/notes/banner-kits.md`) and follows the rules in DESIGN.md. Choices the owner hasn't made are marked "my call", and every number is a placeholder until the lab measures it. Names marked (w) are working names. Looks and art come after the kits are agreed.
+Status: **answered by the owner, 9 Dec** (answers folded in and listed at the end); Marguerite's revised passive waits for his OK. It's shaped like the banner kits (`docs/notes/banner-kits.md`) and follows the rules in DESIGN.md. Choices the owner hasn't made are marked "my call", and every number is a placeholder until the lab measures it. Names marked (w) are working names. Looks and art come after the kits are agreed.
 
 ## The owner's brief (6 Dec)
 
@@ -29,7 +29,7 @@ These are the numbers healing is measured against, from the game as it stands (l
 5. **Heals never crit, never go past max HP, and always read the party's max HP** (the scaling guard rail already enforces this).
 6. **Flesh's spender rule holds for healing:** a spender doesn't consume Embryo when its heal would heal nothing (at full HP).
 
-## The four (my call: one per Domain)
+## The four (owner, 9 Dec: four this round, one per Domain)
 
 Each has some healing, done her Domain's way, so a healer fits any team. They're for the banner pool, like Virelle, Isadora, Kibane and Hester.
 
@@ -38,9 +38,9 @@ Each has some healing, done her Domain's way, so a healer fits any team. They're
 | Ottilie, the Graft-Nurse | Flesh | Support | Spends Embryo on mending, and heals from enemies' Bleed and Poison |
 | Perpetua, the Anointer | Rapture | Hybrid | A small heal each turn her Tentacles attack, and heals when a volley kills |
 | Yue, the Jade Hare | Spirit | Support | Heals for each Ritual held, and has a Ritual that heals more with Essence |
-| Marguerite, the Expedition Medic | Unbound | Support | Patches up after each won fight, clears the party's Bleed and Poison, and heals more when the party is low |
+| Marguerite, the Expedition Medic | Unbound | Support | Mends a share of each turn's damage taken, patches up after a won fight, clears the party's Bleed and Poison, and heals more when the party is low |
 
-Level-1 stats like the other Supports (Maelia: 55 HP, 9 Attack, 15 Defense); Perpetua like Agathe (50, 12, 12). Strike and Defense are the usual cards (1 Mana, damage or Shield from Attack or Defense, charging her ultimate by 10), and Transcend charges 35. No Sentinel yet: the first Sentinel is planned as a Shield or guard kit, which could be the next round.
+Level-1 stats like the other Supports (Maelia: 55 HP, 9 Attack, 15 Defense); Perpetua like Agathe (50, 12, 12). Strike and Defense are the usual cards (1 Mana, damage or Shield from Attack or Defense, charging her ultimate by 10), and Transcend charges 35. No Sentinel this round: it's for a later release (owner, 9 Dec).
 
 ## Ottilie, the Graft-Nurse (w): Flesh, support
 
@@ -90,7 +90,7 @@ Level-1 stats like the other Supports (Maelia: 55 HP, 9 Attack, 15 Defense); Per
 
 | | Cost | Text |
 |---|---|---|
-| **Passive: Elixir Patience** (combat) | — | At end of turn, for each Ritual in hand, gain 1 Essence and heal 0.5% of max HP. |
+| **Passive: Elixir Patience** (combat) | — | At combat start, gain 2 Essence. At end of turn, for each Ritual in hand, gain 1 Essence and heal 0.5% of max HP. |
 | **A: Rite of Mending** (Ritual) | 5 | Heal 2% of max HP, plus 0.2% for each Essence, at most 10%. |
 | **B: Paper Ward** | 2 | Gain 2 × Defense Shield. Gain 1 Essence. |
 | **Transcend: The Pestle Turns** | 4 | Gain 2 Essence. Create a Warding Talisman in your hand. Transcend. |
@@ -103,7 +103,7 @@ Level-1 stats like the other Supports (Maelia: 55 HP, 9 Attack, 15 Defense); Per
 - Holding is what Spirit asks for, and her drip pays for holding: a Spirit party holding 1–3 Rituals heals 0.5–1.5% a turn. Rite of Mending held to the turn it's needed is the "fire now or later" choice, applied to a heal.
 - Rite of Mending heals 4% at 10 Essence, 6% at 20 and the 10% maximum at 40. That's a large heal, but only after a long Spirit fight, from a card that took up a hand slot for turns. That's where I think a large heal makes sense.
 - Spirit has no Shield of its own, so Paper Ward and the Talisman give it some.
-- **Starting Essence:** your rule is that it comes from each Spirit character's own passive, with her own amount. I gave her **none**: she isn't a nuker, and Anthe and Kibane already give 2 each. Tell me if she should.
+- **Starting Essence:** 2 from her own passive, like Anthe and Kibane (owner, 9 Dec).
 - **Potential:**
   - P1: Elixir Patience heals 0.75% per Ritual.
   - P3: Rite of Mending heals 0.3% per Essence.
@@ -114,7 +114,7 @@ Level-1 stats like the other Supports (Maelia: 55 HP, 9 Attack, 15 Defense); Per
 
 | | Cost | Text |
 |---|---|---|
-| **Passive: Field Dressing** (combat) | — | When the party wins a fight, heal 3% of max HP. |
+| **Passive: Field Dressing** (combat) | — | At the start of your turn, heal 20% of the HP the party lost since your last turn, at most 2% of max HP. When the party wins a fight, heal 2% of max HP. |
 | **A: Triage** | 2 | Heal 1.5% of max HP. Remove all Bleed and Poison from the party. |
 | **B: Tourniquet** | 2 | Gain 2 × Defense Shield. If the party is below half HP, heal 3% of max HP. |
 | **Transcend: Field Hospital** | 3 | Heal 3% of max HP. Draw 2 cards. Transcend. |
@@ -124,11 +124,11 @@ Level-1 stats like the other Supports (Maelia: 55 HP, 9 Attack, 15 Defense); Per
 | Reward: **Iodine** | 1 | Remove all Bleed and Poison from the party. Draw 1 card. |
 
 - Unbound supports other engines. What she supports is time: she keeps slow engines alive long enough to pay off (Spirit's Rituals, Rapture's count, Flesh's damage over time).
-- Field Dressing slows wear across a run without touching any fight's race: about 3% after each of 6–10 fights, so 18–30% a run. That's the attrition Flesh + Spirit loses to. It's the one heal that can't help mid-fight, so it can't replace Shield.
+- **Revised 9 Dec.** The first draft healed only after a won fight, so she gave nothing in Trials and little against a Boss (owner). Field Dressing now mends a share of each enemy phase's damage, Bleed and Poison ticks included, at the start of the next turn. That is "slowing incoming damage" in its plainest form: it works in every fight, grows with fight length, and gives nothing when Shield blocks everything, so it never replaces Shield. At the HP-lost targets (about 3–4% a turn after Shield) it heals about 0.7% a turn, up to 2% after a heavy turn: about 8% over a Trial or Boss fight. The smaller heal after a won fight (2%, so 12–20% a run) stays for attrition across a run.
 - Clearing the party's Bleed and Poison answers the thirteen enemies that apply them, among them the Grafted Stag, the Hive Bear, the Pollinator, both Bosses of Depths 41–50 and the Grand Anatomist's Trial. The cleanse is two cards and an ultimate, so no enemy design is cancelled outright.
 - Tourniquet's heal works only when the party is low, so it slows a losing fight more than a winning one.
 - **Potential:**
-  - P1: Field Dressing heals 4%.
+  - P1: Field Dressing mends 30% of the HP lost, at most 3%.
   - P3: Triage costs 1.
   - P4: Stretcher-Bearers heals 14%.
   - P5: every heal the party receives is 20% larger, from any source.
@@ -142,6 +142,7 @@ None of them branch on a character.
   - a test on the party's HP share ("below half": Tourniquet).
 - **Triggers:**
   - a passive on a won fight's end (Field Dressing). Combat end is recorded but no trigger hangs on it yet, and the healed HP must reach the run;
+  - "HP the party lost since your last turn" as a formula, read at turn start (Field Dressing);
   - the end-of-turn volley having fired (Censer Smoke).
 - **Heal value:** a modifier step for heals (Marguerite's P5).
 - **Overheal:** healing past max HP to Shield (Ottilie's P5).
@@ -158,7 +159,7 @@ None of them branch on a character.
    - that no team with two healers heals more than a normal fight's loss.
 3. You get the tables, then play sessions.
 
-## Questions for the owner
+## Questions for the owner (asked 6 Dec)
 
 1. Is the budget right: heal cards at 1–2% per Mana, drips at 0.5–1% a turn, ultimates about 10–15%, and a healer recovering a quarter to a third of what the party loses in a fight?
 2. Four characters, one per Domain, all with healing? Or fewer this round?
@@ -167,3 +168,13 @@ None of them branch on a character.
 5. Yue gets no starting Essence. Agreed?
 6. Clearing the party's Bleed and Poison: in this round, or kept for later?
 7. The working names and the healing approaches: any to change before I build?
+
+## Owner's answers (9 Dec)
+
+1. Try the budget.
+2. Four kits are enough for this round.
+3. Sentinel can be a later release.
+4. Marguerite's kit needs revisiting, especially as she gave nothing in Trials (revised above, for his OK).
+5. Yue starts each combat with 2 Essence.
+6. Clearing the party's Bleed and Poison comes this round.
+7. The only concern is Marguerite, though she may be useful outside Trials and Boss fights.
