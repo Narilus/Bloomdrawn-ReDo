@@ -62,15 +62,41 @@ export function ascensionsAt(level: number, behind = false): number {
 /** Whether a level is an ascension gate, where a party may not have ascended yet. */
 export const isGate = (level: number) => ASCENSIONS.some((a) => a.at === level);
 
-export function signatureOf(registry: Registry, character: string): string {
-  const weapon = Object.values(registry.weapons).find((w) => w.signature === character);
-  if (!weapon) throw new Error(`${character} has no signature weapon.`);
-  return weapon.id;
+/** A character's signature weapon; the upcoming kits have none yet. */
+export const signatureOf = (registry: Registry, character: string): string | undefined =>
+  Object.values(registry.weapons).find((w) => w.signature === character)?.id;
+
+/** The weapons a build's party wields, in party order (null for a member with no signature yet), or undefined for none. */
+export function weaponsOf(registry: Registry, build: Build, party: readonly string[]): (Wielded | null)[] | undefined {
+  if (!build.signatures) return undefined;
+  return party.map((c) => {
+    const weapon = signatureOf(registry, c);
+    return weapon ? { weapon } : null;
+  });
 }
 
-/** The weapons a build's party wields, in party order, or undefined for none. */
-export const weaponsOf = (registry: Registry, build: Build, party: readonly string[]): Wielded[] | undefined =>
-  build.signatures ? party.map((c) => ({ weapon: signatureOf(registry, c) })) : undefined;
+/**
+ * A build with characters swapped into its teams, `new=old` pairs separated by commas
+ * (`ottilie=maelia`): the survival kits measured in place of a teammate (9 Dec). A team without
+ * the one swapped out is left as it was; a team that changed is named with who joined.
+ */
+/** A build with only the teams whose name contains one of these, comma-separated (all if empty). */
+export function onlyTeams(build: Build, teams: string): Build {
+  const wanted = teams.split(',').filter(Boolean);
+  return wanted.length ? { ...build, parties: build.parties.filter((p) => wanted.some((w) => p.name.includes(w))) } : build;
+}
+
+export function withSwaps(build: Build, swaps: string): Build {
+  const pairs = swaps.split(',').filter(Boolean).map((s) => s.split('=') as [string, string]);
+  if (pairs.length === 0) return build;
+  const parties = build.parties.map((p) => {
+    const joined = pairs.filter(([, out]) => p.party.includes(out));
+    if (joined.length === 0) return p;
+    const party = p.party.map((id) => pairs.find(([, out]) => out === id)?.[0] ?? id);
+    return { ...p, party, name: `${p.name} (${joined.map(([inn]) => inn[0]!.toUpperCase() + inn.slice(1)).join(', ')})` };
+  });
+  return { ...build, parties };
+}
 
 export type Tier = 'normal' | 'elite' | 'boss';
 type Range = readonly [number, number];

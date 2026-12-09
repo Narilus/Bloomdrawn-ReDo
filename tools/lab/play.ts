@@ -2,6 +2,7 @@ import {
   apply,
   cardCost,
   previewIntent,
+  previewUltimate,
   previewPartyTicks,
   hasKeyword,
   previewCard,
@@ -67,12 +68,26 @@ const previewDamage = (previews: Preview[]) =>
 const enemyDamage = (events: EngineEvent[], state: CombatState) =>
   events.filter((e) => e.type === 'damageDealt' && state.enemies.some((x) => x.id === e.target)).reduce((n, e) => n + (e.amount ?? 0), 0);
 
-/** The simple player: a ready ultimate, a Shield card while shown damage is unblocked, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. */
+/**
+ * Whether a play only heals (no damage, Shield, resource or volley), and the party isn't missing at
+ * least what it would heal at full strength: the simple player keeps such a heal for when it counts
+ * (survival kits, 9 Dec), rather than spending it at full HP.
+ */
+function wastedHeal(state: CombatState, preview: (s: CombatState) => Preview[] | undefined): boolean {
+  const shown = flatten(preview(state) ?? []);
+  if (!shown.some((p) => p.op === 'heal') || shown.some((p) => ['damage', 'volley', 'loseHp', 'gainShield', 'gainResource'].includes(p.op))) return false;
+  const hurt = structuredClone(state);
+  hurt.party.hp = 1;
+  const full = flatten(preview(hurt) ?? []).filter((p) => p.op === 'heal').reduce((n, p) => n + (p.amount ?? 0), 0);
+  return state.party.maxHp - state.party.hp < full;
+}
+
+/** The simple player: a ready ultimate, a Shield card while shown damage is unblocked, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. A play that only heals waits until the party is missing what it heals. */
 export function choose(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
   if (setup.ultimates) {
     for (const m of state.members) {
       const fire: Command = { type: 'fireUltimate', member: m.id };
-      if (validate(state, fire, registry) === undefined) return fire;
+      if (validate(state, fire, registry) === undefined && !wastedHeal(state, (s) => previewUltimate(s, m.id, registry))) return fire;
     }
   }
   if (setup.blocks !== false) {
@@ -94,7 +109,7 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
     if (setup.holdRitualsAt !== undefined && hasKeyword(def.keywords, 'ritual') && cardCost(state, card, registry) > setup.holdRitualsAt) continue;
     const command: Command = def.target === 'chosenEnemy' && target ? { type: 'playCard', card: card.uid, target } : { type: 'playCard', card: card.uid };
     const preview = previewCard(state, command, registry);
-    if (!preview) continue;
+    if (!preview || wastedHeal(state, (s) => previewCard(s, command, registry))) continue;
     const damage = previewDamage(preview);
     const score = def.slot === 'transcend' ? 1e6 : def.slot === 'defense' ? -1 : damage === 0 ? 1e5 : damage;
     if (!best || score > best.score) best = { command, score };
@@ -146,6 +161,8 @@ export interface EncounterResult {
   worst: number;
   /** Party HP lost over the fight, after Shield and net of heals, as a share of its max HP; 1 if it fell. */
   lost: number;
+  /** HP the party healed over the fight, as a share of its max HP. */
+  healed: number;
 }
 
 export interface EncounterOptions {
@@ -181,6 +198,7 @@ export function encounterFight(seed: number, setup: Setup, registry: Registry, e
   ).state;
   const maxHp = state.party.maxHp;
   const incoming: number[] = [];
+  let healed = 0;
   while (state.phase === 'player' && state.turn <= options.maxTurns) {
     const turn = state.turn;
     const command = choose(state, registry, setup) ?? ({ type: 'endTurn' } as const);
@@ -188,6 +206,7 @@ export function encounterFight(seed: number, setup: Setup, registry: Registry, e
     if (!result.ok) throw new Error(`${setup.name}, seed ${seed}: ${result.reason}`);
     const taken = result.events.filter((e) => e.type === 'damageDealt' && e.target === PARTY).reduce((n, e) => n + (e.amount ?? 0), 0);
     incoming[turn - 1] = (incoming[turn - 1] ?? 0) + taken;
+    healed += result.events.filter((e) => e.type === 'healed' && e.target === PARTY).reduce((n, e) => n + (e.amount ?? 0), 0);
     state = result.state;
   }
   const won = state.outcome === 'victory';
@@ -198,5 +217,6 @@ export function encounterFight(seed: number, setup: Setup, registry: Registry, e
     incoming,
     worst: Math.max(0, ...incoming.map((n) => n ?? 0)) / maxHp,
     lost: fell ? 1 : Math.max(0, maxHp - state.party.hp) / maxHp,
+    healed: healed / maxHp,
   };
 }

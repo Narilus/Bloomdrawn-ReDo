@@ -159,6 +159,65 @@ None of them branch on a character.
    - that no team with two healers heals more than a normal fight's loss.
 3. You get the tables, then play sessions.
 
+## Lab results (9 Dec)
+
+Each healer was measured in place of a teammate in every one of the seven teams that has that teammate: Ottilie for Maelia, Perpetua for Agathe, Yue for Anthe and Marguerite for Hester. The commands were `npm run lab:run -- --seeds 16 --swap ottilie=maelia` and `npm run lab:depth -- --only encounters --depths 20,40 --swap ottilie=maelia --teams Ottilie`, and the same for the others. The lab player now keeps a play that only heals until the party is missing at least what it heals, and the baseline was measured again with that player. Expect noise of about ±12 points in a team's cell and about ±6 on a four-depth average.
+
+**Single fights, Average build, from full HP: the share of the damage taken that was healed.** The target is a quarter to a third.
+
+| Healer | Normal | Elite | Boss |
+|---|---:|---:|---:|
+| Ottilie | 3–12% | 12–14% | 23–24% |
+| Perpetua | 3–7% | 9–10% | 19–34% |
+| Yue | 19–22% | 18–20% | 28–44% |
+| Marguerite | 40–42% | 22–24% | 41–43% |
+
+- Ottilie and Perpetua are under the budget in elite fights.
+- Marguerite is over it in normal fights and Boss fights. Her heal after a won fight (2%) undoes about half of what a normal fight costs, and Field Dressing works every turn of a long Boss fight.
+- Yue is about on target, a little over against Bosses.
+
+**Whole runs, Average build, at Depths 10–40: share of runs won, and HP healed in a run's fights.** The baseline is the same team without the swap. Average's target is 60–80% of runs won.
+
+| Team | Won | Healed per run |
+|---|---|---|
+| Starters, Ottilie for Maelia | 69% → 92% | 22% → 55% |
+| Flesh + Unbound, Ottilie | 86% → 94% | 19% → 47% |
+| Rapture + Flesh, Ottilie | 94% → 100% | 12% → 25% |
+| Flesh + Spirit, Ottilie | 70% → 88% | 10% → 26% |
+| Starters, Perpetua for Agathe | 69% → 61% | 22% → 64% |
+| Rapture + Unbound, Perpetua | 97% → 98% | 0% → 26% |
+| Rapture + Flesh, Perpetua | 94% → 96% | 12% → 30% |
+| Spirit + Rapture, Perpetua | 77% → 84% | 0% → 16% |
+| Starters, Yue for Anthe | 69% → 83% | 22% → 57% |
+| Spirit + Unbound, Yue | 80% → 92% | 0% → 44% |
+| Spirit + Rapture, Yue | 77% → 91% | 0% → 22% |
+| Flesh + Spirit, Yue | 70% → 92% | 10% → 36% |
+| Flesh + Unbound, Marguerite for Hester | 86% → 100% | 19% → 62% |
+| Rapture + Unbound, Marguerite | 97% → 100% | 0% → 38% |
+| Spirit + Unbound, Marguerite | 80% → 96% | 0% → 48% |
+
+- **Flesh + Spirit**, which you accepted at 56–60% until these kits, rises to 88% with Ottilie and 92% with Yue.
+- **Every healer except Perpetua** lifts her teams by 8–23 points. Most of those teams then win more than the 60–80% target. Perpetua costs the starter team damage: without Agathe, Rapture loses its first Tentacle and its builder.
+- **Depths 45–50 hardly move for the Average build**, except Flesh + Unbound with Marguerite at Depth 45 (0% → 38%). The Average build loses there to normal fights and elites it can't kill in time, not to wear across the run. Healing doesn't win a damage race, which is what you asked of it.
+- **The Strong build does worse with a healer at Depths 45–50** (Depth 50 often falls by 10–40 points). That can't be read yet: Strong fields signature weapons, and the healers have none, so the swap also takes away a weapon.
+- **Two healers in a team** heal 45–88% of max HP over a run (6–7 fights). The starter team with three heals 174% but wins only 78%.
+
+## Looks (draft, 9 Dec, for the owner)
+
+Written as briefs an artist can draw, following DESIGN.md's Domain looks and the anti-sameness rule (within a Domain, no two characters share all three of main silhouette feature, Bloom relationship and colour lead). Art comes from `npm run art` once you approve these: a battle sprite, a portrait from it, and card art for each card, for you to pick.
+
+| | Bloom | Main silhouette feature | Colour lead | Alongside |
+|---|---|---|---|---|
+| Ottilie | Embraced | Tall starched nurse's wimple | Starched ivory, blush, oxblood thread | Maelia: Embraced, hood and staff, blush and brass. Virelle: Grafted, thorned arm, arterial red |
+| Perpetua | Grafted | Two tentacles holding a basin above her head | Candle-wax ivory, green-gold | Agathe: violet robes and censer. Isadora: dancer's veil, ribbon tentacles |
+| Yue | Untouched | Long upright hare ears | Ash grey, jade green, gold leaf | Anthe: lion ears and wings. Kibane: fox ears and nine tails |
+| Marguerite | Untouched | Folded stretcher poles across her back | Field khaki, slate blue, iodine amber | Leonora: pocketed coat, oxblood and brass. Hester: wide hat and net, moss and iron |
+
+- **Ottilie.** 50s; broad and steady. A tall starched linen wimple folded into two points, and a long linen apron over a grey dress. A ring of small blush petals of skin grows along her collarbone and up her throat, with fine veins showing through. A brass chatelaine of curved suturing needles hangs at her hip, and she holds a spool of pink sinew thread. Ivory, blush and oxblood.
+- **Perpetua.** 40s; tall and still. A hooded chasuble of candle-wax ivory with green-gold embroidery and a thin violet hem. She holds a stoppered alabaster oil flask on a gold chain, and her fingertips are glossy with oil. Two flesh-pink tentacles, sewn in with gold stitches at her shoulder blades, rise over her head and hold a shallow brass basin.
+- **Yue.** 20s; slight and quick. Long upright white hare ears and a short white tail. Layered pale robes in ash grey with a jade-green sash. She carries a jade mortar against her hip and a long pale-wood pestle like a staff. Paper medicine packets tied with red cord hang from her sash, and gold-leaf talismans are tucked in her sleeve. No marks of the Bloom.
+- **Marguerite.** 30s; brisk, with round wire spectacles and a short dark bob. A khaki canvas field coat over a slate-blue skirt. A white armband carries a hand-stitched black sprig of yarrow. Leather bandoliers hold brass-capped glass vials of amber iodine. A medic's satchel spills rolled bandages, and two folded stretcher poles are strapped across her back. No marks of the Bloom.
+
 ## Questions for the owner (asked 6 Dec)
 
 1. Is the budget right: heal cards at 1–2% per Mana, drips at 0.5–1% a turn, ultimates about 10–15%, and a healer recovering a quarter to a third of what the party loses in a fight?

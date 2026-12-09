@@ -21,7 +21,7 @@ import { ENEMY_STEPS, statsAt, withDupes, type EnemyDef, type Registry } from '.
 import { M3_EXPEDITION } from '../../src/game/expedition.ts';
 import { poolsAt } from '../../src/game/labyrinth.ts';
 import { ASCENSIONS, expToNext, MAX_LEVEL, moneyToNext } from '../../src/game/levels.ts';
-import { AVERAGE, ascensionsAt, isGate, marked, PARTIES, partyLevel, pct, STRONG as STRONG_BUILD, TARGETS, weaponsOf, type Build, type Party, type Tier } from './builds.ts';
+import { AVERAGE as AVERAGE_BASE, ascensionsAt, isGate, marked, PARTIES, partyLevel, pct, STRONG as STRONG_BASE, TARGETS, weaponsOf, onlyTeams, withSwaps, type Build, type Party, type Tier } from './builds.ts';
 import { encounterFight, fight, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
 import { withScale } from './variants.ts';
@@ -37,10 +37,16 @@ const { values } = parseArgs({
     // Only these encounters (IDs without `encounter.`), and tuning levers on a copy of the content (tools/lab/variants.ts).
     encounters: { type: 'string', default: '' },
     scale: { type: 'string', default: '' },
+    // Characters swapped into the teams, `new=old` (tools/lab/builds.ts, withSwaps); the upcoming kits load with it.
+    swap: { type: 'string', default: '' },
+    // Only the encounter report's teams whose name contains one of these, comma-separated.
+    teams: { type: 'string', default: '' },
   },
 });
 const ONLY = values.only;
 const part = (name: string) => ONLY === '' || ONLY === name;
+const AVERAGE = onlyTeams(withSwaps(AVERAGE_BASE, values.swap), values.teams);
+const STRONG_BUILD = onlyTeams(withSwaps(STRONG_BASE, values.swap), values.teams);
 const SEEDS = Number(values.seeds);
 /** A won run's fights: normal fights and elites, then the Boss. */
 const FIGHTS = Number(values.fights);
@@ -54,7 +60,7 @@ const STRONG = STRONG_BUILD.parties;
 const TIERS = { normal: { window: 3 }, elite: { window: 6 }, boss: { window: 12 } } as const;
 const TIER_LIST = Object.keys(TIERS) as Tier[];
 
-const content = withScale(await loadRegistry(), values.scale);
+const content = withScale(await loadRegistry({ upcoming: values.swap !== '' }), values.scale);
 // A dummy nothing can kill, so long windows at high levels count every hit.
 const registry: Registry = { ...content, enemies: { ...content.enemies, 'enemy.practice-dummy': { ...content.enemies['enemy.practice-dummy']!, hp: 1e9 } } };
 
@@ -186,7 +192,7 @@ const ENCOUNTER_SEEDS = Number(values['encounter-seeds']);
 const DEPTHS = values.depths.split(',').map(Number);
 const BANDS = M3_EXPEDITION.board.bands;
 
-interface Cell { turns: number; worst: number; lost: number; fell: number; fights: number }
+interface Cell { turns: number; worst: number; lost: number; healed: number; fell: number; fights: number }
 function measure(build: Build, enemies: Parameters<typeof encounterFight>[3], depth: number, behind: boolean): Cell {
   const level = partyLevel(depth);
   const runs = build.parties.flatMap((p) => {
@@ -203,14 +209,15 @@ function measure(build: Build, enemies: Parameters<typeof encounterFight>[3], de
     );
   });
   const won = runs.filter((r) => r.won);
-  return { turns: mean(won.map((r) => r.turns)), worst: mean(runs.map((r) => r.worst)), lost: mean(runs.map((r) => r.lost)), fell: runs.length - won.length, fights: runs.length };
+  return { turns: mean(won.map((r) => r.turns)), worst: mean(runs.map((r) => r.worst)), lost: mean(runs.map((r) => r.lost)), healed: mean(runs.map((r) => r.healed)), fell: runs.length - won.length, fights: runs.length };
 }
 function cell(c: Cell, tier: Tier, strong: boolean): string {
   const t = TARGETS[tier];
   const turns = c.fell === c.fights ? '—' : marked(c.turns.toFixed(1), c.turns, strong ? t.turns.strong : t.turns.average);
   const worst = marked(pct(c.worst), c.worst, strong ? undefined : t.worst);
   const lost = marked(pct(c.lost), c.lost, strong ? undefined : t.lost);
-  return `${turns} · ${worst} · ${lost}${c.fell ? ` (${c.fell}/${c.fights} lost)` : ''}`;
+  const healed = c.healed >= 0.005 ? ` (+${pct(c.healed)} healed)` : '';
+  return `${turns} · ${worst} · ${lost}${healed}${c.fell ? ` (${c.fell}/${c.fights} lost)` : ''}`;
 }
 
 function encounterReport() {

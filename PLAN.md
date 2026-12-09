@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** none: M6 Depth and polish signed off 6 Dec, the last milestone in this table
-**Current task:** survival kits, round 1 (healing), from Later's more characters (owner, 6 Dec): the draft in `docs/notes/survival-kits.md` waits for his answers
+**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): built and measured in `src/content/upcoming/`; next, the owner reviews the lab results and the looks in `docs/notes/survival-kits.md`, then art and signature weapons, then they join the game
 
 ## Milestones
 
