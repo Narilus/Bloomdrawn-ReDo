@@ -26,6 +26,8 @@ export interface TriggerFilter {
   slots?: CardSlot[];
   /** For `cardPlayed`: only cards with this keyword. */
   keyword?: Keyword;
+  /** For `combatEnd`: only this outcome. A won fight's triggers resolve before the fight ends, and start no chains. */
+  outcome?: 'victory';
 }
 
 export interface TriggerDef {
@@ -45,9 +47,10 @@ export interface ModifierDef {
   /**
    * `volleys`: extra passes for every volley (flat only), each choosing its targets afresh.
    * `stacks`: the stacks a status is applied with. `stackLoss`: the stacks a status's own
-   * triggers take off its bearer (Bleed's tick).
+   * triggers take off its bearer (Bleed's tick). `heal`: the party's heals. `overheal`: the share
+   * of a party heal past max HP that becomes Shield (flat only).
    */
-  value: 'damage' | 'shield' | 'volleys' | 'stacks' | 'stackLoss' | 'critRate';
+  value: 'damage' | 'shield' | 'volleys' | 'stacks' | 'stackLoss' | 'critRate' | 'heal' | 'overheal';
   step: 'flat' | 'outgoingMul' | 'incomingMul';
   amount: Formula;
   /** For `stacks` and `stackLoss`: only this status. */

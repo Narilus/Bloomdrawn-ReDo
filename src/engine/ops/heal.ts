@@ -2,9 +2,10 @@ import { z } from 'zod';
 import type { OpCall, Registry } from '../defs.ts';
 import { evaluate, formulaSchema, type Formula } from '../formula.ts';
 import { enemyLevelScale } from '../levels.ts';
-import { floorAmount } from '../modifiers.ts';
+import { floorAmount, overhealShare, pipeline } from '../modifiers.ts';
 import type { Operation, OpContext } from '../operation.ts';
 import { leaderFirst } from '../allies.ts';
+import type { EngineEvent } from '../events.ts';
 import { isAlive, PARTY, type CombatState, type EntityId } from '../state.ts';
 
 type HealTarget = 'lowestAlly' | 'leaderFirst';
@@ -42,10 +43,16 @@ function poolOf(state: CombatState, args: HealArgs, ctx: OpContext, registry: Re
 const healed = (state: CombatState, args: HealArgs, ctx: OpContext, registry: Registry) => {
   const target = poolOf(state, args, ctx, registry);
   if (!target) return undefined;
-  // An enemy heals in step with its HP at the fight's enemy level; rounded once, at the end.
-  const scale = target.id === PARTY ? 1 : enemyLevelScale(state.enemyLevel).hp / 1000;
-  const amount = floorAmount(evaluate(args.amount, state, ctx, registry) * scale);
-  return { target, amount: Math.min(amount, target.pool.maxHp - target.pool.hp) };
+  // The party's heals go through the modifier pipeline; an enemy heals in step with its HP at the
+  // fight's enemy level. Either is rounded once, at the end.
+  const full =
+    target.id === PARTY
+      ? pipeline('heal', args.amount, state, ctx, registry)
+      : floorAmount(evaluate(args.amount, state, ctx, registry) * (enemyLevelScale(state.enemyLevel).hp / 1000));
+  const amount = Math.min(full, target.pool.maxHp - target.pool.hp);
+  // A party heal past max HP becomes Shield where a modifier says so (owner, 9 Dec: Ottilie's P5).
+  const shield = target.id === PARTY ? floorAmount((full - amount) * overhealShare(state, ctx, registry)) : 0;
+  return { target, amount, shield };
 };
 
 export const healOp: Operation<HealArgs> = {
@@ -55,12 +62,22 @@ export const healOp: Operation<HealArgs> = {
     const result = healed(draft, args, ctx, registry);
     if (!result) return { events: [] };
     result.target.pool.hp += result.amount;
-    const event = { type: 'healed' as const, source: ctx.source, target: result.target.id, amount: result.amount };
-    return { events: [ctx.owner === undefined ? event : { ...event, owner: ctx.owner }] };
+    const owned = <E extends object>(e: E) => (ctx.owner === undefined ? e : { ...e, owner: ctx.owner });
+    const events: EngineEvent[] = [owned({ type: 'healed' as const, source: ctx.source, target: result.target.id, amount: result.amount })];
+    if (result.shield > 0) {
+      draft.party.shield += result.shield;
+      events.push(owned({ type: 'shieldGained' as const, source: ctx.source, target: PARTY, amount: result.shield }));
+    }
+    return { events };
+  },
+  idle(state, args, ctx, registry) {
+    const result = healed(state, args, ctx, registry);
+    return !!result && result.amount <= 0 && result.shield <= 0;
   },
   preview(state, args, ctx, registry) {
     const result = healed(state, args, ctx, registry);
-    return result ? [{ op: 'heal', target: result.target.id, amount: result.amount }] : [];
+    if (!result) return [];
+    return [{ op: 'heal', target: result.target.id, amount: result.amount }, ...(result.shield > 0 ? [{ op: 'gainShield', target: PARTY, amount: result.shield }] : [])];
   },
   describe: (args, show) =>
     args.target === 'lowestAlly'

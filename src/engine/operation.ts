@@ -24,6 +24,8 @@ export interface OpContext {
   spent?: string;
   /** A volley's hit (Tentacles). */
   volley?: true;
+  /** For a card or ultimate: how many enemies had fallen before it began, so it can count those it defeats. */
+  dead?: number;
 }
 
 export interface OpResult {
@@ -57,7 +59,7 @@ export interface Preview {
 }
 
 /** Renders a formula in card text: as `6 + Attack`, or as the live number for this owner. `status` names the status whose stacks it is. */
-export type ShowAmount = (f: Formula, value?: 'damage' | 'shield' | 'stacks', status?: string) => string;
+export type ShowAmount = (f: Formula, value?: 'damage' | 'shield' | 'stacks' | 'heal', status?: string) => string;
 
 /**
  * The only place game behaviour lives. Methods (not function properties) so an operation
@@ -70,6 +72,8 @@ export interface Operation<A extends OpCall = OpCall> {
   validate?(state: CombatState, args: A, ctx: OpContext, registry: Registry): string | undefined;
   /** Mutates the draft state it is given and returns the events it raised, in order. */
   resolve(draft: CombatState, args: A, ctx: OpContext, registry: Registry): OpResult;
+  /** Whether it would resolve and change nothing (a heal at full HP), so a spender's branch of only such operations keeps its resource. */
+  idle?(state: CombatState, args: A, ctx: OpContext, registry: Registry): boolean;
   /** The same calculation as resolve, without changing state. */
   preview(state: CombatState, args: A, ctx: OpContext, registry: Registry): Preview[];
   /** Generated rules text, e.g. `Deal 6 + Attack damage`. */

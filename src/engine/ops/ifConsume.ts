@@ -24,12 +24,13 @@ function check(state: CombatState, args: IfConsumeArgs, ctx: OpContext, registry
   const need = Math.max(0, Math.floor(evaluate(args.amount, state, ctx, registry)));
   const enough = (state.resources[args.resource] ?? 0) >= need;
   const branchCtx = { ...ctx, consumed: need };
+  const ops = args.branch.map((call) => ({ call, op: getOp(registry, call.op) }));
+  // A branch whose every operation would change nothing (a heal at full HP) doesn't resolve either:
+  // the spender rule (DESIGN.md, "Rules per Domain").
   const resolves =
     enough &&
-    args.branch.every((call) => {
-      const op = getOp(registry, call.op);
-      return op !== undefined && op.validate?.(state, call, branchCtx, registry) === undefined;
-    });
+    ops.every(({ call, op }) => op !== undefined && op.validate?.(state, call, branchCtx, registry) === undefined) &&
+    !ops.every(({ call, op }) => op?.idle?.(state, call, branchCtx, registry));
   return { need, resolves };
 }
 

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { CardSlot, Keyword, Registry } from './defs.ts';
 import { characterOf } from './dupes.ts';
 import type { OpContext } from './operation.ts';
-import { PARTY, type CardInstance, type CombatState, type StatusStack } from './state.ts';
+import { isAlive, PARTY, type CardInstance, type CombatState, type StatusStack } from './state.ts';
 
 /** A typed amount expression. JSON data, never strings or eval. */
 export type Formula =
@@ -35,7 +35,13 @@ export type Formula =
   /** The cleanups the card resolving was held through before it was played. */
   | { cardHeld: true }
   /** Mana owed to next turn's refill. */
-  | { manaDebt: true };
+  | { manaDebt: true }
+  /** Living enemies holding any of these statuses (Bleed or Poison). */
+  | { enemiesWith: string[] }
+  /** Enemies the card or ultimate resolving has defeated so far. */
+  | { defeated: true }
+  /** HP the party lost since the last enemy phase began, net of heals, never below 0. */
+  | { hpLost: true };
 
 export type PartyHp = 'hp' | 'maxHp';
 
@@ -63,6 +69,9 @@ export const min = (...terms: Formula[]): Formula => ({ min: terms });
 export const eventAmount = (): Formula => ({ eventAmount: true });
 export const cardHeld = (): Formula => ({ cardHeld: true });
 export const manaDebtOwed = (): Formula => ({ manaDebt: true });
+export const enemiesWith = (...statuses: string[]): Formula => ({ enemiesWith: statuses });
+export const defeated = (): Formula => ({ defeated: true });
+export const hpLost = (): Formula => ({ hpLost: true });
 export const shareOf = (f: { percent: number; of: PartyHp }, party: Record<PartyHp, number>): number => (party[f.of] * f.percent) / 100;
 
 export const formulaSchema: z.ZodType<Formula> = z.lazy(() =>
@@ -87,6 +96,9 @@ export const formulaSchema: z.ZodType<Formula> = z.lazy(() =>
     z.strictObject({ eventAmount: z.literal(true) }),
     z.strictObject({ cardHeld: z.literal(true) }),
     z.strictObject({ manaDebt: z.literal(true) }),
+    z.strictObject({ enemiesWith: z.array(z.string().min(1)).min(1) }),
+    z.strictObject({ defeated: z.literal(true) }),
+    z.strictObject({ hpLost: z.literal(true) }),
   ]),
 );
 
@@ -104,6 +116,9 @@ export function evaluate(f: Formula, state: CombatState, ctx: OpContext, registr
   if ('eventAmount' in f) return ctx.event?.amount ?? 0;
   if ('cardHeld' in f) return ctx.held ?? 0;
   if ('manaDebt' in f) return state.manaDebt;
+  if ('enemiesWith' in f) return state.enemies.filter((e) => isAlive(e) && e.statuses.some((s) => f.enemiesWith.includes(s.status) && held(s) > 0)).length;
+  if ('defeated' in f) return ctx.dead === undefined ? 0 : fallen(state) - ctx.dead;
+  if ('hpLost' in f) return Math.max(0, (state.party.hpMark ?? state.party.hp) - state.party.hp);
   if ('handSize' in f) return state.piles.hand.length;
   if ('handCount' in f) return withKeyword(state, registry, f.handCount).length;
   if ('heldTurns' in f) return withKeyword(state, registry, f.heldTurns).reduce((sum, c) => sum + (c.held ?? 0), 0);
@@ -130,6 +145,9 @@ export function evaluate(f: Formula, state: CombatState, ctx: OpContext, registr
  * 20 Oct), so a Sermon before a Lash in the same turn leaves the Lash as shown.
  */
 const held = (s: StatusStack | undefined): number => (s ? s.stacks - (s.pending ?? 0) : 0);
+
+/** Enemies that have fallen this fight (the fallen stay in `enemies`). */
+export const fallen = (state: CombatState): number => state.enemies.filter((e) => !isAlive(e)).length;
 
 /** Cards in hand with a keyword. Ritual implies Retain. */
 export function withKeyword(state: CombatState, registry: Registry, keyword: Keyword) {
@@ -165,5 +183,8 @@ export function formulaText(f: Formula): string {
   if ('eventAmount' in f) return 'the amount';
   if ('cardHeld' in f) return 'turns it was held';
   if ('manaDebt' in f) return 'Mana owed';
+  if ('enemiesWith' in f) return `enemies with ${f.enemiesWith.map((s) => titleCase(s.replace(/^status\./, ''))).join(' or ')}`;
+  if ('defeated' in f) return 'enemies it defeated';
+  if ('hpLost' in f) return 'the HP the party lost since your last turn';
   return 'the amount consumed';
 }

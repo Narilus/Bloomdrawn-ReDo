@@ -1,6 +1,6 @@
 # Survival kits, round 1: healing (draft for owner review)
 
-Status: **answered by the owner, 9 Dec** (answers folded in and listed at the end); Marguerite's revised passive waits for his OK. It's shaped like the banner kits (`docs/notes/banner-kits.md`) and follows the rules in DESIGN.md. Choices the owner hasn't made are marked "my call", and every number is a placeholder until the lab measures it. Names marked (w) are working names. Looks and art come after the kits are agreed.
+Status: **approved by the owner, 9 Dec**, Marguerite's revised passive included (answers folded in and listed at the end); being built. It's shaped like the banner kits (`docs/notes/banner-kits.md`) and follows the rules in DESIGN.md. Choices the owner hasn't made are marked "my call", and every number is a placeholder until the lab measures it. Names marked (w) are working names. Looks and art come after the kits are agreed.
 
 ## The owner's brief (6 Dec)
 

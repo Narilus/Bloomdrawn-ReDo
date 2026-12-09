@@ -1,4 +1,4 @@
-import { apply, cardCost, chargeOf, countDown, playContext, ultimateEffects, validate, type Command } from './combat.ts';
+import { apply, cardCost, chargeOf, countDown, playContext, ultimateContext, ultimateEffects, validate, type Command } from './combat.ts';
 import { characterOf } from './dupes.ts';
 import { intentOf } from './phases.ts';
 import type { OpCall, Registry } from './defs.ts';
@@ -33,7 +33,7 @@ export function previewCard(
   const repeats = 1 + scratch.next.repeat;
   scratch.next = { costDelta: 0, repeat: 0 };
   const calls = [...Array.from({ length: repeats }, () => def.effects).flat(), ...chargeOf(def)];
-  return previewOps(scratch, calls, playContext(card, command.target), registry);
+  return previewOps(scratch, calls, playContext(card, command.target, scratch), registry);
 }
 
 /** What firing a member's ultimate would do, or undefined if it would be rejected. */
@@ -44,7 +44,7 @@ export function previewUltimate(state: CombatState, member: EntityId, registry: 
   const ultimate = m && characterOf(m, registry)?.ultimate;
   if (!m || !ultimate) return undefined;
   m.gauge = 0;
-  return previewOps(scratch, ultimateEffects(m, registry), { source: m.id, owner: m.id }, registry);
+  return previewOps(scratch, ultimateEffects(m, registry), ultimateContext(m.id, scratch), registry);
 }
 
 /**

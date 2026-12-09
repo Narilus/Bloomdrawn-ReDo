@@ -321,6 +321,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - M6.12's balance pass is approved (owner, 6 Dec), with more passes as further kits are built: survival kits especially will change which parties are viable, so the targets are measured again then.
 - M6 signed off (owner, 6 Dec): M6.13, the playtest of the deeper game, passed, and with it M6.1, M6.2, M6.4 and M6.6, which it covered. What comes next is the owner's choice from Later.
 - Survival kits, round 1 (owner, 9 Dec; `docs/notes/survival-kits.md`): four healers, one per Domain, for the banner pool; the healing budget is tried as drafted (heal cards 1–2% of max HP per Mana, passives 0.5–1% a turn, ultimates about 10–15%, a healer recovering a quarter to a third of a fight's HP loss). No Sentinel this round. Yue starts each combat with 2 Essence. Clearing the party's Bleed and Poison comes this round. The Unbound healer's kit is revisited: healing only after a won fight gives nothing in Trials.
+- Survival kits approved for building (owner, 9 Dec): all four as drafted, with Marguerite's revised Field Dressing (20% of the HP lost since the last turn at turn start, at most 2% of max HP, plus 2% on a won fight).
 
 ## Open
 - Gear at launch or later (recommendation: later).

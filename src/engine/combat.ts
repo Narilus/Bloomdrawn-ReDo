@@ -1,7 +1,7 @@
 import type { CardDef, EnemyEntry, OpCall, Registry } from './defs.ts';
 import { characterOf } from './dupes.ts';
 import type { EngineEvent } from './events.ts';
-import { cardKeywords, evaluate, hasKeyword } from './formula.ts';
+import { cardKeywords, evaluate, fallen, hasKeyword } from './formula.ts';
 import type { OpContext } from './operation.ts';
 import { drawCards } from './piles.ts';
 import { getOp } from './ops/index.ts';
@@ -249,7 +249,7 @@ export function validate(state: CombatState, command: Command, registry: Registr
     return 'This card does not take a target.';
   }
 
-  return validateCalls(state, def.effects, playContext(card, command.target), registry);
+  return validateCalls(state, def.effects, playContext(card, command.target, state), registry);
 }
 
 function validateUltimate(state: CombatState, memberId: EntityId, registry: Registry): string | undefined {
@@ -257,7 +257,7 @@ function validateUltimate(state: CombatState, memberId: EntityId, registry: Regi
   const ultimate = member && characterOf(member, registry)?.ultimate;
   if (!member || !ultimate) return 'No such ultimate.';
   if (member.gauge < GAUGE_MAX) return 'That ultimate is not charged.';
-  return validateCalls(state, ultimateEffects(member, registry), { source: member.id, owner: member.id }, registry);
+  return validateCalls(state, ultimateEffects(member, registry), ultimateContext(member.id, state), registry);
 }
 
 function validateCalls(state: CombatState, calls: readonly OpCall[], ctx: OpContext, registry: Registry): string | undefined {
@@ -270,12 +270,15 @@ function validateCalls(state: CombatState, calls: readonly OpCall[], ctx: OpCont
   return undefined;
 }
 
-export function playContext(card: CardInstance, target: EntityId | undefined): OpContext {
-  const ctx: OpContext = { source: card.owner, owner: card.owner, card: card.uid, def: card.card };
+export function playContext(card: CardInstance, target: EntityId | undefined, state: CombatState): OpContext {
+  const ctx: OpContext = { source: card.owner, owner: card.owner, card: card.uid, def: card.card, dead: fallen(state) };
   if (card.held) ctx.held = card.held;
   if (target !== undefined) ctx.target = target;
   return ctx;
 }
+
+/** A member's ultimate resolves as her own action. */
+export const ultimateContext = (member: EntityId, state: CombatState): OpContext => ({ source: member, owner: member, dead: fallen(state) });
 
 function playCard(rc: Resolution, command: { card: EntityId; target?: EntityId }): void {
   const s = rc.state;
@@ -290,7 +293,7 @@ function playCard(rc: Resolution, command: { card: EntityId; target?: EntityId }
   const repeats = 1 + s.next.repeat;
   s.next = { costDelta: 0, repeat: 0 };
   // Before it leaves the hand, which clears the turns it was held.
-  const ctx = playContext(card, command.target);
+  const ctx = playContext(card, command.target, s);
   leaveHand(card);
 
   for (let i = 0; i < repeats; i++) enqueue(rc, def.effects, ctx, ROOT);
@@ -317,7 +320,7 @@ function fireUltimate(rc: Resolution, memberId: EntityId): void {
   const ultimate = member && characterOf(member, rc.registry)?.ultimate;
   if (!member || !ultimate) throw new Error(`No ultimate for "${memberId}"`);
   member.gauge = 0;
-  enqueue(rc, ultimateEffects(member, rc.registry), { source: member.id, owner: member.id }, ROOT);
+  enqueue(rc, ultimateEffects(member, rc.registry), ultimateContext(member.id, rc.state), ROOT);
   emit(rc, { type: 'ultimateFired', source: member.id, owner: member.id }, ROOT);
   drain(rc);
 }
@@ -377,6 +380,7 @@ function endTurn(rc: Resolution): void {
   s.phase = 'enemy';
   // An enemy's Shield lasts until its own next turn, as the party's lasts until theirs.
   for (const enemy of s.enemies) enemy.shield = 0;
+  s.party.hpMark = s.party.hp;
   emit(rc, { type: 'enemyPhaseStart' }, ROOT);
   drain(rc);
   if (isOver(rc)) return;

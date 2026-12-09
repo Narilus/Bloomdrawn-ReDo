@@ -103,8 +103,27 @@ function checkOutcome(rc: Resolution, vitals: Vitals): boolean {
   s.phase = 'ended';
   s.outcome = outcome;
   rc.queue.length = 0;
+  if (outcome === 'victory') resolveVictory(rc);
   record(rc, { type: 'combatEnd', outcome });
   return true;
+}
+
+/**
+ * A won fight's own triggers (a heal when the party wins), resolved before the fight ends: each
+ * operation once, in trigger order, raising events but waking no further triggers.
+ */
+function resolveVictory(rc: Resolution): void {
+  const event: EngineEvent = { type: 'combatEnd', outcome: 'victory' };
+  for (const { holder, trigger, domain } of matchingTriggers(rc.state, rc.registry, event, ROOT)) {
+    const ctx: OpContext = { source: holder, event };
+    if (!domain && rc.state.members.some((m) => m.id === holder)) ctx.owner = holder;
+    for (const call of trigger.do) {
+      const op = getOp(rc.registry, call.op);
+      if (!op || op.validate?.(rc.state, call, ctx, rc.registry) !== undefined) continue;
+      const result = op.resolve(rc.state, call, ctx, rc.registry);
+      result.events.forEach((e, i) => record(rc, e, result.vitals?.[i]));
+    }
+  }
 }
 
 interface HeldTrigger {
@@ -184,5 +203,6 @@ function filterMatches(state: CombatState, registry: Registry, trigger: TriggerD
   if (f.status !== undefined && event.status !== f.status) return false;
   if (f.target === 'self' && event.target !== holder) return false;
   if (f.resource !== undefined && event.resource !== f.resource) return false;
+  if (f.outcome !== undefined && event.outcome !== f.outcome) return false;
   return true;
 }

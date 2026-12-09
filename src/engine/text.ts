@@ -8,8 +8,9 @@ import { getOp } from './ops/index.ts';
 import type { CardInstance, CombatState, EntityId } from './state.ts';
 
 /** Which pipeline a formula's live number goes through, by the operation and argument holding it. */
-const VALUE_OF: Record<string, Record<string, 'damage' | 'shield' | 'stacks'>> = {
+const VALUE_OF: Record<string, Record<string, 'damage' | 'shield' | 'stacks' | 'heal'>> = {
   damage: { amount: 'damage' },
+  heal: { amount: 'heal' },
   volley: { damage: 'damage' },
   gainShield: { amount: 'shield' },
   applyStatus: { stacks: 'stacks' },
@@ -17,7 +18,7 @@ const VALUE_OF: Record<string, Record<string, 'damage' | 'shield' | 'stacks'>> =
 
 interface Slot {
   formula: Formula;
-  value?: 'damage' | 'shield' | 'stacks';
+  value?: 'damage' | 'shield' | 'stacks' | 'heal';
   /** For stacks: the status applied. */
   status?: string;
 }
@@ -116,7 +117,7 @@ export function showFor(state: CombatState, owner: EntityId, registry: Registry,
   const ctx = { source: owner, owner };
   return (f, value, status) => {
     const text = String(value ? pipeline(value, f, state, ctx, registry, undefined, status) : Math.floor(evaluate(f, state, ctx, registry)));
-    return mark ? mark(text, value === 'stacks' ? undefined : value) : text;
+    return mark ? mark(text, value === 'stacks' || value === 'heal' ? undefined : value) : text;
   };
 }
 
@@ -158,7 +159,7 @@ export function showStats(stats: CharacterDef['stats'], mark?: TextOptions['mark
     if (!v) return formulaText(f);
     const parts = [...(v.n !== 0 || v.terms.length === 0 ? [num(v.n)] : []), ...v.terms.map(([t, c]) => (Math.abs(c - 1) < 1e-9 ? t : `${num(c)} × ${t}`))];
     const text = parts.join(' + ');
-    return mark ? mark(text, kind === 'stacks' ? undefined : kind) : text;
+    return mark ? mark(text, kind === 'stacks' || kind === 'heal' ? undefined : kind) : text;
   };
 }
 

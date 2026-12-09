@@ -8,7 +8,7 @@ import { PARTY, type CombatState, type EntityId, type StatusStack } from './stat
 import { stacksAreDamage } from './statuses.ts';
 
 /** The numbers modifiers change through the pipeline (`volleys` counts passes instead). */
-export type PipelineValue = 'damage' | 'shield' | 'stacks' | 'stackLoss';
+export type PipelineValue = 'damage' | 'shield' | 'stacks' | 'stackLoss' | 'heal';
 
 /**
  * Rounds an exact amount down once, at the end (docs/notes/m6-scaling.md, 4.7). The small allowance
@@ -90,6 +90,13 @@ const holds = (s: StatusStack) => s.stacks - (s.pending ?? 0) > 0;
  */
 export const takesNoDamage = (state: CombatState, registry: Registry, target: EntityId | undefined): boolean =>
   isImmune(state, target) || !!state.enemies.find((e) => e.id === target)?.statuses.some((s) => holds(s) && registry.statuses[s.status]?.wardsDamage);
+
+/** The share of a party heal past max HP that becomes Shield: the sum of `overheal` modifiers on the healer's side. */
+export function overhealShare(state: CombatState, ctx: OpContext, registry: Registry): number {
+  return modifiersOf(state, registry, ctx.source)
+    .filter((m) => m.value === 'overheal')
+    .reduce((n, m) => n + evaluate(m.amount, state, ctx, registry), 0);
+}
 
 /** How many times each volley fires: once, plus any `volleys` modifiers on the source's side (Dance of Bells). */
 export function volleyPasses(state: CombatState, ctx: OpContext, registry: Registry): number {

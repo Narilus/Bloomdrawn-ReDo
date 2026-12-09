@@ -19,6 +19,7 @@ const trigger = z.strictObject({
       fromCard: z.literal(true).optional(),
       slots: z.array(z.enum(['strike', 'defense', 'transcend', 'flavourA', 'flavourB'])).optional(),
       keyword: z.enum(['retain', 'ritual', 'exhaust', 'fleeting']).optional(),
+      outcome: z.literal('victory').optional(),
     })
     .optional(),
   once: z.literal('turn').optional(),
@@ -30,7 +31,7 @@ const keyword = z.enum(['retain', 'ritual', 'exhaust', 'fleeting']);
 
 const modifier = z
   .strictObject({
-    value: z.enum(['damage', 'shield', 'volleys', 'stacks', 'stackLoss', 'critRate']),
+    value: z.enum(['damage', 'shield', 'volleys', 'stacks', 'stackLoss', 'critRate', 'heal', 'overheal']),
     step: z.enum(['flat', 'outgoingMul', 'incomingMul']),
     amount: formulaSchema,
     status: id.optional(),
@@ -44,6 +45,7 @@ const modifier = z
   })
   .refine((m) => m.value !== 'critRate' || m.step === 'flat', 'Crit rate is flat.')
   .refine((m) => m.value !== 'volleys' || m.step === 'flat', 'Extra volleys are flat.')
+  .refine((m) => m.value !== 'overheal' || m.step === 'flat', 'Overheal to Shield is flat.')
   .refine((m) => m.status === undefined || m.value === 'stacks' || m.value === 'stackLoss', 'Only stacks and stack loss name a status.');
 
 const intent = z.strictObject({ id, name: z.string().min(1), effects: z.array(opCall).min(1) });

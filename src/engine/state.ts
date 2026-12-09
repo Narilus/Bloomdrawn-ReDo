@@ -115,7 +115,8 @@ export interface CombatState {
   /** Cards fewer to draw at the start of next turn. Absent means 0. */
   drawFewer?: number;
   /** The party shares one HP pool, one Shield and one set of statuses (debuffs land on the whole party). */
-  party: { hp: number; maxHp: number; shield: number; statuses: StatusStack[] };
+  /** `hpMark`: the party's HP as the last enemy phase began, for "HP lost since your last turn". */
+  party: { hp: number; maxHp: number; shield: number; statuses: StatusStack[]; hpMark?: number };
   members: Member[];
   /** Every enemy that has been in the fight, living or not, in the order they arrived. */
   enemies: Enemy[];
