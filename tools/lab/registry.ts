@@ -13,9 +13,10 @@ const files = (dir: string): string[] =>
     e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.ts') && !e.name.endsWith('.test.ts') ? [join(dir, e.name)] : [],
   );
 
-export async function loadRegistry(): Promise<Registry> {
+/** With `upcoming`, the kits waiting in `src/content/upcoming/` for art join too (src/content/testing/upcoming.ts). */
+export async function loadRegistry(options: { upcoming?: boolean } = {}): Promise<Registry> {
   const modules: Record<string, Record<string, unknown>> = {};
-  for (const folder of CONTENT_FOLDERS) {
+  for (const folder of [...CONTENT_FOLDERS, ...(options.upcoming ? ['upcoming'] : [])]) {
     for (const file of files(join(CONTENT, folder))) {
       modules[`./${relative(CONTENT, file)}`] = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
     }

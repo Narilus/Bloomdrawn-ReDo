@@ -49,7 +49,7 @@ const healed = (state: CombatState, args: HealArgs, ctx: OpContext, registry: Re
     target.id === PARTY
       ? pipeline('heal', args.amount, state, ctx, registry)
       : floorAmount(evaluate(args.amount, state, ctx, registry) * (enemyLevelScale(state.enemyLevel).hp / 1000));
-  const amount = Math.min(full, target.pool.maxHp - target.pool.hp);
+  const amount = Math.max(0, Math.min(full, target.pool.maxHp - target.pool.hp));
   // A party heal past max HP becomes Shield where a modifier says so (owner, 9 Dec: Ottilie's P5).
   const shield = target.id === PARTY ? floorAmount((full - amount) * overhealShare(state, ctx, registry)) : 0;
   return { target, amount, shield };
