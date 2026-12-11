@@ -1,6 +1,6 @@
 # Survival kits, round 1: healing (draft for owner review)
 
-Status: **approved by the owner, 9 Dec**, Marguerite's revised passive included (answers folded in and listed at the end); being built. It's shaped like the banner kits (`docs/notes/banner-kits.md`) and follows the rules in DESIGN.md. Choices the owner hasn't made are marked "my call", and every number is a placeholder until the lab measures it. Names marked (w) are working names. Looks and art come after the kits are agreed.
+Status: **approved by the owner, 9 Dec**, Marguerite's revised passive included (answers folded in and listed at the end); built and measured 9 Dec, healing values kept as they are (owner, 11 Dec). Signature weapons and art briefs drafted 11 Dec for his review. It's shaped like the banner kits (`docs/notes/banner-kits.md`) and follows the rules in DESIGN.md. Choices the owner hasn't made are marked "my call", and every number is a placeholder until the lab measures it. Names marked (w) are working names. Looks and art come after the kits are agreed.
 
 ## The owner's brief (6 Dec)
 
@@ -217,6 +217,34 @@ Written as briefs an artist can draw, following DESIGN.md's Domain looks and the
 - **Perpetua.** 40s; tall and still. A hooded chasuble of candle-wax ivory with green-gold embroidery and a thin violet hem. She holds a stoppered alabaster oil flask on a gold chain, and her fingertips are glossy with oil. Two flesh-pink tentacles, sewn in with gold stitches at her shoulder blades, rise over her head and hold a shallow brass basin.
 - **Yue.** 20s; slight and quick. Long upright white hare ears and a short white tail. Layered pale robes in ash grey with a jade-green sash. She carries a jade mortar against her hip and a long pale-wood pestle like a staff. Paper medicine packets tied with red cord hang from her sash, and gold-leaf talismans are tucked in her sleeve. No marks of the Bloom.
 - **Marguerite.** 30s; brisk, with round wire spectacles and a short dark bob. A khaki canvas field coat over a slate-blue skirt. A white armband carries a hand-stitched black sprig of yarrow. Leather bandoliers hold brass-capped glass vials of amber iodine. A medic's satchel spills rolled bandages, and two folded stretcher poles are strapped across her back. No marks of the Bloom.
+
+## Signature weapons (draft, 11 Dec, for the owner)
+
+The owner's point (11 Dec): a healer takes the place of a damage dealer, so she needs a reason to be brought. These four do that. Each turns the wielder's own healing, once a turn, into something her Domain's teams already use: Bleed for Flesh, Tentacle strength for Rapture, damage that grows with Essence for Spirit, and Shield for Unbound. Like the eight before them, each names a mechanic (the wielder healing the party), never a card, so any healer can wield one. Each is best on its owner, because she heals every turn through her passive.
+
+"Heals the party" means it restores at least 1 HP. A heal at full HP doesn't count, so the effect can't be had for free.
+
+| Weapon | Main stat | Effect at +0 (at +5) | Best on | Also useful to |
+|---|---|---|---|---|
+| **Ottilie's Suture Chatelaine** | Attack | The first time each turn the wielder heals the party, every enemy gains Bleed equal to 30% of the wielder's Attack (45%) | Ottilie: Transfusion heals every turn while enemies bleed, so the Bleed feeds itself | Any healer beside Virelle |
+| **Perpetua's Chrism Flask** | Attack | The first time each turn the wielder heals the party, Tentacles deal +10% of the wielder's Attack for the rest of combat (+15%) | Perpetua: Censer Smoke heals every turn while there are Tentacles. This pays back the damage lost when she replaces Agathe | Any healer in a Tentacle team |
+| **Yue's Jade Pestle** | Attack | The first time each turn the wielder heals the party, every enemy takes damage equal to 5% of the wielder's Attack for each Essence, up to 20 Essence (7.5%) | Yue: Elixir Patience heals every turn she holds a Ritual, and she banks Essence | Any healer beside Anthe or Kibane |
+| **Marguerite's Field Satchel** | Defense | The first time each turn the wielder heals the party, the party gains Shield equal to 50% of the wielder's Defense (75%) | Marguerite: Field Dressing heals at the start of every turn after a hit | Any healer |
+
+- **All numbers are placeholders.** I'd measure them as before: the Strong build fields signature weapons, so this also settles the Strong drop at Depths 45–50 that the lab couldn't read on 9 Dec. Main stats are the SSR placeholders (+30%).
+- **Main stats follow the effect's stat,** as the first eight do: Attack where the effect is damage, Defense for Marguerite's Shield.
+- **Every effect is a trigger on `healed`,** the event a heal raises, with the wielder as source, once a turn. The engine needs only one change: a heal that restores nothing raises no `healed` event (today it raises one with amount 0). The rest exists already: Bleed on every enemy (Living Stitch), Tentacle strength (Agathe's Censer), damage to every enemy scaled by Essence (Kibane's Rites), party Shield.
+- **The Strong build** gives each healer her signature, and the 9 Dec "no weapon" stand-in goes.
+
+## Art briefs (draft, 11 Dec, for the owner)
+
+From the looks above, written to `art/briefs/` in the usual form:
+- **Battle sprites:** `ottilie`, `perpetua`, `yue`, `marguerite`.
+- **Weapon icons:** `suture-chatelaine`, `chrism-flask`, `jade-pestle`, `field-satchel`.
+- **Card art:** `card-<character>-<card>` for every card except Strike and Defense (Domain pictures): 5 each, 6 for Yue (her Warding Talisman).
+- **Portraits:** written after you pick each sprite, since a portrait copies the sprite's face and costume exactly (`--like`).
+
+Yue's mythic source is the jade hare of Chinese myth, who pounds the elixir of life in a mortar. As DESIGN asks for Spirit, she is human first, with only the hare's ears and tail.
 
 ## Questions for the owner (asked 6 Dec)
 
