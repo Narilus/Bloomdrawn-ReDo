@@ -16,7 +16,7 @@ Each milestone ends with the owner playing the build. **Bold** milestones are ga
 | **M4** | **First winnable run** | Rewards, Boss, banking, save and resume. Owner wins, quits and resumes a full run |
 | M5 | Collection | Profile, levels, EXP bank, ascension, gacha and dupes; the four banner characters |
 | M6 | Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
-| Later | | Gear, desktop packaging, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov) |
+| Later | | Gear, desktop packaging, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov); once each Domain has a fourth character, the lab measures pure Domain teams (owner, 12 Dec) |
 
 ## M0 tasks
 

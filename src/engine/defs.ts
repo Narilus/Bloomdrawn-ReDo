@@ -14,7 +14,8 @@ export interface OpCall {
 export interface TriggerFilter {
   /** Relation of the event's source to the trigger's holder. `party`: any party member, or the party. */
   source?: 'self' | 'other' | 'party';
-  target?: 'self';
+  /** `party`: the shared party pool was the target (the party took the damage, gained the Shield). */
+  target?: 'self' | 'party';
   resource?: string;
   /** For status events: only this status. */
   status?: string;

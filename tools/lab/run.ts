@@ -8,7 +8,7 @@
 // are played by the lab's simple player, which blocks shown damage first (`--plain` to not).
 // Targets at a depth equal to party level: Average wins 60–80%, Strong 90% or more; at Depths 45–50,
 // Average about 35% and Strong about 60%. A measuring tool, not a test.
-// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--teams Spirit,Starters] [--scale <enemy>=<factor>,…]`.
+// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--teams Spirit,Starters] [--scale <enemy>=<factor>,…] [--swap ottilie=maelia] [--trios all]`.
 import { parseArgs } from 'node:util';
 import { apply, startCombat, type CombatState, type Registry, type Wielded } from '../../src/engine/index.ts';
 import { reached, stageOf, type BloomStage } from '../../src/game/bloom.ts';
@@ -41,7 +41,7 @@ import {
   type Expedition,
   type Growth,
 } from '../../src/game/expedition.ts';
-import { AVERAGE, ascensionsAt, isGate, partyLevel, pct, STRONG, weaponsOf, withSwaps, type Build, type Party } from './builds.ts';
+import { AVERAGE, ascensionsAt, isGate, partyLevel, pct, STRONG, trios, weaponsOf, withSwaps, type Build, type Party } from './builds.ts';
 import { choose, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
 import { withScale } from './variants.ts';
@@ -59,6 +59,8 @@ const { values } = parseArgs({
     scale: { type: 'string', default: '' },
     // Characters swapped into the teams, `new=old` (tools/lab/builds.ts, withSwaps); the upcoming kits load with it.
     swap: { type: 'string', default: '' },
+    // In place of the usual teams, 3:1 teams with a survival kit's healer (tools/lab/builds.ts, trios): `all` or Domains, comma-separated.
+    trios: { type: 'string', default: '' },
   },
 });
 const SEEDS = Number(values.seeds);
@@ -67,8 +69,8 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry({ upcoming: values.swap !== '' }), values.scale);
-const BUILDS = [AVERAGE, STRONG].map((b) => withSwaps(b, values.swap));
+const registry: Registry = withScale(await loadRegistry({ upcoming: values.swap !== '' || values.trios !== '' }), values.scale);
+const BUILDS = [AVERAGE, STRONG].map((b) => (values.trios ? { ...b, parties: trios(values.trios) } : withSwaps(b, values.swap)));
 
 interface RunResult {
   won: boolean;

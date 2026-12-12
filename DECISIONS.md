@@ -324,6 +324,8 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Survival kits approved for building (owner, 9 Dec): all four as drafted, with Marguerite's revised Field Dressing (20% of the HP lost since the last turn at turn start, at most 2% of max HP, plus 2% on a won fight).
 - Survival kits' healing values stay as built (owner, 11 Dec), though most teams with a healer now win more than 60–80% of Average runs: a healer takes the place of a damage dealer, so there has to be a reason to bring one. Ottilie and Perpetua stay as they are for now, though under budget against elites. The Average build at Depths 45–50 is one to watch. Signature weapons for the four are to be drafted next.
 - The survival kits' signature weapons (owner, 12 Dec; `docs/notes/survival-kits.md`): Ottilie's: each time the wielder heals the party, all enemies gain Bleed equal to 10% of the HP healed. Perpetua's: each Tentacle the party gains heals 1% of max HP. Yue's: the first time each turn the wielder heals the party, all enemies take 5% of the wielder's Attack for each Essence, up to 20. Marguerite's: when the party's HP falls below half, the next turn gains 1 Mana and Shield equal to 50% of the wielder's Defense.
+- Marguerite's Field Satchel counts a fall below half from any damage, a card's HP cost on the party's own turn included (owner, 12 Dec): it's a tactical choice the player can plan for.
+- Healers are measured beside their Domain, not in place of one of it (owner, 12 Dec): 3:1 teams, the Domain's two and its healer plus a flex. Once each Domain has a fourth character, the lab measures pure Domain teams too.
 
 ## Open
 - Gear at launch or later (recommendation: later).

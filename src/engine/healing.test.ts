@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply } from './combat.ts';
 import type { CardDef, Registry, TriggerDef } from './defs.ts';
-import { defeated, enemiesWith, evaluate, hpLost, mul } from './formula.ts';
+import { defeated, enemiesWith, evaluate, eventHpLost, hpLost, mul } from './formula.ts';
 import { clearStatuses, clearStatusesOp } from './ops/clearStatuses.ts';
 import { damage } from './ops/damage.ts';
 import { gainShield } from './ops/gainShield.ts';
@@ -151,5 +151,14 @@ describe('a cleanse', () => {
     const result = clearStatusesOp.resolve(state, clearStatuses('test.add', 'test.highest'), { source: 'm2' }, fixtureRegistry);
     expect(state.party.statuses).toEqual([{ status: 'test.refresh', stacks: 1 }]);
     expect(result.events.map((e) => e.status)).toEqual(['test.add', 'test.highest']);
+  });
+});
+
+describe("the HP a hit took (owner, 12 Dec: Marguerite's Field Satchel)", () => {
+  it("is the hit's amount less what Shield absorbed", () => {
+    const state = fixtureCombat();
+    const event = { type: 'damageTaken' as const, target: 'party', amount: 100, absorbed: 60 };
+    expect(evaluate(eventHpLost(), state, { source: 'm0', event }, fixtureRegistry)).toBe(40);
+    expect(evaluate(eventHpLost(), state, { source: 'm0', event: { ...event, absorbed: 100 } }, fixtureRegistry)).toBe(0);
   });
 });

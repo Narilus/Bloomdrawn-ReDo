@@ -1,6 +1,9 @@
-import { add, applyStatus, damage, eventAmount, gainMana, gainShield, gte, heal, hpLost, min, mul, percentOf, resource, stat, when } from '../../engine/index.ts';
+import { add, applyStatus, damage, eventAmount, eventHpLost, gainMana, gainResource, gainShield, gte, heal, ifConsume, min, mul, percentOf, resource, stat, when } from '../../engine/index.ts';
 import { pct, weapon } from '../define.ts';
 import { bleed } from '../statuses/bleed.ts';
+
+/** Marguerite's Field Satchel's marker: the party fell below half, so the next turn pays out. Not a Domain counter, so the HUD doesn't show it. */
+const SATCHEL = 'field-satchel';
 
 // The survival kits' signature weapons (owner, 12 Dec; docs/notes/survival-kits.md). They wait here
 // with their characters until they have art. `p` is the reinforcement power, 1 at +0 to 1.5 at +5.
@@ -40,16 +43,20 @@ export const fieldSatchel = weapon({
   main: { stat: 'defense', amount: 30 },
   effect: (p) => ({
     text: `When the party's HP falls below half, at the start of the next turn gain 1 Mana, and the party gains Shield equal to ${pct(50 * p)}% of the wielder's Defense.`,
-    // It fell below half since the last turn: below half now, and at half or more when the enemy phase began.
     triggers: [
+      // The moment it falls (an enemy's hit, Bleed, or a card's HP cost, which the owner allows as a
+      // tactical choice, 12 Dec): below half now, at half or more before this damage. Falling twice
+      // before the next turn still pays out once.
       {
-        on: 'turnStart',
+        on: 'damageTaken',
+        filter: { target: 'party' },
         do: [
           when(gte(percentOf(50, 'maxHp'), add(percentOf(100, 'hp'), 1)), [
-            when(gte(add(percentOf(100, 'hp'), hpLost()), percentOf(50, 'maxHp')), [gainMana(1), gainShield(mul(0.5 * p, stat('defense')))]),
+            when(gte(add(percentOf(100, 'hp'), eventHpLost()), percentOf(50, 'maxHp')), [when(gte(0, resource(SATCHEL)), [gainResource(SATCHEL, 1)])]),
           ]),
         ],
       },
+      { on: 'turnStart', do: [ifConsume(SATCHEL, 1, [gainMana(1), gainShield(mul(0.5 * p, stat('defense')))])] },
     ],
   }),
 });

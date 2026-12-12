@@ -233,7 +233,7 @@ How I read them (my calls, to confirm):
 - **"Heals" means it restores at least 1 HP.** A heal at full HP raises no `healed` event any more, so these never fire for free.
 - **The HP healed** is what was restored, not what the heal would have given past max HP.
 - **Perpetua's** heals once for each Tentacle: Benediction's 2 Tentacles heal 2%. Tentacles any member gains count.
-- **Marguerite's** fires when the party falls below half: at half or more as the enemy phase began, below half at the start of the next turn. It can fire again after the party is healed back above half. A fall during the party's own turn (an HP cost) isn't caught until the HP is next above half.
+- **Marguerite's** fires the moment the party falls below half, from whatever damage: an enemy's hit, Bleed, or a card's HP cost on the party's own turn, which the owner allows as a tactical choice (12 Dec). Damage Shield absorbed doesn't count. The next turn pays out once, however many times the party fell. It can fire again after the party is healed back to half or more.
 - **The validator** requires Bleed in party content to read a stat or a share of max HP. Inside a trigger on `healed`, the HP healed now counts as a share of max HP (`src/content/validate.ts`), so Ottilie's passes. On any other event a bare amount still fails.
 
 **Lab, 12 Dec (Strong build, 16 runs a cell, about ±12 points a cell):** with her signature, a healer no longer costs the Strong build its Depth 45–50 results, except Yue. The Average build wields no weapons, so its results are unchanged.

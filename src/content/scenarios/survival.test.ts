@@ -341,5 +341,27 @@ describe('their signature weapons (owner, 12 Dec)', () => {
     for (const state of [next(1100, 300, false), next(1500, 300), next(900, 100)]) {
       expect([state.mana, state.party.shield]).toEqual([state.maxMana, 0]);
     }
+    // Falling twice before the next turn pays out once.
+    const twice = next(1100, 300);
+    expect(twice.mana).toBe(twice.maxMana + 1);
+  });
+
+  it("Marguerite's Field Satchel: a fall on the party's own turn, from an HP cost, counts too (owner, 12 Dec)", () => {
+    const pulse = (hp: number) => {
+      const state = roomy(begin(['marguerite'], { weapons: { marguerite: 'weapon.field-satchel' } }), hp);
+      // Fevered Pulse, a Symptom (owned by the front member): the party loses 4% of its current HP.
+      state.piles.hand.push({ uid: `c${state.nextUid++}`, card: 'symptom.fevered-pulse', owner: state.members[0]!.id });
+      const played = run(state, { type: 'playCard', card: state.piles.hand.at(-1)!.uid }).state;
+      return { hp: played.party.hp, next: run(played, endTurn).state };
+    };
+    const fell = pulse(1020);
+    expect(fell.hp).toBeLessThan(1000);
+    expect([fell.next.mana, fell.next.party.shield > 0]).toEqual([fell.next.maxMana + 1, true]);
+    const stayed = pulse(1100);
+    expect([stayed.next.mana, stayed.next.party.shield]).toEqual([stayed.next.maxMana, 0]);
+    // Damage to an enemy never counts, even while the party is just below half.
+    const state = roomy(begin(['marguerite'], { weapons: { marguerite: 'weapon.field-satchel' } }), 990);
+    const after = run(play(state, 'marguerite.strike', 0).state, endTurn).state;
+    expect([after.mana, after.party.shield]).toEqual([after.maxMana, 0]);
   });
 });

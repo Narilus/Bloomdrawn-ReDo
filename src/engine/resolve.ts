@@ -202,6 +202,7 @@ function filterMatches(state: CombatState, registry: Registry, trigger: TriggerD
   if (f.source === 'party' && event.source !== PARTY && !state.members.some((m) => m.id === event.source)) return false;
   if (f.status !== undefined && event.status !== f.status) return false;
   if (f.target === 'self' && event.target !== holder) return false;
+  if (f.target === 'party' && event.target !== PARTY) return false;
   if (f.resource !== undefined && event.resource !== f.resource) return false;
   if (f.outcome !== undefined && event.outcome !== f.outcome) return false;
   return true;

@@ -75,17 +75,34 @@ export function weaponsOf(registry: Registry, build: Build, party: readonly stri
   });
 }
 
-/**
- * A build with characters swapped into its teams, `new=old` pairs separated by commas
- * (`ottilie=maelia`): the survival kits measured in place of a teammate (9 Dec). A team without
- * the one swapped out is left as it was; a team that changed is named with who joined.
- */
 /** A build with only the teams whose name contains one of these, comma-separated (all if empty). */
 export function onlyTeams(build: Build, teams: string): Build {
   const wanted = teams.split(',').filter(Boolean);
   return wanted.length ? { ...build, parties: build.parties.filter((p) => wanted.some((w) => p.name.includes(w))) } : build;
 }
 
+/** The survival kits' healers (owner, 9 Dec), one per Domain. */
+const HEALERS: Record<keyof typeof PAIRS, string> = { flesh: 'ottilie', rapture: 'perpetua', spirit: 'yue', unbound: 'marguerite' };
+const titled = (id: string) => id[0]!.toUpperCase() + id.slice(1);
+
+/**
+ * Three of a Domain and a flex (owner, 12 Dec: a healer is measured beside her Domain, not in place of
+ * one of it): the Domain's pair and its healer, with each of the other Domains' six characters as the
+ * fourth. `domains` is comma-separated, or `all`.
+ */
+export function trios(domains: string): Party[] {
+  const wanted = (domains === 'all' ? Object.keys(PAIRS) : domains.split(',').filter(Boolean)) as (keyof typeof PAIRS)[];
+  return wanted.flatMap((domain) => {
+    const flex = Object.entries(PAIRS).flatMap(([d, pair]) => (d === domain ? [] : pair));
+    return flex.map((fourth) => ({ name: `${titled(domain)} ×3 + ${titled(fourth)}`, party: [...PAIRS[domain], HEALERS[domain], fourth] }));
+  });
+}
+
+/**
+ * A build with characters swapped into its teams, `new=old` pairs separated by commas
+ * (`ottilie=maelia`): the survival kits measured in place of a teammate (9 Dec). A team without
+ * the one swapped out is left as it was; a team that changed is named with who joined.
+ */
 export function withSwaps(build: Build, swaps: string): Build {
   const pairs = swaps.split(',').filter(Boolean).map((s) => s.split('=') as [string, string]);
   if (pairs.length === 0) return build;

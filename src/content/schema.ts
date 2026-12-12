@@ -12,7 +12,7 @@ const trigger = z.strictObject({
   filter: z
     .strictObject({
       source: z.enum(['self', 'other', 'party']).optional(),
-      target: z.literal('self').optional(),
+      target: z.enum(['self', 'party']).optional(),
       resource: z.string().optional(),
       status: id.optional(),
       direct: z.literal(true).optional(),

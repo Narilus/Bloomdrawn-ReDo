@@ -32,6 +32,7 @@ export type Formula =
   | { min: Formula[] }
   /** The amount on the event that woke a trigger (the Embryo just consumed). */
   | { eventAmount: true }
+  | { eventHpLost: true }
   /** The cleanups the card resolving was held through before it was played. */
   | { cardHeld: true }
   /** Mana owed to next turn's refill. */
@@ -67,6 +68,8 @@ export const percentOf = (percent: number, of: PartyHp): Formula => ({ percent, 
 export const partyStat = (name: StatName): Formula => ({ partyStat: name });
 export const min = (...terms: Formula[]): Formula => ({ min: terms });
 export const eventAmount = (): Formula => ({ eventAmount: true });
+/** The HP the event's damage took: its amount less what Shield absorbed. */
+export const eventHpLost = (): Formula => ({ eventHpLost: true });
 export const cardHeld = (): Formula => ({ cardHeld: true });
 export const manaDebtOwed = (): Formula => ({ manaDebt: true });
 export const enemiesWith = (...statuses: string[]): Formula => ({ enemiesWith: statuses });
@@ -94,6 +97,7 @@ export const formulaSchema: z.ZodType<Formula> = z.lazy(() =>
     z.strictObject({ partyStat: z.enum(['hp', 'attack', 'defense']) }),
     z.strictObject({ min: z.array(formulaSchema).min(1) }),
     z.strictObject({ eventAmount: z.literal(true) }),
+    z.strictObject({ eventHpLost: z.literal(true) }),
     z.strictObject({ cardHeld: z.literal(true) }),
     z.strictObject({ manaDebt: z.literal(true) }),
     z.strictObject({ enemiesWith: z.array(z.string().min(1)).min(1) }),
@@ -114,6 +118,7 @@ export function evaluate(f: Formula, state: CombatState, ctx: OpContext, registr
   if ('mul' in f) return f.mul.reduce<number>((product, t) => product * evaluate(t, state, ctx, registry), 1);
   if ('min' in f) return Math.min(...f.min.map((t) => evaluate(t, state, ctx, registry)));
   if ('eventAmount' in f) return ctx.event?.amount ?? 0;
+  if ('eventHpLost' in f) return Math.max(0, (ctx.event?.amount ?? 0) - (ctx.event?.absorbed ?? 0));
   if ('cardHeld' in f) return ctx.held ?? 0;
   if ('manaDebt' in f) return state.manaDebt;
   if ('enemiesWith' in f) return state.enemies.filter((e) => isAlive(e) && e.statuses.some((s) => f.enemiesWith.includes(s.status) && held(s) > 0)).length;
@@ -181,6 +186,7 @@ export function formulaText(f: Formula): string {
   if ('partyStat' in f) return `the party's average ${titleCase(f.partyStat === 'hp' ? 'HP' : f.partyStat)}`;
   if ('min' in f) return `the least of ${f.min.map(formulaText).join(', ')}`;
   if ('eventAmount' in f) return 'the amount';
+  if ('eventHpLost' in f) return 'the HP lost';
   if ('cardHeld' in f) return 'turns it was held';
   if ('manaDebt' in f) return 'Mana owed';
   if ('enemiesWith' in f) return `enemies with ${f.enemiesWith.map((s) => titleCase(s.replace(/^status\./, ''))).join(' or ')}`;
