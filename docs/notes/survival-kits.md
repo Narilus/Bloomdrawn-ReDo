@@ -208,12 +208,17 @@ Written as briefs an artist can draw, following DESIGN.md's Domain looks and the
 
 | | Bloom | Main silhouette feature | Colour lead | Alongside |
 |---|---|---|---|---|
-| Ottilie | Embraced | Tall starched nurse's wimple | Starched ivory, blush, oxblood thread | Maelia: Embraced, hood and staff, blush and brass. Virelle: Grafted, thorned arm, arterial red |
+| Ottilie | Grafted | A giant curved suture needle carried like a scythe | Ivory, rose, silver | Maelia: Embraced, hood and staff, blush and brass. Virelle: Grafted, blossomed arm, arterial red and black |
 | Perpetua | Grafted | Two tentacles holding a basin above her head | Candle-wax ivory, green-gold | Agathe: violet robes and censer. Isadora: dancer's veil, ribbon tentacles |
 | Yue | Untouched | Long upright hare ears | Ash grey, jade green, gold leaf | Anthe: lion ears and wings. Kibane: fox ears and nine tails |
 | Marguerite | Untouched | Folded stretcher poles across her back | Field khaki, slate blue, iodine amber | Leonora: pocketed coat, oxblood and brass. Hester: wide hat and net, moss and iron |
 
-- **Ottilie.** 50s; broad and steady. A tall starched linen wimple folded into two points, and a long linen apron over a grey dress. A ring of small blush petals of skin grows along her collarbone and up her throat, with fine veins showing through. A brass chatelaine of curved suturing needles hangs at her hip, and she holds a spool of pink sinew thread. Ivory, blush and oxblood.
+- **Ottilie** (redrawn 12 Dec: the owner found the first draft plain, like an NPC, and asked for a character players want to pull). Early 20s; slender, gentle, sleepy-eyed and quietly devoted: she sews the wounded whole with living thread grown from her own body, and has sewn herself back together more than once.
+  - **The hook:** a giant curved silver suture needle, taller than she is, carried over her shoulder like a scythe. Its pink sinew thread loops around her and back to her left wrist, where it spools out of an open blush blossom in her skin.
+  - **The Bloom:** a neat line of black stitches across the bridge of her nose and down her left cheek to her collar, a tiny blush blossom growing from each knot.
+  - **Costume:** an elegant ivory nurse's dress with a high collar and puffed shoulders; a long white apron with rose cross-stitch at the hem; a short ivory capelet with a silver bud clasp; a tall folded nurse's cap with a rose blossom; fingerless white gloves with a silver thimble on each finger.
+  - **Hair and eyes:** long silver-white hair with rose-pink ends in two low braids tied with her thread; rose-red eyes.
+  - **Her signature weapon follows the look:** the giant needle, renamed Ottilie's Sinew Needle if you approve (brief `sinew-needle`; the Suture Chatelaine brief goes).
 - **Perpetua.** 40s; tall and still. A hooded chasuble of candle-wax ivory with green-gold embroidery and a thin violet hem. She holds a stoppered alabaster oil flask on a gold chain, and her fingertips are glossy with oil. Two flesh-pink tentacles, sewn in with gold stitches at her shoulder blades, rise over her head and hold a shallow brass basin.
 - **Yue.** 20s; slight and quick. Long upright white hare ears and a short white tail. Layered pale robes in ash grey with a jade-green sash. She carries a jade mortar against her hip and a long pale-wood pestle like a staff. Paper medicine packets tied with red cord hang from her sash, and gold-leaf talismans are tucked in her sleeve. No marks of the Bloom.
 - **Marguerite.** 30s; brisk, with round wire spectacles and a short dark bob. A khaki canvas field coat over a slate-blue skirt. A white armband carries a hand-stitched black sprig of yarrow. Leather bandoliers hold brass-capped glass vials of amber iodine. A medic's satchel spills rolled bandages, and two folded stretcher poles are strapped across her back. No marks of the Bloom.
@@ -267,7 +272,7 @@ How I read them (my calls, to confirm):
 
 From the looks above, written to `art/briefs/` in the usual form:
 - **Battle sprites:** `ottilie`, `perpetua`, `yue`, `marguerite`.
-- **Weapon icons:** `suture-chatelaine`, `chrism-flask`, `jade-pestle`, `field-satchel`.
+- **Weapon icons:** `sinew-needle` (Ottilie's, redrawn 12 Dec; was `suture-chatelaine`), `chrism-flask`, `jade-pestle`, `field-satchel`.
 - **Card art:** `card-<character>-<card>` for every card except Strike and Defense (Domain pictures): 5 each, 6 for Yue (her Warding Talisman).
 - **Portraits:** written after you pick each sprite, since a portrait copies the sprite's face and costume exactly (`--like`).
 

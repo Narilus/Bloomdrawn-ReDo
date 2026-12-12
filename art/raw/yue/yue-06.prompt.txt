@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a2683e-b333-7ab0-bd07-2ecd8435482f
+
+High-resolution pixel art battle sprite for a side-view turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading. Gothic fantasy, anime-influenced face. One full-body figure in a three-quarter view, feet visible, centred, with empty margin on every side. Flesh-coloured vines with visible muscle striation, flowers whose petals are skin with fine veins, blush and ivory petals glowing pink and lilac. Antique gold filigree accents. No text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Facing right: body and face turned toward the right edge of the image. A slight, quick young woman in her 20s, an apothecary modelled on the jade hare of Chinese myth. Long upright white hare ears and a short round white tail, a human face with no fur; layered pale robes in ash grey with a jade-green sash; a jade mortar carried against her hip and a long pale-wood pestle with a jade head held like a staff; paper medicine packets tied with red cord hang from her sash, gold-leaf paper talismans tucked in her sleeve. Ash grey, jade green and gold-leaf palette, bright attentive expression. No petals, no flowers, no vines.
+
+Background: fully transparent.
