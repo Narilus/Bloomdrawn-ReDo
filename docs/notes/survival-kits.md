@@ -249,6 +249,20 @@ How I read them (my calls, to confirm):
 - **Yue lags because she replaces Anthe,** whose Vigil Lamp strengthens every Ritual held. The Jade Pestle hits for at most the wielder's Attack, once a turn.
 - Teams with two healers and their signatures: Flesh + Unbound (Ottilie, Marguerite) wins 75% at Depth 50, against 31% without the swap.
 
+**Lab, 12 Dec, 3:1 teams (owner: a healer is measured beside her Domain, not in place of one of it).** `npm run lab:run -- --seeds 16 --trios all`: each Domain's two and its healer, with each of the six other characters as the fourth; averaged over those six teams. A 3:1 team without a healer can't exist until each Domain has a third character, so the comparison is that Domain's 2+2 pairings (9 Dec baseline). Strong wields signatures, the healers' included. The Field Satchel counts a fall on the party's own turn.
+
+| Domain ×3 | Average, Depths 10–40 | Average, Depth 45 | Strong, Depth 45 | Strong, Depth 50 | HP healed a run (Average) |
+|---|---|---|---|---|---|
+| Flesh (Ottilie) | 94% (2+2: 84%) | 8% (6%) | 93% (77%) | 46% (46%) | 57% (14%) |
+| Rapture (Perpetua) | 95% (89%) | 21% (23%) | 99% (90%) | 79% (61%) | 21% (4%) |
+| Spirit (Yue) | 91% (76%) | 10% (6%) | 100% (81%) | 55% (44%) | 40% (3%) |
+| Unbound (Marguerite) | 91% (88%) | 17% (23%) | 75% (86%) | 25% (50%) | 78% (6%) |
+
+- **Yue, beside Anthe and Kibane rather than in Anthe's place, is no longer behind.** Spirit's 3:1 teams win 100% at Depth 45 and 55% at 50 for Strong, against 81% and 44% for its pairings.
+- **Unbound ×3 is the exception:** Leonora, Hester and Marguerite are all support and control, and Strong falls at Depths 45–50 (Depth 50: 25% against 50%). Unbound ×3 + Anthe is the weakest team for Average (72% at Depths 10–40); with Agathe or Isadora it wins 100%.
+- **Average at Depths 45–50 hardly moves** with any healer (0–21%), as on 9 Dec: kept to watch (owner, 11 Dec).
+- Every Domain's 3:1 teams win more than 60–80% of Average runs at Depths 10–40 (86–100% by team).
+
 ## Art briefs (draft, 11 Dec, for the owner)
 
 From the looks above, written to `art/briefs/` in the usual form:
