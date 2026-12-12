@@ -1,0 +1,17 @@
+Background: scene
+Reference (likeness): src/assets/battle/ottilie.png
+Codex thread: 01a268aa-6cd9-7a20-b53d-b7cd284277c0
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+Painterly gothic fantasy illustration, fine linework, anime-influenced faces. Deep plum and charcoal background with soft vignette. Flesh-coloured vines with visible muscle striation, flowers whose petals are skin with fine veins, blush and ivory petals glowing pink and lilac as the main light source. Antique gold filigree accents. No text, no letters, no logos.
+
+A square character portrait, head and shoulders, of the woman in Image 1: a slender young woman in her early 20s, a battlefield nurse, turned three-quarters toward the right edge of the image, her eyes looking out toward the viewer, with a gentle, sleepy, devoted half-smile.
+
+Her face, exactly as Image 1: pale skin, soft features, half-lidded rose-red eyes. A line of fine dark stitches runs across the bridge of her nose and down her left cheek, with tiny blush blossoms at the knots. Her long wavy silver-white hair turns rose-pink toward the ends, in two loose braids tied with small red ribbons.
+
+Her costume, exactly as Image 1: a tall folded ivory nurse's cap with a pink blossom and a little gold leaf pinned at its side; an ivory high-collared dress with small gold buttons and a short ivory capelet with gold embroidery, fastened at the throat with a silver brooch. Above her shoulder, on the left of the image, the curved silver shaft of her giant needle, with a loop of pink thread falling from its eye.
+
+Framing: her face is the centre of the image, both left to right and top to bottom, so a small circle cut from the middle holds her whole head; the top of her head near the top edge, her shoulders at the bottom edge. Plain soft background of deep plum fading to charcoal at the edges, with a faint glow behind her head. No other figures and no scenery.
+
+Palette: ivory, silver-white and rose pink, a little gold, blush in the blossoms, on deep plum.

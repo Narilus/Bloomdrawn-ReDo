@@ -163,5 +163,85 @@
     751,
     399,
     700
+  ],
+  "art/raw/portrait-ottilie/portrait-ottilie-01.png": [
+    740,
+    410,
+    600
+  ],
+  "art/raw/portrait-ottilie/portrait-ottilie-02.png": [
+    740,
+    410,
+    600
+  ],
+  "art/raw/portrait-ottilie/portrait-ottilie-03.png": [
+    740,
+    420,
+    600
+  ],
+  "art/raw/portrait-ottilie/portrait-ottilie-04.png": [
+    740,
+    410,
+    600
+  ],
+  "art/raw/portrait-perpetua/portrait-perpetua-01.png": [
+    830,
+    340,
+    560
+  ],
+  "art/raw/portrait-perpetua/portrait-perpetua-02.png": [
+    820,
+    330,
+    560
+  ],
+  "art/raw/portrait-perpetua/portrait-perpetua-03.png": [
+    830,
+    330,
+    560
+  ],
+  "art/raw/portrait-perpetua/portrait-perpetua-04.png": [
+    860,
+    350,
+    560
+  ],
+  "art/raw/portrait-yue/portrait-yue-01.png": [
+    790,
+    480,
+    600
+  ],
+  "art/raw/portrait-yue/portrait-yue-02.png": [
+    780,
+    480,
+    600
+  ],
+  "art/raw/portrait-yue/portrait-yue-03.png": [
+    790,
+    490,
+    600
+  ],
+  "art/raw/portrait-yue/portrait-yue-04.png": [
+    740,
+    470,
+    600
+  ],
+  "art/raw/portrait-marguerite/portrait-marguerite-01.png": [
+    700,
+    330,
+    620
+  ],
+  "art/raw/portrait-marguerite/portrait-marguerite-02.png": [
+    680,
+    320,
+    600
+  ],
+  "art/raw/portrait-marguerite/portrait-marguerite-03.png": [
+    680,
+    350,
+    600
+  ],
+  "art/raw/portrait-marguerite/portrait-marguerite-04.png": [
+    690,
+    330,
+    600
   ]
 }

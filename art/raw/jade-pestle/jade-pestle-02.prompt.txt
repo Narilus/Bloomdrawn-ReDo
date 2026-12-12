@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a268aa-6bfd-75e2-8ba4-4384a4d66378
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Yue's pestle: a long pale-wood pestle with a heavy rounded head of carved jade, a red cord wound around its grip with two gold-leaf paper talismans tied to the cord, a little pale green paste on the jade head. Jade green, pale wood and gold-leaf palette. No writing on the paper.
+
+Background: fully transparent.

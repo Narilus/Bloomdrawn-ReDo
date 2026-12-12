@@ -275,7 +275,8 @@ From the looks above, written to `art/briefs/` in the usual form:
 - **Weapon icons:** `sinew-needle` (Ottilie's, redrawn 12 Dec; was `suture-chatelaine`), `chrism-flask`, `jade-pestle`, `field-satchel`.
 - **Card art:** `card-<character>-<card>` for every card except Strike and Defense (Domain pictures): 5 each, 6 for Yue (her Warding Talisman).
 - **Style:** every sprite must match the existing characters' HD pixel art (owner, 12 Dec): Perpetua and Marguerite were regenerated with an existing sprite attached as a style reference (`--ref`: Agathe's, Leonora's). Marguerite's brief rules out a red cross, a protected emblem.
-- **Picked (12 Dec):** Yue 02, Ottilie 01, Marguerite 08.
+- **Picked (12 Dec):** Yue 02, Ottilie 01, Marguerite 08, Perpetua 09 (the chalice-staff).
+- **Portraits and weapon icons generated (12 Dec):** portrait briefs written from the picked sprites; four options each, faces sheets in `art/cut/portrait-<name>-faces.png`. Weapon icons, two each: `sinew-needle`, `chalice-staff` (drawn from Perpetua's sprite in place of the Chrism Flask, whose name stays until the owner renames it), `jade-pestle`, `field-satchel`.
 - **Portraits:** written after you pick each sprite, since a portrait copies the sprite's face and costume exactly (`--like`).
 
 Yue's mythic source is the jade hare of Chinese myth, who pounds the elixir of life in a mortar. As DESIGN asks for Spirit, she is human first, with only the hare's ears and tail.

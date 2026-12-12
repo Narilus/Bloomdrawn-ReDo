@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a268aa-6cc9-7132-9cbf-297752b9d3aa
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Marguerite's satchel: a worn khaki canvas medic's satchel with a brass buckle and a leather shoulder strap, a white armband sewn across its flap with a hand-stitched black yarrow sprig, two brass-capped glass vials of amber iodine in loops on its side and a rolled white bandage tucked under the strap. Khaki, slate blue and iodine amber palette.
+
+Background: fully transparent.

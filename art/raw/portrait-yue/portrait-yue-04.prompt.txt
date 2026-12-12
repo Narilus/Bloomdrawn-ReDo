@@ -1,0 +1,17 @@
+Background: scene
+Reference (likeness): src/assets/battle/yue.png
+Codex thread: 01a268aa-6bcc-7811-b752-8aa74b9465cb
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+Painterly gothic fantasy illustration, fine linework, anime-influenced faces. Deep plum and charcoal background with soft vignette. Flesh-coloured vines with visible muscle striation, flowers whose petals are skin with fine veins, blush and ivory petals glowing pink and lilac as the main light source. Antique gold filigree accents. No text, no letters, no logos.
+
+A square character portrait, head and shoulders, of the young woman in Image 1: a slight, quick young woman in her 20s, an apothecary modelled on the jade hare of Chinese myth, turned three-quarters toward the right edge of the image, her eyes looking out toward the viewer, bright and attentive, with an open, cheerful smile.
+
+Her face, exactly as Image 1: fair skin, soft youthful features, warm golden-green eyes. Long upright white hare ears with pink inner fur rise from her long silver-grey hair, worn half up in a loose bun with gold hairpins, a pink lily, gold leaves and green tassels.
+
+Her costume, exactly as Image 1: layered ash-grey robes with gold floral embroidery, bare shoulders, a jade-green sash tied in a bow, and pale pink vines with small lilies curling over her shoulder. On the left of the image, the rim of the jade-green mortar she carries, and two gold-leaf paper talismans at her shoulder.
+
+Framing: her face is the centre of the image, both left to right and top to bottom, so a small circle cut from the middle holds her whole head; the top of her head near the top edge, her shoulders at the bottom edge. Plain soft background of deep plum fading to charcoal at the edges, with a faint glow behind her head. No other figures and no scenery.
+
+Palette: ash grey, silver-grey, jade green, gold leaf, a little pink in the lilies, on deep plum.

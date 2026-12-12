@@ -1,0 +1,8 @@
+Background: transparent
+Codex thread: 01a268aa-6ca9-7251-a643-1a210ed049af
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Ottilie's needle: a great curved silver suture needle held diagonally, a small blush blossom opening at its eye, a long pink sinew thread wound through the eye in loose coils around the shaft, a silver thimble hanging from the thread's end. Silver, ivory and rose palette.
+
+Background: fully transparent.
