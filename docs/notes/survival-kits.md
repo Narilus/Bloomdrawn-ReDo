@@ -236,6 +236,19 @@ How I read them (my calls, to confirm):
 - **Marguerite's** fires when the party falls below half: at half or more as the enemy phase began, below half at the start of the next turn. It can fire again after the party is healed back above half. A fall during the party's own turn (an HP cost) isn't caught until the HP is next above half.
 - **The validator** requires Bleed in party content to read a stat or a share of max HP. Inside a trigger on `healed`, the HP healed now counts as a share of max HP (`src/content/validate.ts`), so Ottilie's passes. On any other event a bare amount still fails.
 
+**Lab, 12 Dec (Strong build, 16 runs a cell, about ±12 points a cell):** with her signature, a healer no longer costs the Strong build its Depth 45–50 results, except Yue. The Average build wields no weapons, so its results are unchanged.
+
+| Healer, in place of | Depth 50 won: without the swap → healer with no weapon → with her signature |
+|---|---|
+| Ottilie, for Maelia | 31–69% → 13–44% → 19–63% |
+| Perpetua, for Agathe | 44–69% → 19–31% → 44–75% |
+| Yue, for Anthe | 38–50% → 6–31% → 6–25% |
+| Marguerite, for Hester | 31–69% → 25–69% → 31–75% |
+
+- Depth 45 matches or beats the baseline with every healer's signature except Yue's (Spirit + Unbound 88% → 69%; Flesh + Spirit 75% → 69%).
+- **Yue lags because she replaces Anthe,** whose Vigil Lamp strengthens every Ritual held. The Jade Pestle hits for at most the wielder's Attack, once a turn.
+- Teams with two healers and their signatures: Flesh + Unbound (Ottilie, Marguerite) wins 75% at Depth 50, against 31% without the swap.
+
 ## Art briefs (draft, 11 Dec, for the owner)
 
 From the looks above, written to `art/briefs/` in the usual form:
