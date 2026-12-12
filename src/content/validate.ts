@@ -71,23 +71,25 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
    * Stats are the multiplier (docs/notes/m6-scaling.md, 4.1; owner, 31 Oct): in the party's content,
    * damage and Shield read a stat, stacks of a damage status read a stat (or a share of the party's max
    * HP), and heals read the party's max HP. A bare number would stop growing with her. Enemies scale by level instead.
+   * In a trigger on `healed`, the event's amount is the HP healed, itself a share of max HP (owner, 12 Dec:
+   * Ottilie's Suture Chatelaine bleeds for a share of what she heals).
    */
   const readsStat = (f: unknown) => formulaReads(f, (t) => 'stat' in t || 'partyStat' in t);
-  const readsMaxHp = (f: unknown) => formulaReads(f, (t) => 'percent' in t && 'of' in t && t.of === 'maxHp');
-  const ratioProblem = (call: OpCall): string | undefined => {
+  const readsMaxHp = (f: unknown, onHealed = false) => formulaReads(f, (t) => ('percent' in t && 'of' in t && t.of === 'maxHp') || (onHealed && 'eventAmount' in t));
+  const ratioProblem = (call: OpCall, onHealed: boolean): string | undefined => {
     if ((call.op === 'damage' || call.op === 'gainShield') && !readsStat(call.amount)) return `${call.op} must be a ratio of a stat, not a bare number`;
-    if (call.op === 'applyStatus' && stacksAreDamage(reg.statuses[String(call.status)]) && !readsStat(call.stacks) && !readsMaxHp(call.stacks)) {
+    if (call.op === 'applyStatus' && stacksAreDamage(reg.statuses[String(call.status)]) && !readsStat(call.stacks) && !readsMaxHp(call.stacks, onHealed)) {
       return `${String(call.status)} stacks must be a ratio of a stat, not a bare number`;
     }
     if (call.op === 'heal' && !readsMaxHp(call.amount)) return "heal must be a share of the party's max HP";
     return undefined;
   };
-  const checkCalls = (kind: Kind, defId: string, calls: readonly OpCall[], at: string) => {
+  const checkCalls = (kind: Kind, defId: string, calls: readonly OpCall[], at: string, onHealed = false) => {
     calls.forEach((call, i) => {
       const path = `${at}[${i}]`;
       const op = getOp(reg, call.op);
       if (!op) return fail(where(kind, defId), defId, `${path}: unknown operation "${call.op}"`);
-      const ratio = kind === 'card' || kind === 'character' || kind === 'relic' || kind === 'weapon' ? ratioProblem(call) : undefined;
+      const ratio = kind === 'card' || kind === 'character' || kind === 'relic' || kind === 'weapon' ? ratioProblem(call, onHealed) : undefined;
       if (ratio) fail(where(kind, defId), defId, `${path}: ${ratio}`);
       const args = op.args.safeParse(call);
       if (!args.success) {
@@ -107,11 +109,11 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
       if (call.op === 'summon' && typeof call.stagger === 'string' && !reg.statuses[call.stagger]) {
         fail(where(kind, defId), defId, `${path}: unknown status "${call.stagger}"`);
       }
-      if (op.children) checkCalls(kind, defId, op.children(call), `${path}.branch`);
+      if (op.children) checkCalls(kind, defId, op.children(call), `${path}.branch`, onHealed);
     });
   };
   const checkHooks = (kind: Kind, defId: string, hooks: Hooks | undefined, at: string) => {
-    hooks?.triggers?.forEach((t, i) => checkCalls(kind, defId, t.do, `${at}triggers[${i}].do`));
+    hooks?.triggers?.forEach((t, i) => checkCalls(kind, defId, t.do, `${at}triggers[${i}].do`, t.on === 'healed'));
     hooks?.modifiers?.forEach((m, i) => {
       if (m.status !== undefined && !reg.statuses[m.status]) fail(where(kind, defId), defId, `${at}modifiers[${i}]: unknown status "${m.status}"`);
       for (const s of m.targetHas ?? []) if (!reg.statuses[s]) fail(where(kind, defId), defId, `${at}modifiers[${i}]: unknown status "${s}"`);

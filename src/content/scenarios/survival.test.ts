@@ -11,8 +11,9 @@ const registry = withoutCrit(upcomingRegistry);
 const DUMMY = 'enemy.training-dummy';
 
 /** Turn 1 with an empty hand, so only the cards a test holds count. */
-function begin(party: string[], options: { enemies?: string[]; dupes?: Record<string, number> } = {}): CombatState {
-  const state = startCombat({ seed: 3, party, enemies: options.enemies ?? [DUMMY], dupes: party.map((id) => options.dupes?.[id] ?? 0) }, registry).state;
+function begin(party: string[], options: { enemies?: string[]; dupes?: Record<string, number>; weapons?: Record<string, string> } = {}): CombatState {
+  const weapons = options.weapons && party.map((id) => (options.weapons![id] ? { weapon: options.weapons![id]! } : null));
+  const state = startCombat({ seed: 3, party, enemies: options.enemies ?? [DUMMY], dupes: party.map((id) => options.dupes?.[id] ?? 0), ...(weapons && { weapons }) }, registry).state;
   state.piles.draw.push(...state.piles.hand.splice(0));
   return state;
 }
@@ -41,6 +42,12 @@ const endTurn: Command = { type: 'endTurn' };
 const healed = (events: EngineEvent[]) => events.filter((e) => e.type === 'healed').map((e) => e.amount);
 /** A share of max HP, rounded down, as the engine heals it. */
 const share = (state: CombatState, percent: number) => Math.floor((state.party.maxHp * percent) / 100 + 1e-9);
+/** A party with room to heal numbers big enough to read (2000 max HP): a level-1 party's 0.75% rounds down to nothing. */
+function roomy(state: CombatState, hp: number) {
+  state.party.maxHp = 2000;
+  state.party.hp = hp;
+  return state;
+}
 
 it('the four wait outside the game until they have art and signature weapons', () => {
   const four = ['ottilie', 'perpetua', 'yue', 'marguerite'];
@@ -82,7 +89,7 @@ describe('Ottilie, the Graft-Nurse', () => {
 
   it('Leech Cut heals 1% only against a bleeding enemy', () => {
     const state = begin(['ottilie'], { enemies: [DUMMY, DUMMY] });
-    state.party.hp = 10;
+    roomy(state, 10);
     state.enemies[1]!.statuses.push({ status: 'status.bleed', stacks: 3 });
     expect(healed(play(state, 'ottilie.leech-cut', 0).events)).toEqual([]);
     expect(healed(play(state, 'ottilie.leech-cut', 1).events)).toEqual([share(state, 1)]);
@@ -109,7 +116,7 @@ describe('Ottilie, the Graft-Nurse', () => {
 describe('Perpetua, the Anointer', () => {
   it('Censer Smoke heals 0.75% at end of turn while there are Tentacles', () => {
     const state = begin(['perpetua']);
-    state.party.hp = 10;
+    roomy(state, 10);
     expect(healed(run(state, endTurn).events)).toEqual([]);
     state.resources['tentacles'] = 1;
     expect(healed(run(state, endTurn).events)).toEqual([share(state, 0.75)]);
@@ -117,7 +124,7 @@ describe('Perpetua, the Anointer', () => {
 
   it('Benediction gains 2 Tentacles and heals 1.5%', () => {
     const state = begin(['perpetua']);
-    state.party.hp = 10;
+    roomy(state, 10);
     const after = play(state, 'perpetua.benediction');
     expect([after.state.resources['tentacles'], healed(after.events)]).toEqual([2, [share(state, 1.5)]]);
   });
@@ -156,7 +163,7 @@ describe('Perpetua, the Anointer', () => {
 
   it('P5: Censer Smoke also heals the first time each turn a card triggers a volley', () => {
     const state = begin(['perpetua'], { dupes: { perpetua: 5 } });
-    state.party.hp = 10;
+    roomy(state, 10);
     Object.assign(state.resources, { tentacles: 2, potency: 1 });
     const first = play(state, 'perpetua.last-rites');
     expect(healed(first.events)).toEqual([share(state, 1)]);
@@ -172,7 +179,7 @@ describe('Yue, the Jade Hare', () => {
 
   it('Elixir Patience: at end of turn, 1 Essence and 0.5% of max HP for each Ritual held', () => {
     const state = begin(['yue']);
-    state.party.hp = 10;
+    roomy(state, 10);
     hold(state, 'yue.rite-of-mending');
     hold(state, 'yue.moon-ground-salve');
     const after = run(state, endTurn);
@@ -268,5 +275,71 @@ describe('Marguerite, the Expedition Medic', () => {
     const state = begin(['marguerite', 'ottilie'], { dupes: { marguerite: 5 } });
     state.party.hp = 1;
     expect(healed(play(state, 'ottilie.stitch').events)).toEqual([Math.floor((state.party.maxHp * 1.5 * 1.2) / 100)]);
+  });
+});
+
+describe('their signature weapons (owner, 12 Dec)', () => {
+  const bleedOn = (state: CombatState) => state.enemies.map((e) => e.statuses.find((x) => x.status === 'status.bleed')?.stacks ?? 0);
+
+  it("Ottilie's Suture Chatelaine: each heal by the wielder bleeds every enemy for 10% of the HP healed", () => {
+    const state = roomy(begin(['ottilie'], { enemies: [DUMMY, DUMMY], weapons: { ottilie: 'weapon.suture-chatelaine' } }), 100);
+    state.resources['embryo'] = 2;
+    // Graft heals twice, 1.5% (30) then 2.5% more for the Embryo (50): two Bleeds, 3 then 5.
+    const result = play(state, 'ottilie.graft');
+    expect(healed(result.events)).toEqual([30, 50]);
+    expect(bleedOn(result.state)).toEqual([8, 8]);
+    // Without the weapon, or at full HP, nothing.
+    const bare = roomy(begin(['ottilie'], { enemies: [DUMMY, DUMMY] }), 100);
+    expect(bleedOn(play(bare, 'ottilie.graft').state)).toEqual([0, 0]);
+    const full = roomy(begin(['ottilie'], { enemies: [DUMMY, DUMMY], weapons: { ottilie: 'weapon.suture-chatelaine' } }), 2000);
+    expect(bleedOn(play(full, 'ottilie.graft').state)).toEqual([0, 0]);
+  });
+
+  it("Perpetua's Chrism Flask: each Tentacle the party gains heals 1% of max HP, whoever gains it", () => {
+    const state = roomy(begin(['perpetua', 'agathe'], { weapons: { perpetua: 'weapon.chrism-flask' } }), 100);
+    // Agathe's Call the Choir gains 2 Tentacles: 2% (40).
+    expect(healed(play(state, 'agathe.call-the-choir').events)).toEqual([40]);
+    // Benediction gains 2 and heals 1.5% itself: 40 and 30.
+    expect(healed(play(state, 'perpetua.benediction').events).sort((a, b) => a! - b!)).toEqual([30, 40]);
+    const bare = roomy(begin(['perpetua', 'agathe']), 100);
+    expect(healed(play(bare, 'agathe.call-the-choir').events)).toEqual([]);
+  });
+
+  it("Yue's Jade Pestle: the first heal each turn hits every enemy, harder for each Essence up to 20", () => {
+    const hit = (essence: number, weapon = true) => {
+      const state = roomy(begin(['yue'], { enemies: [DUMMY, DUMMY], ...(weapon && { weapons: { yue: 'weapon.jade-pestle' } }) }), 100);
+      state.resources['essence'] = essence;
+      const before = state.enemies.map((e) => e.hp);
+      const after = play(state, 'yue.incense-stick').state;
+      const once = after.enemies.map((e, i) => before[i]! - e.hp);
+      // A second heal the same turn adds nothing.
+      const twice = play(after, 'yue.incense-stick').state.enemies.map((e, i) => before[i]! - e.hp);
+      expect(twice).toEqual(once);
+      return once;
+    };
+    const [few] = hit(4);
+    expect(few).toBeGreaterThan(0);
+    expect(hit(4)).toEqual([few, few]);
+    expect(hit(9)[0]).toBeGreaterThan(few!);
+    // Incense Stick gains 1 Essence first: 19 + 1 and 39 + 1 are both past the cap of 20.
+    expect(hit(39)).toEqual(hit(19));
+    expect(hit(19, false)).toEqual([0, 0]);
+  });
+
+  it("Marguerite's Field Satchel: when the party falls below half, the next turn gains 1 Mana and Shield", () => {
+    const next = (hp: number, bleed: number, weapon = true) => {
+      const state = roomy(begin(['marguerite'], weapon ? { weapons: { marguerite: 'weapon.field-satchel' } } : {}), hp);
+      // Party Bleed ticks after the enemies act, as damage taken since the last turn.
+      state.party.statuses.push({ status: 'status.bleed', stacks: bleed });
+      return run(state, endTurn).state;
+    };
+    const fell = next(1100, 300);
+    expect(fell.party.hp).toBeLessThan(1000);
+    expect(fell.mana).toBe(fell.maxMana + 1);
+    expect(fell.party.shield).toBeGreaterThan(0);
+    // Not without the weapon; not if the party stays at half or more; not if it was already below.
+    for (const state of [next(1100, 300, false), next(1500, 300), next(900, 100)]) {
+      expect([state.mana, state.party.shield]).toEqual([state.maxMana, 0]);
+    }
   });
 });

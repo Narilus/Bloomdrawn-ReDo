@@ -49,6 +49,17 @@ describe("the party's heals", () => {
     expect([plain.party.hp, plain.party.shield]).toEqual([80, 0]);
   });
 
+  it('raise a healed event only when they restore HP, so "when the wielder heals" never fires at full HP', () => {
+    const registry = withRelic('test.overflow', { value: 'overheal', step: 'flat', amount: 1 });
+    const state = fixtureCombat(['test.dummy'], ['test.overflow'], registry);
+    expect(healOp.resolve(state, heal(6), { source: 'm1' }, registry).events.map((e) => [e.type, e.amount])).toEqual([['shieldGained', 6]]);
+    state.party.hp = 79;
+    expect(healOp.resolve(state, heal(6), { source: 'm1' }, registry).events.map((e) => [e.type, e.amount])).toEqual([
+      ['healed', 1],
+      ['shieldGained', 5],
+    ]);
+  });
+
   it("at full HP a spender whose bonus only heals keeps its resource; one that also Shields still spends (DESIGN.md's spender rule)", () => {
     const onlyHeal: CardDef = { id: 'test.mend', name: 'Mend', owner: 'test.a', cost: 0, target: 'none', effects: [ifConsume('embryo', 2, [heal(5)])] };
     const healAndShield: CardDef = { id: 'test.bloom', name: 'Bloom', owner: 'test.a', cost: 0, target: 'none', effects: [ifConsume('embryo', 2, [heal(5), gainShield(4)])] };

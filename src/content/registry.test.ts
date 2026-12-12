@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyStatus, damage, gainShield, heal, ifConsume, loseHp, mul, percentOf, stacks, stat } from '../engine/index.ts';
+import { applyStatus, damage, eventAmount, gainShield, heal, ifConsume, loseHp, mul, percentOf, stacks, stat } from '../engine/index.ts';
 import { card, character, domain, enemy, relic, status, variant } from './define.ts';
 import { registry, validateContent } from './registry.ts';
 import { CHARACTER_BANNER, WEAPON_BANNER } from './banners.ts';
@@ -163,6 +163,13 @@ describe('content registry', () => {
       effects: [damage(mul(2, stat('attack'))), gainShield(stat('defense')), applyStatus(bleed, mul(1.5, stat('attack'))), heal(percentOf(2, 'maxHp'))],
     });
     expect(errorsFor({ bleed, ratios }).filter((e) => /must be a (ratio|share)/.test(e))).toEqual([]);
+    // The amount of a heal just made is a share of max HP, so a trigger on `healed` may read it (owner,
+    // 12 Dec); on any other event the amount is a bare number.
+    const leech = relic({ id: 'relic.leech', name: 'Leech', tier: 'common', text: 'X', triggers: [{ on: 'healed', do: [applyStatus(bleed, mul(0.1, eventAmount()), 'allEnemies')] }] });
+    const tithe = relic({ id: 'relic.tithe', name: 'Tithe', tier: 'common', text: 'X', triggers: [{ on: 'damageTaken', do: [applyStatus(bleed, mul(0.1, eventAmount()), 'allEnemies')] }] });
+    expect(errorsFor({ bleed, leech, tithe }).filter((e) => /must be a (ratio|share)/.test(e))).toEqual([
+      'src/content/cards/broken.ts › relic.tithe: triggers[0].do[0]: status.bleed stacks must be a ratio of a stat, not a bare number',
+    ]);
   });
 
   it('accepts a status that exists', () => {

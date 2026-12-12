@@ -63,7 +63,9 @@ export const healOp: Operation<HealArgs> = {
     if (!result) return { events: [] };
     result.target.pool.hp += result.amount;
     const owned = <E extends object>(e: E) => (ctx.owner === undefined ? e : { ...e, owner: ctx.owner });
-    const events: EngineEvent[] = [owned({ type: 'healed' as const, source: ctx.source, target: result.target.id, amount: result.amount })];
+    // A heal that restores nothing raises no `healed` event, so "when the wielder heals" can't be had
+    // at full HP (owner, 12 Dec: the survival kits' signature weapons).
+    const events: EngineEvent[] = result.amount > 0 ? [owned({ type: 'healed' as const, source: ctx.source, target: result.target.id, amount: result.amount })] : [];
     if (result.shield > 0) {
       draft.party.shield += result.shield;
       events.push(owned({ type: 'shieldGained' as const, source: ctx.source, target: PARTY, amount: result.shield }));
