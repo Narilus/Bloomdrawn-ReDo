@@ -72,7 +72,7 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
    * damage and Shield read a stat, stacks of a damage status read a stat (or a share of the party's max
    * HP), and heals read the party's max HP. A bare number would stop growing with her. Enemies scale by level instead.
    * In a trigger on `healed`, the event's amount is the HP healed, itself a share of max HP (owner, 12 Dec:
-   * Ottilie's Suture Chatelaine bleeds for a share of what she heals).
+   * Ottilie's Sinew Needle bleeds for a share of what she heals).
    */
   const readsStat = (f: unknown) => formulaReads(f, (t) => 'stat' in t || 'partyStat' in t);
   const readsMaxHp = (f: unknown, onHealed = false) => formulaReads(f, (t) => ('percent' in t && 'of' in t && t.of === 'maxHp') || (onHealed && 'eventAmount' in t));

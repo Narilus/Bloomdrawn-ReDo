@@ -9,8 +9,8 @@ const SATCHEL = 'field-satchel';
 // with their characters until they have art. `p` is the reinforcement power, 1 at +0 to 1.5 at +5.
 // Main stats are the SSR placeholders.
 
-export const sutureChatelaine = weapon({
-  id: 'weapon.suture-chatelaine', name: "Ottilie's Suture Chatelaine", rarity: 'ssr', signature: 'ottilie',
+export const sinewNeedle = weapon({
+  id: 'weapon.sinew-needle', name: "Ottilie's Sinew Needle", rarity: 'ssr', signature: 'ottilie',
   main: { stat: 'hp', amount: 30 },
   effect: (p) => ({
     text: `Each time the wielder heals the party, all enemies gain Bleed equal to ${pct(10 * p)}% of the HP healed.`,

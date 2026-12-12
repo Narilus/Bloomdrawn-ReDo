@@ -209,7 +209,7 @@ Written as briefs an artist can draw, following DESIGN.md's Domain looks and the
 | | Bloom | Main silhouette feature | Colour lead | Alongside |
 |---|---|---|---|---|
 | Ottilie | Grafted | A giant curved suture needle carried like a scythe | Ivory, rose, silver | Maelia: Embraced, hood and staff, blush and brass. Virelle: Grafted, blossomed arm, arterial red and black |
-| Perpetua | Embraced | A tall gold crown of lit candles; a chalice with tentacles rising from its oil | Candle-wax ivory, green-gold, violet | Agathe: violet robes and censer, tentacles round her arm. Isadora: dancer's veil, ribbon tentacles from her back |
+| Perpetua | Embraced | Very long silver-grey hair; a chalice with tentacles rising from its oil (in hand, or atop a tall staff) | Candle-wax ivory, green-gold, violet | Agathe: violet robes and censer, tentacles round her arm. Isadora: dancer's veil, ribbon tentacles from her back |
 | Yue | Embraced: flowers and vines in her robes (owner approved, 12 Dec) | Long upright hare ears | Ash grey, jade green, gold leaf | Anthe: lion ears and wings. Kibane: fox ears and nine tails |
 | Marguerite | Untouched | Folded stretcher poles across her back | Field khaki, slate blue, iodine amber | Leonora: pocketed coat, oxblood and brass. Hester: wide hat and net, moss and iron |
 
@@ -218,8 +218,8 @@ Written as briefs an artist can draw, following DESIGN.md's Domain looks and the
   - **The Bloom:** a neat line of black stitches across the bridge of her nose and down her left cheek to her collar, a tiny blush blossom growing from each knot.
   - **Costume:** an elegant ivory nurse's dress with a high collar and puffed shoulders; a long white apron with rose cross-stitch at the hem; a short ivory capelet with a silver bud clasp; a tall folded nurse's cap with a rose blossom; fingerless white gloves with a silver thimble on each finger.
   - **Hair and eyes:** long silver-white hair with rose-pink ends in two low braids tied with her thread; rose-red eyes.
-  - **Her signature weapon follows the look:** the giant needle, renamed Ottilie's Sinew Needle if you approve (brief `sinew-needle`; the Suture Chatelaine brief goes).
-- **Perpetua** (redrawn 12 Dec: the owner found tentacles from her back holding the basin didn't work). 30s; serene and beautiful. A tall gold crown set with seven lit white candles, wax running down its prongs, over long pale-gold hair. A fitted candle-wax ivory gown, a long green-gold embroidered stole and a violet underskirt; gold rings, fingertips glossy with oil. She holds a wide brass chalice of oil before her, and three flesh-pink tentacles tipped with ivory petals rise out of it like smoke.
+  - **Her signature weapon follows the look:** the giant needle, Ottilie's Sinew Needle (owner, 12 Dec; brief `sinew-needle`).
+- **Perpetua** (redrawn twice, 12 Dec: tentacles from her back holding a basin didn't work, and a crown of lit candles looked absurd; the owner liked the style, her long grey hair and her face). 30s; serene and beautiful, very long silver-grey hair. A fitted candle-wax ivory gown, a long green-gold embroidered stole and a violet underskirt; gold rings, fingertips glossy with oil. Three flesh-pink tentacles tipped with ivory petals rise like smoke from a brass chalice of oil. Three directions to choose from: **a** a floor-length sheer veil under a thin gold circlet, chalice in her hands (options 07–08); **b** the chalice on top of a tall gold staff, her other hand raised in blessing (09–10), which would make the staff her signature weapon; **c** bare-headed, her hair woven with gold chains and pearls, chalice in her hands (11–12). Each option's prompt is saved beside it; her brief becomes the chosen one.
 - **Yue.** 20s; slight and quick. Long upright white hare ears and a short white tail. Layered pale robes in ash grey with a jade-green sash. She carries a jade mortar against her hip and a long pale-wood pestle like a staff. Paper medicine packets tied with red cord hang from her sash, and gold-leaf talismans are tucked in her sleeve. No marks of the Bloom.
 - **Marguerite.** 30s; brisk, with round wire spectacles and a short dark bob. A khaki canvas field coat over a slate-blue skirt. A white armband carries a hand-stitched black sprig of yarrow. Leather bandoliers hold brass-capped glass vials of amber iodine. A medic's satchel spills rolled bandages, and two folded stretcher poles are strapped across her back. No marks of the Bloom.
 
@@ -229,7 +229,7 @@ The owner's point (11 Dec): a healer takes the place of a damage dealer, so she 
 
 | Weapon | Main stat | Effect at +0 (at +5) |
 |---|---|---|
-| **Ottilie's Suture Chatelaine** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 10% of the HP healed (15%) |
+| **Ottilie's Sinew Needle** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 10% of the HP healed (15%) |
 | **Perpetua's Chrism Flask** | HP | For each Tentacle the party gains, heal 1% of max HP (1.5%) |
 | **Yue's Jade Pestle** | Attack | The first time each turn the wielder heals the party, all enemies take damage equal to 5% of the wielder's Attack for each Essence, up to 20 Essence (7.5%) |
 | **Marguerite's Field Satchel** | Defense | When the party's HP falls below half, at the start of the next turn gain 1 Mana, and the party gains Shield equal to 50% of the wielder's Defense (75%; the Mana stays 1) |
@@ -275,7 +275,7 @@ From the looks above, written to `art/briefs/` in the usual form:
 - **Weapon icons:** `sinew-needle` (Ottilie's, redrawn 12 Dec; was `suture-chatelaine`), `chrism-flask`, `jade-pestle`, `field-satchel`.
 - **Card art:** `card-<character>-<card>` for every card except Strike and Defense (Domain pictures): 5 each, 6 for Yue (her Warding Talisman).
 - **Style:** every sprite must match the existing characters' HD pixel art (owner, 12 Dec): Perpetua and Marguerite were regenerated with an existing sprite attached as a style reference (`--ref`: Agathe's, Leonora's). Marguerite's brief rules out a red cross, a protected emblem.
-- **Picked (12 Dec):** Yue 02, Ottilie 01.
+- **Picked (12 Dec):** Yue 02, Ottilie 01, Marguerite 08.
 - **Portraits:** written after you pick each sprite, since a portrait copies the sprite's face and costume exactly (`--like`).
 
 Yue's mythic source is the jade hare of Chinese myth, who pounds the elixir of life in a mortar. As DESIGN asks for Spirit, she is human first, with only the hare's ears and tail.
