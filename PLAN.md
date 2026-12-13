@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** none: M6 Depth and polish signed off 6 Dec, the last milestone in this table
-**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): healing values kept (owner, 11 Dec), signature weapons to the owner's rewrite (12 Dec), art picked (12–13 Dec). Joined the game 13 Dec: in the character banner pool, their signatures in the weapon pool. Next: the owner plays them and flags any card art that misses; then the lab measures pure Domain teams (see Later)
+**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): healing values kept (owner, 11 Dec), signature weapons to the owner's rewrite (12 Dec), art picked (12–13 Dec). Joined the game 13 Dec: in the character banner pool, their signatures in the weapon pool. Approved by the owner 13 Dec, with Ottilie's Sinew Needle raised to 50% of the HP healed as Bleed. Next: each Domain now has four characters, so the lab can measure pure Domain teams (see Later); the owner chooses
 
 ## Milestones
 

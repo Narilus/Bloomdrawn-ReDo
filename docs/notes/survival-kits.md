@@ -229,7 +229,7 @@ The owner's point (11 Dec): a healer takes the place of a damage dealer, so she 
 
 | Weapon | Main stat | Effect at +0 (at +5) |
 |---|---|---|
-| **Ottilie's Sinew Needle** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 10% of the HP healed (15%) |
+| **Ottilie's Sinew Needle** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 50% of the HP healed (75%; 10% until 13 Dec) |
 | **Perpetua's Chalice-Staff** | HP | For each Tentacle the party gains, heal 1% of max HP (1.5%) |
 | **Yue's Jade Pestle** | Attack | The first time each turn the wielder heals the party, all enemies take damage equal to 5% of the wielder's Attack for each Essence, up to 20 Essence (7.5%) |
 | **Marguerite's Field Satchel** | Defense | When the party's HP falls below half, at the start of the next turn gain 1 Mana, and the party gains Shield equal to 50% of the wielder's Defense (75%; the Mana stays 1) |

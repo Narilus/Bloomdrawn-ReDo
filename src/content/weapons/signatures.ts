@@ -87,8 +87,8 @@ export const sinewNeedle = weapon({
   id: 'weapon.sinew-needle', name: "Ottilie's Sinew Needle", rarity: 'ssr', signature: 'ottilie',
   main: { stat: 'hp', amount: 30 },
   effect: (p) => ({
-    text: `Each time the wielder heals the party, all enemies gain Bleed equal to ${pct(10 * p)}% of the HP healed.`,
-    triggers: [{ on: 'healed', filter: { source: 'self' }, do: [applyStatus(bleed, mul(0.1 * p, eventAmount()), 'allEnemies')] }],
+    text: `Each time the wielder heals the party, all enemies gain Bleed equal to ${pct(50 * p)}% of the HP healed.`,
+    triggers: [{ on: 'healed', filter: { source: 'self' }, do: [applyStatus(bleed, mul(0.5 * p, eventAmount()), 'allEnemies')] }],
   }),
 });
 

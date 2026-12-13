@@ -39,7 +39,7 @@ Each is named for its character and drawn from that character's look. Its card s
 | **Isadora's Torn Veil** | Crit Rate | While Dance of Bells is active, whoever used it, Tentacle hits have +15% Crit Rate (+22.5%) | Isadora: brings the Dance | Any Tentacle team with Isadora in it |
 | **Kibane's Foxfire Gauntlet** | Attack | The wielder's damage that consumes Essence is 20% more (30%) | Kibane: Kyubi's Judgement | Any Essence spender |
 | **Hester's Snare-Line** | HP | When an enemy skips an action or Falters, the party gains Shield equal to 10% of the wielder's HP (15%) | Hester: Stuns and Delays the most | Any controller |
-| **Ottilie's Sinew Needle** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 10% of the HP healed (15%) | Ottilie: heals every turn there is Bleed | Any healer in a Bleed team |
+| **Ottilie's Sinew Needle** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 50% of the HP healed (75%; 10% until 13 Dec) | Ottilie: heals every turn there is Bleed | Any healer in a Bleed team |
 | **Perpetua's Chalice-Staff** | HP | For each Tentacle the party gains, heal 1% of max HP (1.5%) | Perpetua: gains Tentacles | Any Tentacle maker |
 | **Yue's Jade Pestle** | Attack | The first time each turn the wielder heals the party, all enemies take 5% of the wielder's Attack for each Essence, up to 20 Essence (7.5%) | Yue: heals at end of turn with Essence banked | Any Essence holder who heals |
 | **Marguerite's Field Satchel** | Defense | When the party's HP falls below half, at the start of the next turn gain 1 Mana, and the party gains Shield equal to 50% of the wielder's Defense (75%) | Marguerite: keeps a low party going | Any team that dips low |

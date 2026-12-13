@@ -285,13 +285,13 @@ describe('Marguerite, the Expedition Medic', () => {
 describe('their signature weapons (owner, 12 Dec)', () => {
   const bleedOn = (state: CombatState) => state.enemies.map((e) => e.statuses.find((x) => x.status === 'status.bleed')?.stacks ?? 0);
 
-  it("Ottilie's Sinew Needle: each heal by the wielder bleeds every enemy for 10% of the HP healed", () => {
+  it("Ottilie's Sinew Needle: each heal by the wielder bleeds every enemy for 50% of the HP healed (10% until 13 Dec)", () => {
     const state = roomy(begin(['ottilie'], { enemies: [DUMMY, DUMMY], weapons: { ottilie: 'weapon.sinew-needle' } }), 100);
     state.resources['embryo'] = 2;
-    // Graft heals twice, 1.5% (30) then 2.5% more for the Embryo (50): two Bleeds, 3 then 5.
+    // Graft heals twice, 1.5% (30) then 2.5% more for the Embryo (50): two Bleeds, 15 then 25.
     const result = play(state, 'ottilie.graft');
     expect(healed(result.events)).toEqual([30, 50]);
-    expect(bleedOn(result.state)).toEqual([8, 8]);
+    expect(bleedOn(result.state)).toEqual([40, 40]);
     // Without the weapon, or at full HP, nothing.
     const bare = roomy(begin(['ottilie'], { enemies: [DUMMY, DUMMY] }), 100);
     expect(bleedOn(play(bare, 'ottilie.graft').state)).toEqual([0, 0]);
