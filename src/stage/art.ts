@@ -6,6 +6,10 @@ import antheBattle from '../assets/battle/anthe.png';
 import hesterBattle from '../assets/battle/hester.png';
 import isadoraBattle from '../assets/battle/isadora.png';
 import kibaneBattle from '../assets/battle/kibane.png';
+import margueriteBattle from '../assets/battle/marguerite.png';
+import ottilieBattle from '../assets/battle/ottilie.png';
+import perpetuaBattle from '../assets/battle/perpetua.png';
+import yueBattle from '../assets/battle/yue.png';
 import houndBattle from '../assets/battle/bloom-rib-hound.png';
 import whelpBattle from '../assets/battle/bloom-rib-whelp.png';
 import acolyteBattle from '../assets/battle/censer-acolyte.png';
@@ -68,6 +72,10 @@ export const battleArt: Readonly<Record<string, string>> = {
   isadora: isadoraBattle,
   hester: hesterBattle,
   kibane: kibaneBattle,
+  ottilie: ottilieBattle,
+  perpetua: perpetuaBattle,
+  yue: yueBattle,
+  marguerite: margueriteBattle,
   'enemy.bloom-rib-hound': houndBattle,
   'enemy.bloom-rib-whelp': whelpBattle,
   'enemy.censer-acolyte': acolyteBattle,

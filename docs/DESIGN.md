@@ -116,7 +116,7 @@ A run party is exactly four unique characters. Each brings her stats, five perso
 ### What a character contributes
 
 - **Stats:** HP, Attack, Defense, Crit Rate and Crit Damage. HP adds to the shared pool. Her cards' damage, Shield and the Bleed and Poison she applies are ratios of her Attack or Defense (Strike is 200%–300% of Attack), and heals a share of the party's max HP, so every source of a stat feeds every card (owner, 31 Oct; `docs/notes/m6-scaling.md`). Rapture's damage per hit starts at 80% of the party's average Attack and each gain is a share of the card owner's Attack as it is played.
-- **Role:** how her stats grow, fixed per character: Attacker (Virelle, Isadora, Kibane), Support (Maelia, Leonora, Hester), Hybrid (Agathe, Anthe) or Sentinel (none yet) (owner, 31 Oct; `docs/notes/m6-scaling.md`).
+- **Role:** how her stats grow, fixed per character: Attacker (Virelle, Isadora, Kibane), Support (Maelia, Leonora, Hester, Ottilie, Yue, Marguerite), Hybrid (Agathe, Anthe, Perpetua) or Sentinel (none yet) (owner, 31 Oct; `docs/notes/m6-scaling.md`).
 - **Five personal cards:** one copy each of Strike, Defense, Transcend, Flavour A and Flavour B (cost bands in Combat).
 - **Passive:** always labelled as combat-scoped or run-scoped.
 - **Ultimate:** a gauge from 0 to 100, fired by a deliberate confirm during the action phase. Ultimates cost no Mana unless stated.
@@ -153,7 +153,7 @@ The roster is mostly adult women. Characters are designed to be desirable to col
 
 ## Launch roster
 
-Launch ships eight characters, two per Domain. The starter four (one per Domain) are owned from the first session, so the tutorial teaches every engine. The other four join the banner pool when banners unlock. The starters never enter a banner; their dupes are bought in the Profile Shop (owner, 25 Oct). Names marked (w) are working names.
+Launch ships eight characters, two per Domain. The starter four (one per Domain) are owned from the first session, so the tutorial teaches every engine. The other four join the banner pool when banners unlock. The starters never enter a banner; their dupes are bought in the Profile Shop (owner, 25 Oct). The survival kits (owner, 9 Dec; joined 13 Dec; `docs/notes/survival-kits.md`) add a healer to each Domain in the banner pool, so there are twelve in all. Names marked (w) are working names.
 
 | Character | Domain | Slot | Role | Bloom |
 | --- | --- | --- | --- | --- |
@@ -165,6 +165,10 @@ Launch ships eight characters, two per Domain. The starter four (one per Domain)
 | Isadora, the Ecstatic | Rapture | Banner | Spender/scaler | Embraced |
 | Kibane, the Nine-Tailed | Spirit | Banner | Ritual nuker | Resisting |
 | Hester, the Snare-Warden (w) | Unbound | Banner | Debuff/control | Untouched |
+| Ottilie, the Graft-Nurse (w) | Flesh | Banner | Healer: Bleed and Embryo | Grafted |
+| Perpetua, the Anointer (w) | Rapture | Banner | Healer: Tentacles | Embraced |
+| Yue, the Jade Hare (w) | Spirit | Banner | Healer: Rituals and Essence | Embraced |
+| Marguerite, the Expedition Medic (w) | Unbound | Banner | Healer: mending and cleansing | Untouched |
 
 ### Kits and looks
 
@@ -178,6 +182,10 @@ Kits are direction, not final numbers. Each look is written as a brief an artist
 - **Isadora.** *Kit:* raises damage per Tentacle; spenders trigger mid-turn volleys; ultimate makes the turn's volleys hit twice. *Look:* 20s; caught mid-dance, head thrown back; torn devotional veil, bare feet, ankle bells; four tentacles from her back arcing like ribbons, petal-tipped. Ivory, violet, green-gold.
 - **Kibane.** *Kit:* starts each combat with 2 Essence; holds expensive Rituals that grow huge with Essence and hit every enemy (owner, 5 Dec). Her exception: her ultimate consumes all Essence for one massive hit on every enemy. *Look:* 20s; pure kyubi, keeping the Bloom out by strength of spirit; fox ears and nine tails; foxfire wisps; red-and-white shrine-dancer outfit and a clawed gauntlet. No petals.
 - **Hester.** *Kit:* applies Vulnerable and Weak, Delays intents; ultimate snares every enemy, skipping their next action. *Look:* 30s; wide-brimmed hat; weighted net over one shoulder; iron hooks and bone whistles on her belt. Moss, leather brown, iron.
+- **Ottilie.** *Kit:* at end of turn heals for each enemy with Bleed or Poison; Graft spends Embryo on a larger heal; Living Stitch applies Bleed to every enemy; ultimate heals the party and Poisons every enemy. *Look:* 20s; sleepy-eyed and gentle; a giant curved silver suture needle carried over her shoulder like a scythe, its pink thread spooling from a glowing blossom in her left forearm; rose-red cross-stitches across her nose and down her left cheek that run on onto her collar, with tiny blossoms at the knots; ivory nurse's dress, capelet and apron with a red cross-stitch hem; tall folded nurse's cap with a rose; long silver hair in braids that turn rose-pink. Ivory, rose, silver.
+- **Perpetua.** *Kit:* heals a little each turn her Tentacles attack; Last Rites heals for each enemy its volley defeats; ultimate gains Tentacles and heals for each one. *Look:* 30s; serene, eyes closed; very long silver-grey hair; ivory gown with gold embroidery, an olive-green stole embroidered with gold lilies, a violet underskirt; one hand raised in blessing; a tall gold staff topped with a gold chalice of amber oil, from which three flesh-pink tentacles rise, each ending in a pink lily. Ivory, antique gold, olive green, violet.
+- **Yue.** *Kit:* gains Essence at combat start and heals for each Ritual held at end of turn; Rite of Mending, a Ritual, heals more with Essence; ultimate heals by Essence without consuming it. *Look:* 20s; bright and cheerful; long white hare ears and a short white tail; silver hair pinned up with pink lilies and a gold hairpin; ash-grey robes embroidered with gold flowers and a jade-green sash; a jade mortar on her hip; a pale-wood pestle-staff with a jade head in a gold filigree collar; pink lily vines climbing her staff and robes; paper parcels tied with red cord at her sash. Ash grey, jade, gold leaf, lily pink.
+- **Marguerite.** *Kit:* at turn start mends a share of the damage the party took; heals after a won fight; clears the party's Bleed and Poison; Tourniquet heals when the party is low; ultimate heals and cleanses. *Look:* 30s; brisk, round gold spectacles, short dark curls; olive-khaki field coat with brass buttons and gold yarrow embroidery at the hem, over a slate-blue skirt; a white armband with a black yarrow sprig; three brass-capped amber vials on a chest bandolier and three more on her belt; a dark brown leather satchel spilling bandages; a rolled stretcher on two poles across her back. Olive khaki, slate blue, iodine amber.
 
 Roster spread: ages 20s to 50s; Greek, Japanese and original sources; all four Bloom relationships. Gloomdrawn's Kibane art is a usable base without its dragon horns. Gloomdrawn's Thalassa and Nerissa are retired as designs because they are sea-coded.
 

@@ -57,7 +57,7 @@ const { values } = parseArgs({
     // Only teams whose name contains one of these, comma-separated (tools/lab/builds.ts).
     teams: { type: 'string', default: '' },
     scale: { type: 'string', default: '' },
-    // Characters swapped into the teams, `new=old` (tools/lab/builds.ts, withSwaps); the upcoming kits load with it.
+    // Characters swapped into the teams, `new=old` (tools/lab/builds.ts, withSwaps).
     swap: { type: 'string', default: '' },
     // In place of the usual teams, 3:1 teams with a survival kit's healer (tools/lab/builds.ts, trios): `all` or Domains, comma-separated.
     trios: { type: 'string', default: '' },
@@ -69,7 +69,7 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry({ upcoming: values.swap !== '' || values.trios !== '' }), values.scale);
+const registry: Registry = withScale(await loadRegistry(), values.scale);
 const BUILDS = [AVERAGE, STRONG].map((b) => (values.trios ? { ...b, parties: trios(values.trios) } : withSwaps(b, values.swap)));
 
 interface RunResult {

@@ -329,6 +329,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Healers are measured beside their Domain, not in place of one of it (owner, 12 Dec): 3:1 teams, the Domain's two and its healer plus a flex. Once each Domain has a fourth character, the lab measures pure Domain teams too.
 - Survival kits' portraits and sprite (owner, 12–13 Dec): Perpetua's sprite is 09, carrying a gold chalice-staff. Portraits: Ottilie 04, Perpetua 02, Yue 04, Marguerite 01. Art must keep continuity with the picked sprite (counts of vials, buttons and buckles; where marks such as Ottilie's neck stitch run), and options are checked for it before they are shown.
 - Survival kits' weapons (owner, 13 Dec): Perpetua's signature is Perpetua's Chalice-Staff, in place of the Chrism Flask; same effect. Icons picked: Sinew Needle 04, Chalice-Staff 03, Jade Pestle 05, Field Satchel 04.
+- Survival kits' card art (owner, 13 Dec): the builder updates the briefs from the sprites and picks, as for the earlier cards; the owner flags misses. With their art, the four join the game and the character banner pool.
 
 ## Open
 - Gear at launch or later (recommendation: later).

@@ -252,9 +252,10 @@ describe('Unbound weapons', () => {
   });
 });
 
-it('every weapon has a scenario here', () => {
+// The survival kits' signatures (sinew-needle, chalice-staff, jade-pestle, field-satchel) have theirs in survival.test.ts.
+it('every weapon has a scenario here or in survival.test.ts', () => {
   const tested = new Set(
-    ['seed-orb-staff', 'chalk-circle-censer', 'vigil-lamp', 'sealed-ledger', 'thorn-rapier', 'torn-veil', 'foxfire-gauntlet', 'snare-line', 'surgeons-scalpel', 'suture-hook', 'womb-glass-lantern', 'pod-sling', 'bone-rosary', 'wax-candle', 'procession-bell', 'prayer-rope', 'talisman-fan', 'paper-charm', 'gold-leaf-lamp', 'temple-bell', 'iron-snare', 'brass-hourglass', 'whetstone', 'tin-compass'].map((s) => `weapon.${s}`),
+    ['sinew-needle', 'chalice-staff', 'jade-pestle', 'field-satchel', 'seed-orb-staff', 'chalk-circle-censer', 'vigil-lamp', 'sealed-ledger', 'thorn-rapier', 'torn-veil', 'foxfire-gauntlet', 'snare-line', 'surgeons-scalpel', 'suture-hook', 'womb-glass-lantern', 'pod-sling', 'bone-rosary', 'wax-candle', 'procession-bell', 'prayer-rope', 'talisman-fan', 'paper-charm', 'gold-leaf-lamp', 'temple-bell', 'iron-snare', 'brass-hourglass', 'whetstone', 'tin-compass'].map((s) => `weapon.${s}`),
   );
   expect(Object.keys(registry.weapons).sort()).toEqual([...tested].sort());
 });

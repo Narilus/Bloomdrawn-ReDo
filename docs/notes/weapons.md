@@ -10,7 +10,7 @@ Decided and built 15 Nov (owner): weapons are equipped in team presets, a weapon
 - **Presets share weapons.** One weapon can be in any number of presets, once in each. A run (or a Trial) copies its preset's weapons, and their steps, when it starts.
 - **Every weapon has a main stat and an effect.** The main stat always applies. The effect works off a mechanic (a keyword, a resource or a status), not a single card, so it helps any wielder who uses that mechanic, and does nothing for one who doesn't.
 - **Effects say "the wielder",** never "she" or "her", since anyone may hold a weapon, including characters not yet made.
-- **Rarities:** SSR (the eight signatures), SR and R.
+- **Rarities:** SSR (the signatures), SR and R.
 - **Reinforcing.** A duplicate of a weapon reinforces it, from +0 up to +5. Each step raises the **effect** by a tenth of its +0 value, so +5 is ×1.5. The main stat never changes. A +0 weapon does its whole job; reinforcing is investment, never needed.
 - **Salvage.** A spare copy can be salvaged for Pollen (see "Salvage"). The weapon itself is never salvaged, only its spares, so there is no lock.
 - **No weapon levels, on trial** (owner, 14 Nov; Morimens is the precedent). The main stat is a share of the wielder's stat, so it keeps up as the character levels. DESIGN's "weapon materials" go with it.
@@ -39,8 +39,12 @@ Each is named for its character and drawn from that character's look. Its card s
 | **Isadora's Torn Veil** | Crit Rate | While Dance of Bells is active, whoever used it, Tentacle hits have +15% Crit Rate (+22.5%) | Isadora: brings the Dance | Any Tentacle team with Isadora in it |
 | **Kibane's Foxfire Gauntlet** | Attack | The wielder's damage that consumes Essence is 20% more (30%) | Kibane: Kyubi's Judgement | Any Essence spender |
 | **Hester's Snare-Line** | HP | When an enemy skips an action or Falters, the party gains Shield equal to 10% of the wielder's HP (15%) | Hester: Stuns and Delays the most | Any controller |
+| **Ottilie's Sinew Needle** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 10% of the HP healed (15%) | Ottilie: heals every turn there is Bleed | Any healer in a Bleed team |
+| **Perpetua's Chalice-Staff** | HP | For each Tentacle the party gains, heal 1% of max HP (1.5%) | Perpetua: gains Tentacles | Any Tentacle maker |
+| **Yue's Jade Pestle** | Attack | The first time each turn the wielder heals the party, all enemies take 5% of the wielder's Attack for each Essence, up to 20 Essence (7.5%) | Yue: heals at end of turn with Essence banked | Any Essence holder who heals |
+| **Marguerite's Field Satchel** | Defense | When the party's HP falls below half, at the start of the next turn gain 1 Mana, and the party gains Shield equal to 50% of the wielder's Defense (75%) | Marguerite: keeps a low party going | Any team that dips low |
 
-The Vigil Lamp, Sealed Ledger, Thorn Rapier and Torn Veil are the owner's own rewrites. The Torn Veil is the one effect that names an ultimate, which the owner allowed, because Dance of Bells lasts the turn and any Tentacle team benefits while it's up.
+The survival kits' four (owner, 12 Dec; joined 13 Dec) are his own wording too; the Field Satchel counts a fall from a card's HP cost on the party's own turn. The Vigil Lamp, Sealed Ledger, Thorn Rapier and Torn Veil are the owner's own rewrites. The Torn Veil is the one effect that names an ultimate, which the owner allowed, because Dance of Bells lasts the turn and any Tentacle team benefits while it's up.
 
 ## SR and R weapons
 
@@ -75,7 +79,7 @@ The names are working names, like the rest.
   - pity at 30;
   - a ten-pull's SR.
 
-  An SSR is a signature, and its pool is all eight, the starters' included (owner, 14 Nov).
+  An SSR is a signature, and its pool is all of them, the starters' included (owner, 14 Nov).
 - **SR and R results on both banners:**
   - an SR is a random SR weapon;
   - an R is half the time a random R weapon, and half the time today's Memories and Ducats.

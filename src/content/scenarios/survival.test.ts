@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { apply, startCombat, type CombatState, type Command, type EngineEvent } from '../../engine/index.ts';
 import { registry as gameRegistry } from '../registry.ts';
-import { upcomingRegistry } from '../testing/upcoming.ts';
 import { withoutCrit } from '../testing/scenario.ts';
 
 // The survival kits, round 1 (owner, 9 Dec; docs/notes/survival-kits.md): every heal is a share of
 // the party's max HP, rounded down once.
 
-const registry = withoutCrit(upcomingRegistry);
+const registry = withoutCrit(gameRegistry);
 const DUMMY = 'enemy.training-dummy';
 
 /** Turn 1 with an empty hand, so only the cards a test holds count. */
@@ -49,10 +48,15 @@ function roomy(state: CombatState, hp: number) {
   return state;
 }
 
-it('the four wait outside the game until they have art and signature weapons', () => {
+it('the four are in the game, one in each Domain, each with her signature weapon', () => {
   const four = ['ottilie', 'perpetua', 'yue', 'marguerite'];
-  expect(four.filter((id) => gameRegistry.characters[id])).toEqual([]);
-  expect(four.map((id) => upcomingRegistry.characters[id]?.domain)).toEqual(['flesh', 'rapture', 'spirit', 'unbound']);
+  expect(four.map((id) => gameRegistry.characters[id]?.domain)).toEqual(['flesh', 'rapture', 'spirit', 'unbound']);
+  expect(four.map((id) => Object.values(gameRegistry.weapons).find((w) => w.signature === id)?.id)).toEqual([
+    'weapon.sinew-needle',
+    'weapon.chalice-staff',
+    'weapon.jade-pestle',
+    'weapon.field-satchel',
+  ]);
 });
 
 describe('Ottilie, the Graft-Nurse', () => {

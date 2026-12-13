@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** none: M6 Depth and polish signed off 6 Dec, the last milestone in this table
-**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): built and measured in `src/content/upcoming/`, healing values kept (owner, 11 Dec), signature weapons built to the owner's rewrite (12 Dec). Next: the owner reviews the art briefs in `art/briefs/`; then art is generated for his picks, and the four join the game
+**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): healing values kept (owner, 11 Dec), signature weapons to the owner's rewrite (12 Dec), art picked (12–13 Dec). Joined the game 13 Dec: in the character banner pool, their signatures in the weapon pool. Next: the owner plays them and flags any card art that misses; then the lab measures pure Domain teams (see Later)
 
 ## Milestones
 

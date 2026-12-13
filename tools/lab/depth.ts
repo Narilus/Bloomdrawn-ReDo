@@ -37,7 +37,7 @@ const { values } = parseArgs({
     // Only these encounters (IDs without `encounter.`), and tuning levers on a copy of the content (tools/lab/variants.ts).
     encounters: { type: 'string', default: '' },
     scale: { type: 'string', default: '' },
-    // Characters swapped into the teams, `new=old` (tools/lab/builds.ts, withSwaps); the upcoming kits load with it.
+    // Characters swapped into the teams, `new=old` (tools/lab/builds.ts, withSwaps).
     swap: { type: 'string', default: '' },
     // Only the encounter report's teams whose name contains one of these, comma-separated.
     teams: { type: 'string', default: '' },
@@ -60,7 +60,7 @@ const STRONG = STRONG_BUILD.parties;
 const TIERS = { normal: { window: 3 }, elite: { window: 6 }, boss: { window: 12 } } as const;
 const TIER_LIST = Object.keys(TIERS) as Tier[];
 
-const content = withScale(await loadRegistry({ upcoming: values.swap !== '' }), values.scale);
+const content = withScale(await loadRegistry(), values.scale);
 // A dummy nothing can kill, so long windows at high levels count every hit.
 const registry: Registry = { ...content, enemies: { ...content.enemies, 'enemy.practice-dummy': { ...content.enemies['enemy.practice-dummy']!, hp: 1e9 } } };
 

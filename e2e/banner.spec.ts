@@ -30,7 +30,8 @@ test('chooses a Focus, pulls once and ten times, and sees the results and the hi
   await expect(page.locator('.banner-pity')).toContainText('SSR guaranteed within 30 pulls');
 
   await page.getByRole('button', { name: 'Switch' }).click();
-  await expect(dialog(page, 'Choose a Focus').locator('.roster-tile')).toHaveCount(4);
+  // The banner four and the survival kits (13 Dec).
+  await expect(dialog(page, 'Choose a Focus').locator('.roster-tile')).toHaveCount(8);
   await page.screenshot({ path: 'test-results/screenshots/banner-switch.png' });
   await page.getByRole('button', { name: 'Kibane' }).click();
   await expect(dialog(page, 'Choose a Focus')).toHaveCount(0);

@@ -62,7 +62,7 @@ export function ascensionsAt(level: number, behind = false): number {
 /** Whether a level is an ascension gate, where a party may not have ascended yet. */
 export const isGate = (level: number) => ASCENSIONS.some((a) => a.at === level);
 
-/** A character's signature weapon; the upcoming kits have none yet. */
+/** A character's signature weapon. */
 export const signatureOf = (registry: Registry, character: string): string | undefined =>
   Object.values(registry.weapons).find((w) => w.signature === character)?.id;
 
