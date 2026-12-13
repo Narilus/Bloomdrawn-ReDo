@@ -230,7 +230,7 @@ The owner's point (11 Dec): a healer takes the place of a damage dealer, so she 
 | Weapon | Main stat | Effect at +0 (at +5) |
 |---|---|---|
 | **Ottilie's Sinew Needle** | HP | Each time the wielder heals the party, all enemies gain Bleed equal to 10% of the HP healed (15%) |
-| **Perpetua's Chrism Flask** | HP | For each Tentacle the party gains, heal 1% of max HP (1.5%) |
+| **Perpetua's Chalice-Staff** | HP | For each Tentacle the party gains, heal 1% of max HP (1.5%) |
 | **Yue's Jade Pestle** | Attack | The first time each turn the wielder heals the party, all enemies take damage equal to 5% of the wielder's Attack for each Essence, up to 20 Essence (7.5%) |
 | **Marguerite's Field Satchel** | Defense | When the party's HP falls below half, at the start of the next turn gain 1 Mana, and the party gains Shield equal to 50% of the wielder's Defense (75%; the Mana stays 1) |
 
@@ -272,13 +272,14 @@ How I read them (my calls, to confirm):
 
 From the looks above, written to `art/briefs/` in the usual form:
 - **Battle sprites:** `ottilie`, `perpetua`, `yue`, `marguerite`.
-- **Weapon icons:** `sinew-needle` (Ottilie's, redrawn 12 Dec; was `suture-chatelaine`), `chrism-flask`, `jade-pestle`, `field-satchel`.
+- **Weapon icons:** `sinew-needle` (Ottilie's, redrawn 12 Dec; was `suture-chatelaine`), `chalice-staff` (was `chrism-flask`), `jade-pestle`, `field-satchel`.
 - **Card art:** `card-<character>-<card>` for every card except Strike and Defense (Domain pictures): 5 each, 6 for Yue (her Warding Talisman).
 - **Style:** every sprite must match the existing characters' HD pixel art (owner, 12 Dec): Perpetua and Marguerite were regenerated with an existing sprite attached as a style reference (`--ref`: Agathe's, Leonora's). Marguerite's brief rules out a red cross, a protected emblem.
 - **Picked (12 Dec):** Yue 02, Ottilie 01, Marguerite 08, Perpetua 09 (the chalice-staff).
-- **Portraits and weapon icons generated (12 Dec):** portrait briefs written from the picked sprites; four options each, faces sheets in `art/cut/portrait-<name>-faces.png`. Weapon icons, two each: `sinew-needle`, `chalice-staff` (drawn from Perpetua's sprite in place of the Chrism Flask, whose name stays until the owner renames it), `jade-pestle`, `field-satchel`.
+- **Portraits and weapon icons generated (12 Dec):** portrait briefs written from the picked sprites; four options each, faces sheets in `art/cut/portrait-<name>-faces.png`. Weapon icons, two each: `sinew-needle`, `chalice-staff` (drawn from Perpetua's sprite in place of the Chrism Flask; the owner made it her signature, 13 Dec), `jade-pestle`, `field-satchel`.
 - **Portraits picked (13 Dec):** Ottilie 04, Perpetua 02, Yue 04, Marguerite 01. The owner chose them by continuity with the sprites: Ottilie's neck stitch runs on onto her collar (only 02 and 04 have it), and Marguerite needs three chest vials and the sprite's collar button, belt button and shoulder buckle counts (only 01). Every option is now checked against the sprite before it is shown.
 - **Weapon icons redrawn (13 Dec):** the first two of each failed continuity with the sprites: the needle had a blossom and thimble, the staff had ivory lilies and wax drips, the pestle had a red cord and paper tags, and the satchel was khaki canvas. The briefs were written before the sprites existed. They are rewritten from the sprites, and the new icons are generated with the sprite attached (`--like`).
+- **Weapon icons picked (13 Dec):** Sinew Needle 04, Chalice-Staff 03, Jade Pestle 05 (the vine climbs the whole staff, as on the sprite), Field Satchel 04. Perpetua's signature is renamed Perpetua's Chalice-Staff (`weapon.chalice-staff`).
 - **Portraits:** written after you pick each sprite, since a portrait copies the sprite's face and costume exactly (`--like`).
 
 Yue's mythic source is the jade hare of Chinese myth, who pounds the elixir of life in a mortar. As DESIGN asks for Spirit, she is human first, with only the hare's ears and tail.

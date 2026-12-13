@@ -295,8 +295,8 @@ describe('their signature weapons (owner, 12 Dec)', () => {
     expect(bleedOn(play(full, 'ottilie.graft').state)).toEqual([0, 0]);
   });
 
-  it("Perpetua's Chrism Flask: each Tentacle the party gains heals 1% of max HP, whoever gains it", () => {
-    const state = roomy(begin(['perpetua', 'agathe'], { weapons: { perpetua: 'weapon.chrism-flask' } }), 100);
+  it("Perpetua's Chalice-Staff: each Tentacle the party gains heals 1% of max HP, whoever gains it", () => {
+    const state = roomy(begin(['perpetua', 'agathe'], { weapons: { perpetua: 'weapon.chalice-staff' } }), 100);
     // Agathe's Call the Choir gains 2 Tentacles: 2% (40).
     expect(healed(play(state, 'agathe.call-the-choir').events)).toEqual([40]);
     // Benediction gains 2 and heals 1.5% itself: 40 and 30.

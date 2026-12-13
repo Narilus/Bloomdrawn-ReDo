@@ -18,8 +18,8 @@ export const sinewNeedle = weapon({
   }),
 });
 
-export const chrismFlask = weapon({
-  id: 'weapon.chrism-flask', name: "Perpetua's Chrism Flask", rarity: 'ssr', signature: 'perpetua',
+export const chaliceStaff = weapon({
+  id: 'weapon.chalice-staff', name: "Perpetua's Chalice-Staff", rarity: 'ssr', signature: 'perpetua',
   main: { stat: 'hp', amount: 30 },
   effect: (p) => ({
     text: `For each Tentacle the party gains, heal ${pct(1 * p)}% of max HP.`,
