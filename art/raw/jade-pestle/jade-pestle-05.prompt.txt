@@ -1,0 +1,11 @@
+Background: transparent
+Reference (likeness): src/assets/battle/yue.png
+Codex thread: 01a26d09-25ea-79c1-bb71-3e2ab4006a68
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Yue's pestle-staff, exactly as she carries it in the reference image, drawn alone: a long straight pale-wood staff held diagonally with a gold cap at its foot, its top a smooth rounded head of polished pale jade with no carving, the head seated in an openwork gold filigree collar, a jade bead and a short green silk tassel hanging from the collar on a gold cord, one slim pink tentacle winding up the upper shaft with a single pink lily opening on it. No red cord, no paper tags. Jade green, pale wood, gold and lily pink palette.
+
+Background: fully transparent.

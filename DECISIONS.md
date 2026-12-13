@@ -327,6 +327,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Marguerite's Field Satchel counts a fall below half from any damage, a card's HP cost on the party's own turn included (owner, 12 Dec): it's a tactical choice the player can plan for.
 - Survival kits' art (owner, 12 Dec): every sprite matches the existing HD pixel art; flowers and vines from the style are welcome. Sprites picked: Yue 02, Ottilie 01 (redrawn as a young graft-nurse with a giant needle), Marguerite 08. Ottilie's signature weapon becomes the Sinew Needle. Perpetua's look is still open: no tentacles from her back, no candle crown; keep her long grey hair and face.
 - Healers are measured beside their Domain, not in place of one of it (owner, 12 Dec): 3:1 teams, the Domain's two and its healer plus a flex. Once each Domain has a fourth character, the lab measures pure Domain teams too.
+- Survival kits' portraits and sprite (owner, 12–13 Dec): Perpetua's sprite is 09, carrying a gold chalice-staff. Portraits: Ottilie 04, Perpetua 02, Yue 04, Marguerite 01. Art must keep continuity with the picked sprite (counts of vials, buttons and buckles; where marks such as Ottilie's neck stitch run), and options are checked for it before they are shown.
 
 ## Open
 - Gear at launch or later (recommendation: later).

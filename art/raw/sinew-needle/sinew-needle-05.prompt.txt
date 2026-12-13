@@ -1,0 +1,11 @@
+Background: transparent
+Reference (likeness): src/assets/battle/ottilie.png
+Codex thread: 01a26d09-25a6-73c2-a92b-5a633e00f0fa
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Ottilie's needle, exactly as she carries it in the reference image, drawn alone: a great plain silver suture needle as long as a scythe, held diagonally, its large oval eye at the upper end and its shaft sweeping into a long thin curve that tapers to a sharp point, smooth polished silver with no engraving, a soft pink thread passing through the eye and trailing off in one loose loop. Nothing else on the needle: no flower, no thimble, no thread wound around the shaft. Silver and rose palette.
+
+Background: fully transparent.
