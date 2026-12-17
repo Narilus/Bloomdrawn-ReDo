@@ -97,3 +97,32 @@ Next, the choices:
   - Bosses a solid number.
 - **But:** her kit is not fitted to a number. The results are given; no balance pass follows unless he asks.
 - **Teams:** Flesh pairs and a pure Flesh team, with and without her.
+
+### Results (17 Dec; `npm run lab:run -- --seeds 16 --depths 1,11,21,31,40,45,50 --battery`)
+
+Whole runs, 16 boards a team a depth. Flesh's pair (Maelia, Virelle) with each other Domain's six as the fourth, with Ottilie or Naftita as the third, and the pure Flesh four. Gauges carry through a run. The lab player:
+- fires a ready ultimate first and plays the Transcend early;
+- picks the costliest card for a copy;
+- aims ally cards at the lowest gauge.
+
+**Ultimates fired per fight (normal / elite / Boss), range over the six teams and the depths:**
+
+| Build | With Ottilie | With Naftita | Pure Flesh |
+|---|---|---|---|
+| Average (P0, no weapons) | 0.1–0.9 / 1.0–2.8 / 3.0–6.1 | 0.7–2.0 / 2.0–4.3 / 3.7–9.8 | 1.0–1.4 / 3.4–3.9 / 7.3–10.0 |
+| Strong (P2, signatures +0) | 0.4–1.0 / 0.8–2.5 / 3.2–7.2 | 1.2–3.2 / 3.7–10.2 / 7.7–25.3 | 1.4–2.5 / 4.1–7.0 / 11.2–19.8 |
+
+**Elite fights with at least one ultimate:**
+- with Naftita, 80–100% (Average) and 95–100% (Strong);
+- with Ottilie, 53–100% and 64–100%.
+
+**Runs won and healing:**
+- **Average:** her teams win about as often as Ottilie's with Agathe, Isadora and Hester. They win less with Anthe (31–88% against 44–88%), Kibane (63–75% against 50–88%) and Leonora (56–88% against 75–100%), all to Depth 40, and heal a third as much in fights (13–31% of max HP against 50–78%).
+- **Strong:** every team wins every run to Depth 40. At Depth 50, her teams win 75–100% against Ottilie's 31–63%.
+- **Pure Flesh:**
+  - Average wins 88–100% to Depth 40, then 19% at 45;
+  - Strong wins 100% at every depth.
+
+**Against the aim:**
+- Elites and Bosses are met.
+- Normal fights fire about one ultimate each (Average), and one to three (Strong). That is more than "may not reliably fire". Even without her, Flesh teams fire 0.4–0.9 in a normal fight from gauges carried in.
