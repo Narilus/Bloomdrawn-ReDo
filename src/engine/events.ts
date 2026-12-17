@@ -38,6 +38,8 @@ export const EVENT_TYPES = [
   'cardDrawn',
   'cardCreated',
   'cardExhausted',
+  // Discarded from hand by a card (not at end of turn).
+  'cardDiscarded',
   'enemyDefeated',
   /** An enemy's HP bar emptied and its next bar came up (a Boss's phase change). */
   'barBroken',

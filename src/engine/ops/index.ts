@@ -24,6 +24,8 @@ import { volleyOp } from './volley.ts';
 import { whenOp } from './when.ts';
 import { witherOp } from './wither.ts';
 import { foretellOp } from './foretell.ts';
+import { refillManaOp } from './refillMana.ts';
+import { discardHandOp } from './discardHand.ts';
 
 /** The shared operation library, keyed by operation name. */
 export const library: Readonly<Record<string, Operation>> = {
@@ -51,6 +53,8 @@ export const library: Readonly<Record<string, Operation>> = {
   clearStatuses: clearStatusesOp,
   wither: witherOp,
   foretell: foretellOp,
+  refillMana: refillManaOp,
+  discardHand: discardHandOp,
 };
 
 export function getOp(registry: Registry, name: string): Operation | undefined {
@@ -77,6 +81,8 @@ export { gte, when } from './when.ts';
 export { reduceStacks } from './reduceStacks.ts';
 export { transcend } from './transcend.ts';
 export { createCard } from './createCard.ts';
+export { refillMana } from './refillMana.ts';
+export { discardHand } from './discardHand.ts';
 export { summon } from './summon.ts';
 export { clearStatuses } from './clearStatuses.ts';
 export { wither } from './wither.ts';

@@ -58,7 +58,7 @@ Card names are (w), on her themes. Fleeting means that at end of turn the card g
   - members with a full gauge are skipped;
   - she counts herself;
   - a tie for the lowest is broken at random.
-- **A consume of 0 never counts, for anyone.** A "consume all" with no Embryo doesn't consume.
+- **A consume of 0 never counts, for anyone.** A "consume all" with none left still resolves its effect (Kyubi's Judgement still hits), but nothing triggers on it.
 - **Abundance's "deck" is the draw pile only.** Copies keep their original owner: a copied Strike charges its owner's ultimate and spends from the shared pools.
 - **Twinning's cost comes from the card's current cost,** discounts included.
 - **Renewal counts itself** when it draws.
@@ -73,24 +73,20 @@ Card names are (w), on her themes. Fleeting means that at end of turn the card g
 
 None of this branches on a character.
 
-- **Card-played triggers:**
-  - a "not these slots" filter;
-  - a trigger timing that resolves before the card's own effects.
-- **`chargeUltimate`:**
-  - a lowest-gauge recipient: full gauges skipped, ties broken by a seeded stream;
-  - a chosen-ally recipient.
-- **`ifConsume`:** a consume of 0 doesn't happen.
-- **Mana:**
-  - refill to the maximum;
-  - +1 Mana a turn for the rest of combat (a hidden counter and a turn-start grant).
-- **Hand:**
-  - discard the hand and draw that many;
-  - +1 hand size (draw 1 when the hand is drawn).
-- **Copies:** copy a card from the hand or the draw pile. The copy keeps its owner, takes a cost change from the current cost, and gains a keyword.
-- **Choices:**
-  - a pending choice that pauses a play, a choose command and a cancel that restores the state from before the play;
-  - a picker panel;
-  - an ally target with blue aiming.
+Done 17 Dec:
+- **Card-played triggers:** a `notSlots` filter, and `early` triggers that resolve before the card's own effects.
+- **`chargeUltimate`:** `lowest`, the lowest gauge that isn't full, with a tie broken on the seeded targeting stream.
+- **`ifConsume`:** consuming none raises no consume event.
+- **New operations:** `refillMana` and `discardHand`.
+
+Content only:
+- **+1 Mana a turn for the rest of combat:** a hidden counter and a turn-start grant.
+- **+1 hand size:** draw 1 when the hand is drawn.
+
+Next, the choices:
+- **Copies:** copy a chosen card from the hand or the draw pile. The copy keeps its owner, takes its cost change from the current cost, and gains a keyword.
+- **The choice is made before the play is sent.** The picker opens first, and the play or ultimate carries the picked card. Cancel sends nothing, so it undoes the play with nothing to roll back. This is simpler than pausing a play halfway, and the result is the same.
+- **An ally target** for cards, with blue aiming, and a chosen-ally recipient for `chargeUltimate`.
 
 ## How it's measured (report only; no balance pass)
 

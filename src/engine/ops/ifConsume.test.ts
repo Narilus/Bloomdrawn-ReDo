@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apply } from '../combat.ts';
-import { consumed, formulaText, mul } from '../formula.ts';
+import { consumed, formulaText, mul, resource } from '../formula.ts';
 import { previewCard } from '../preview.ts';
 import { fixtureCombat, withCardInHand, withCards } from '../testing/fixtures.ts';
 import { damage } from './damage.ts';
@@ -17,7 +17,9 @@ const spender = {
 };
 // The bonus branch hits the chosen target, which the first operation has just killed.
 const overkill = { ...spender, id: 'test.a.overkill', effects: [damage(99), ifConsume('embryo', 2, [damage(1)])] };
-const registry = withCards(spender, overkill);
+// "Consume all": its branch resolves even with none to consume (Kyubi's Judgement still hits).
+const consumeAll = { ...spender, id: 'test.a.all', effects: [ifConsume('embryo', resource('embryo'), [damage(mul(1, consumed()))]), ifConsume('embryo', 0, [damage(3)])] };
+const registry = withCards(spender, overkill, consumeAll);
 
 function play(card: string, embryo: number, enemies = ['test.dummy']) {
   const start = fixtureCombat(enemies, [], registry);
@@ -63,6 +65,13 @@ describe('ifConsume', () => {
     expect(state.enemies[0]?.hp).toBe(0);
     expect(state.resources['embryo']).toBe(5);
     expect(events.some((e) => e.type === 'resourceConsumed')).toBe(false);
+  });
+
+  it('consuming none resolves the branch but is not a consume: no event, so nothing triggers on it (owner, 17 Dec)', () => {
+    const { state, events } = play('test.a.all', 0);
+    expect(state.enemies[0]?.hp).toBe(40 - 0 - 3);
+    expect(events.some((e) => e.type === 'resourceConsumed')).toBe(false);
+    expect(play('test.a.all', 4).events.filter((e) => e.type === 'resourceConsumed').map((e) => e.amount)).toEqual([4]);
   });
 
   it('describes itself', () => {

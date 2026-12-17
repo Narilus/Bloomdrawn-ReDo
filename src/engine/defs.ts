@@ -25,6 +25,8 @@ export interface TriggerFilter {
   fromCard?: true;
   /** For `cardPlayed`: only cards in these personal slots. */
   slots?: CardSlot[];
+  /** For `cardPlayed`: not cards in these personal slots (a card with no slot passes). */
+  notSlots?: CardSlot[];
   /** For `cardPlayed`: only cards with this keyword. */
   keyword?: Keyword;
   /** For `combatEnd`: only this outcome. A won fight's triggers resolve before the fight ends, and start no chains. */
@@ -36,6 +38,8 @@ export interface TriggerDef {
   filter?: TriggerFilter;
   /** `turn`: fires at most once per turn. */
   once?: 'turn';
+  /** For `cardPlayed`: resolves before the card's own effects (an Embryo its consumes can spend), not after. */
+  early?: true;
   do: OpCall[];
 }
 

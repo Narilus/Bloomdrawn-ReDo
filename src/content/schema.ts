@@ -18,11 +18,13 @@ const trigger = z.strictObject({
       direct: z.literal(true).optional(),
       fromCard: z.literal(true).optional(),
       slots: z.array(z.enum(['strike', 'defense', 'transcend', 'flavourA', 'flavourB'])).optional(),
+      notSlots: z.array(z.enum(['strike', 'defense', 'transcend', 'flavourA', 'flavourB'])).optional(),
       keyword: z.enum(['retain', 'ritual', 'exhaust', 'fleeting']).optional(),
       outcome: z.literal('victory').optional(),
     })
     .optional(),
   once: z.literal('turn').optional(),
+  early: z.literal(true).optional(),
   do: z.array(opCall).min(1),
 });
 

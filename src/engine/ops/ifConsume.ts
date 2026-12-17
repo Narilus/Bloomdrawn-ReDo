@@ -47,7 +47,8 @@ export const ifConsumeOp: Operation<IfConsumeArgs> = {
     draft.resources[args.resource] = (draft.resources[args.resource] ?? 0) - need;
     const event = { type: 'resourceConsumed' as const, source: ctx.source, resource: args.resource, amount: need };
     return {
-      events: [ctx.owner === undefined ? event : { ...event, owner: ctx.owner }],
+      // Consuming none (a "consume all" with none left) still resolves the branch, but isn't a consume: nothing triggers on it (owner, 17 Dec).
+      events: need === 0 ? [] : [ctx.owner === undefined ? event : { ...event, owner: ctx.owner }],
       then: args.branch,
       consumed: need,
       spent: args.resource,

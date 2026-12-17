@@ -296,12 +296,16 @@ function playCard(rc: Resolution, command: { card: EntityId; target?: EntityId }
   const ctx = playContext(card, command.target, s);
   leaveHand(card);
 
-  for (let i = 0; i < repeats; i++) enqueue(rc, def.effects, ctx, ROOT);
-  enqueue(rc, chargeOf(def), ctx, ROOT);
   const played: EngineEvent = { type: 'cardPlayed', source: card.owner, owner: card.owner, card: card.uid, def: card.card };
   if (def.slot) played.slot = def.slot;
   if (command.target !== undefined) played.target = command.target;
   emit(rc, played, ROOT);
+  // The card's effects and charge go after its early triggers and ahead of the rest.
+  const late = rc.queue.filter((item) => !item.early);
+  rc.queue = rc.queue.filter((item) => item.early);
+  for (let i = 0; i < repeats; i++) enqueue(rc, def.effects, ctx, ROOT);
+  enqueue(rc, chargeOf(def), ctx, ROOT);
+  rc.queue.push(...late);
   drain(rc);
   s.playedThisTurn = [...(s.playedThisTurn ?? []), card.card];
   const keywords = cardKeywords(card, rc.registry);

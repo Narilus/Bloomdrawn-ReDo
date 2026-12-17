@@ -3,13 +3,18 @@ import type { OpCall } from '../defs.ts';
 import type { EngineEvent } from '../events.ts';
 import { evaluate, formulaSchema, type Formula } from '../formula.ts';
 import type { Operation, OpContext } from '../operation.ts';
+import { nextInt } from '../rng.ts';
 import { GAUGE_MAX, type CombatState, type Member } from '../state.ts';
 
 export interface ChargeUltimateArgs extends OpCall {
   op: 'chargeUltimate';
   amount: Formula;
-  /** `owner`: the card's or passive's owner. `party`: every party member. `eventOwner`: whoever owns the card in the triggering event (relics). */
-  who?: 'owner' | 'party' | 'eventOwner';
+  /**
+   * `owner`: the card's or passive's owner. `party`: every party member. `eventOwner`: whoever owns
+   * the card in the triggering event (relics). `lowest`: the member with the lowest gauge that isn't
+   * full, a tie broken at random.
+   */
+  who?: 'owner' | 'party' | 'eventOwner' | 'lowest';
 }
 
 export const chargeUltimate = (amount: Formula, who: ChargeUltimateArgs['who'] = 'owner'): ChargeUltimateArgs => ({
@@ -18,19 +23,30 @@ export const chargeUltimate = (amount: Formula, who: ChargeUltimateArgs['who'] =
   who,
 });
 
+/** The members tied for the lowest gauge below full. */
+const lowest = (state: CombatState): Member[] => {
+  const open = state.members.filter((m) => m.gauge < GAUGE_MAX);
+  const least = Math.min(...open.map((m) => m.gauge));
+  return open.filter((m) => m.gauge === least);
+};
+
 const chargedOf = (state: CombatState, args: ChargeUltimateArgs, ctx: OpContext): Member[] => {
   if (args.who === 'party') return state.members;
+  if (args.who === 'lowest') return lowest(state);
   const id = args.who === 'eventOwner' ? ctx.event?.owner : ctx.owner;
   return state.members.filter((m) => m.id === id);
 };
 
 export const chargeUltimateOp: Operation<ChargeUltimateArgs> = {
-  args: z.strictObject({ op: z.literal('chargeUltimate'), amount: formulaSchema, who: z.enum(['owner', 'party', 'eventOwner']).optional() }),
-  validate: (state, args, ctx) => (chargedOf(state, args, ctx).length > 0 ? undefined : 'No ultimate to charge.'),
+  args: z.strictObject({ op: z.literal('chargeUltimate'), amount: formulaSchema, who: z.enum(['owner', 'party', 'eventOwner', 'lowest']).optional() }),
+  // Every gauge full leaves no one lowest, and that's no reason to refuse a card.
+  validate: (state, args, ctx) => (args.who === 'lowest' || chargedOf(state, args, ctx).length > 0 ? undefined : 'No ultimate to charge.'),
   resolve(draft, args, ctx, registry) {
     const amount = Math.max(0, Math.floor(evaluate(args.amount, draft, ctx, registry)));
     const events: EngineEvent[] = [];
-    for (const member of chargedOf(draft, args, ctx)) {
+    let charged = chargedOf(draft, args, ctx);
+    if (args.who === 'lowest' && charged.length > 1) charged = [charged[nextInt(draft.rng, 'targeting', charged.length)]!];
+    for (const member of charged) {
       const gained = Math.min(amount, GAUGE_MAX - member.gauge);
       member.gauge += gained;
       events.push({ type: 'ultimateCharged', source: ctx.source, target: member.id, amount: gained });
@@ -48,7 +64,9 @@ export const chargeUltimateOp: Operation<ChargeUltimateArgs> = {
   describe: (args, show) =>
     args.who === 'party'
       ? `Charge every party member's ultimate by ${show(args.amount)}`
-      : args.who === 'eventOwner'
+      : args.who === 'lowest'
+        ? `Charge the lowest ultimate in the party by ${show(args.amount)}`
+        : args.who === 'eventOwner'
         ? `Charge that card's owner's ultimate by ${show(args.amount)}`
         : `Charge its owner's ultimate by ${show(args.amount)}`,
 };

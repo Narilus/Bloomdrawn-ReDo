@@ -18,6 +18,8 @@ interface QueueItem {
   call: OpCall;
   ctx: OpContext;
   origin: Origin;
+  /** Queued by an early trigger (`TriggerDef.early`), to resolve ahead of the card being played. */
+  early?: true;
 }
 
 /** One command's resolution: a draft state, the FIFO queue, the ordered events and the vitals after each. */
@@ -69,7 +71,8 @@ export function emit(rc: Resolution, event: EngineEvent, origin: Origin, vitals 
     if (trigger.once === 'turn') rc.state.usedThisTurn.push(key);
     const ctx: OpContext = { source: holder, event };
     if (!domain && rc.state.members.some((m) => m.id === holder)) ctx.owner = holder;
-    enqueue(rc, trigger.do, ctx, { depth: origin.depth + 1, chain: [...origin.chain, key] });
+    const at = { depth: origin.depth + 1, chain: [...origin.chain, key] };
+    for (const call of trigger.do) rc.queue.push(trigger.early ? { call, ctx, origin: at, early: true } : { call, ctx, origin: at });
   }
   if (capped) {
     const note: EngineEvent = { type: 'chainCapped' };
@@ -196,6 +199,7 @@ function filterMatches(state: CombatState, registry: Registry, trigger: TriggerD
   if (f.direct && origin.depth > 0) return false;
   if (f.fromCard && event.card === undefined) return false;
   if (f.slots && (event.slot === undefined || !f.slots.includes(event.slot))) return false;
+  if (f.notSlots && event.slot !== undefined && f.notSlots.includes(event.slot)) return false;
   if (f.keyword && !hasKeyword(registry.cards[event.def ?? '']?.keywords, f.keyword)) return false;
   if (f.source === 'self' && event.source !== holder) return false;
   if (f.source === 'other' && event.source === holder) return false;
