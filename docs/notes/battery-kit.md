@@ -1,174 +1,103 @@
-# Flesh battery kit: review of the owner's draft
+# Flesh battery kit
 
-Status: **reviewed 14 Dec, waiting on the owner's answers.** The draft is the owner's own note (`flesh-battery-kit.md`, not committed). This note restates it in house terms, lists what I found, and asks what's open. Names in it are working names. Every number is the owner's, and a placeholder until the lab measures it. Suggestions are marked "suggestion"; nothing here is decided until he answers.
+Status: **answered by the owner, 17 Dec; being built.**
+- The draft and the answers are the owner's own notes (`flesh-battery-kit.md` and `flesh-battery-answers.md`, not committed). My review of 14 Dec is in git history.
+- Names marked (w) are working names.
+- Numbers are the owner's, or are marked "my draft" for him to approve. Every number is a placeholder until the lab measures it.
 
-## Why she exists
+## Who she is
 
-Ultimates are hard to build today:
-- The lab's player rarely fires an ultimate before turn 8 (`starter-kits.md`).
-- Birthing Bloom fires about once in 25 fights.
+- **Why she exists:** an ultimate battery. Ultimates are hard to build today (the lab's player rarely fires one before turn 8).
+- **What she is:** Flesh's fourth character, but not of the Bloom. She is pure and untouched by it: a genuine deity, or a gifted believer. Flesh summoned her, or the world's raw fertility drew her out.
+- **Themes:** fertility, abundance and twinning. No grafting, no blood, and no plant names.
+- **Look:**
+  - **The owner's precedent:** Thais from Morimens. The images are in `.external/thais/` and are for inspiration only. They never go to the image generator.
+  - **What to draw:** pure, unblemished tanned skin; long white hair; silk wrappings; ornate horns.
+  - **Bloom relationship:** Untouched. The owner's visual guidance overrides DESIGN's leans (DECISIONS, 17 Dec).
+- **Name:** open.
+  - The owner's candidate: Naftita.
+  - My suggestions, non-plant and fit for a deity: Amaret, Nahimet, Seliah.
+  - Titles: the Twice-Given, the Bountiful, the Unblemished.
+  - The working name is **Naftita, the Twice-Given (w)**.
+- **Role and stats:** Support; the Support line (55 HP, 9 Attack, 15 Defense).
 
-DESIGN already names this role for Flesh: "Support characters add Embryo generation, card duplication and ultimate charge" (`DESIGN.md`, Flesh), and DECISIONS (19 Oct) foresaw "battery" characters as a team-building role. She would also be Flesh's fourth character, the first Domain with four, so a pure Flesh team becomes possible.
+## The kit
 
-## The kit as drafted
-
-His "Flavour 1/2" are Flavour A/B here, and his "Derived" card is a generated card. Card names are working names (suggestions, see Names).
+Card names are (w), on her themes. Fleeting means that at end of turn the card goes to the Graveyard.
 
 | | Cost | Text |
 |---|---|---|
-| **Passive: First Fruits** | — | Whenever the party consumes Embryo, the party member with the lowest gauge charges 10. |
-| **Strike** | 1 | Deal damage. Consume 1 Embryo: every party member charges 5. |
-| **Defense** | 1 | Gain Shield. Consume 1 Embryo: every party member charges 5. |
-| **Transcend: The Pollinating Hand** | ? | A party member you choose charges 35. Refill Mana to its maximum. Create a Ripe Date in your hand. Transcend. (She charges 35 as well, like every Transcend.) |
-| **A: Winnowing** | 2 | Discard your hand, then draw that many cards. Consume 1 Embryo: create a Ripe Date in your hand. |
-| **B: Offshoot** | 2 | Copy a card in your hand; the copy costs 1 less (at least 0). Consume 1 Embryo: create a Ripe Date in your hand. |
-| Generated: **Ripe Date** | 0 | Gain 1 Mana. Consume 1 Embryo: draw a card. |
-| **Ultimate: Second Harvest** | — | Choose a card in your deck other than a Transcend. Add a copy to your hand that costs 0. |
-| Transcended | — | As above. Also, for the rest of this combat, gain 1 Mana at the start of each turn (it stacks). |
-| **Signature weapon** | — | Each non-Strike card the wielder plays gains 1 Embryo before any of its consumes. +1 hand size (draw 1 more card each turn). |
+| **Passive: Bounty** (w) | — | Whenever the party consumes Embryo, the party member with the lowest gauge charges 10. |
+| **Strike** | 1 | Deal 2.5 × Attack damage. Consume 1 Embryo: every party member charges 5. |
+| **Defense** | 1 | Gain 2.25 × Defense Shield. Consume 1 Embryo: every party member charges 5. |
+| **Transcend: Blessing of Plenty** (w) | 4 | Choose a party member: she charges 35. Refill Mana to its maximum. Create a Libation in your hand. Transcend. |
+| **A: Renewal** (w) | 2 | Discard your hand, then draw that many cards. Consume 1 Embryo: create a Libation in your hand. |
+| **B: Twinning** (w) | 2 | Copy another character's card in your hand. The copy costs 1 less (at least 0) and is Fleeting. Consume 1 Embryo: create a Libation in your hand. |
+| Generated: **Libation** (w) | 0 | Fleeting. Gain 1 Mana. Consume 1 Embryo: draw a card. |
+| **Ultimate: Abundance** (w) | — | Choose a card in your draw pile other than a Transcend. Add a copy of it to your hand. The copy costs 0 and is Fleeting. |
+| Transcended | — | As above. Also, for the rest of this combat, gain 1 Mana at the start of each turn. This stacks. |
+| Reward: **Anoint** (w, my draft) | 1 | Choose a party member: she charges 10. Gain 1 Embryo. |
+| Reward: **Laden Table** (w, my draft) | 2 | Draw 2 cards. Consume 1 Embryo: create a Libation in your hand. |
 
-- **Potential as drafted:**
-  - P1: the ultimate adds 2 copies.
-  - P2: the passive charges every party member 10.
-  - P3 to P6 are blank.
-- **Gaps:** "Expedition" is blank. Role: Ultimate battery, card duplication, support.
+**Signature: Naftita's Horn of Plenty (w)** (SSR; main stat HP)
+- The wielder's cards other than Strikes gain 1 Embryo when played, before any of their consumes.
+- +1 hand size.
+- Each Embryo consumed by the wielder charges the wielder 1 (+0) to 6 (+5).
 
-### Rules as the draft defines them
+**Potential:**
+- P1: Bounty charges every party member 10 (in place of the lowest gauge).
+- P2: stats (the shared rule).
+- P3: copies made by Twinning are Retained and not Fleeting.
+- P4: Abundance adds 2 copies.
+- P5: Libations are Retained and not Fleeting.
 
-These are for building, not for card text:
-- +x hand size means draw x more cards each turn.
-- "Whenever the party consumes Embryo" counts each consume, not each Embryo.
-- "Target character" means a party member.
+## The rules behind it (owner, 17 Dec)
 
-## What I found
-
-1. **An infinite loop at P0, once she has fired her ultimate.**
-   - Second Harvest can add a free copy of Offshoot while the original is in hand.
-   - The free copy copies the original (2 → 1). That copy copies the original again, and so on.
-   - With the signature equipped, each Offshoot pays its own consume, so each loop creates a Ripe Date. The Ripe Date refunds the 1 Mana and pays its own consume to draw a card.
-   - Each loop costs nothing and gives a card and two consumes (20 charge from First Fruits), forever.
-   - P1's two free copies make it simpler: they copy each other at 0.
-   - **Suggestion:** Offshoot can't copy an Offshoot. That alone closes the loop. "Copies cost at least 1" also works but weakens copying cheap cards. Your call.
-2. **The signature makes every rider on her non-Strike cards unconditional.**
-   - That is the draft's intent: Ripe Date "can always fire". It's also why the Strike is excluded, given Virelle's Strike chain.
-   - **The concern:** Offshoot copying a Ripe Date costs 2 and nets 3 Ripe Dates (the copy, the created one and the original): +1 Mana, 3 cards drawn and 4 consumes (40 charge) for one card.
-   - The lab should measure how many ultimates that buys before anyone sets numbers.
-3. **The signature's form doesn't fit the weapon rules.**
-   - Signatures have a main stat, the stat their effect reads (`weapons.md`); this one has none.
-   - Reinforcement raises the effect by a tenth a step, up to ×1.5 at +5. That doesn't divide "1 Embryo" or "+1 hand size".
-   - What should +1 to +5 improve, and which main stat should it have? A signature takes the stat its effect reads, and this effect reads none.
-   - It also has two effects; every other signature has one. Is the hand size part of the effect or a second line?
-4. **The passive needs its edge cases decided.**
-   - (a) Ties for the lowest gauge: the leftmost, or all of the tied members?
-   - (b) Are members with a full gauge skipped, so the charge isn't wasted? Suggestion: yes.
-   - (c) Does she count herself? The draft reads yes.
-   - (d) Today the engine reports a "consume all" of 0 Embryo as a consume. Suggestion: a consume of 0 never counts, for her or anyone else.
-5. **Transcend's "target character" means aiming a card at an ally.** No card does that yet.
-   - It needs a new card target and a way to drag onto a party member, which is a feel question.
-   - The other option reuses the passive's rule (the lowest gauge gets the 35), with no new UI. Your call.
-6. **Second Harvest's "choose a card" needs something the engine doesn't have: a choice in the middle of an effect.**
-   - It needs a pending choice in state, a "choose" command, and a picker panel. It's the biggest piece of work here, and its feel is yours to sign off.
-   - (a) Is "your deck" the draw pile, discard and hand, or the Graveyard too?
-   - (b) Can she copy another character's card? Whose card is the copy: does a copied Strike charge its original owner, and spend from the shared pool?
-   - (c) Do the copies last the combat, or are they Fleeting?
-7. **Offshoot and Winnowing each have a smaller open point.**
-   - Offshoot: is the copy's "1 less" taken from the card's current cost, including discounts?
-   - Winnowing: does "that many" count Winnowing itself? The draft reads no, since it has left the hand.
-   - Both need a new operation (copy a chosen card; discard the hand and draw).
-8. **Strike and Defense riders.**
-   - With the signature equipped, her Defense pays its own consume but her Strike doesn't, so her Strike spends Embryo that Maelia, Virelle and Ottilie want.
-   - That may be the intended choice; I'm only noting it.
-9. **Potential doesn't follow the house order,** which is P1 passive, P2 stats (the shared rule), P3 a Flavour card, P4 ultimate, P5 capstone. There is no P6.
-   - **Suggestion:** your P2 (every member charges 10) becomes P1, and your P1 (two copies) becomes P4. Note that P4 makes issue 1's loop easier.
-   - **Candidates for P3, for you to pick or replace:**
-     - Winnowing's Ripe Date no longer needs Embryo;
-     - or Offshoot's copy also loses Fleeting or Exhaust, if copies get one.
-   - **Candidates for P5:**
-     - when any party member fires her ultimate, gain 1 Embryo;
-     - or Ripe Dates are kept at end of turn.
-10. **Things the draft leaves blank:**
-    - Transcend's cost (the band is 3–5).
-    - Her Strike and Defense amounts.
-    - Her level-1 stats. Suggestion: the Support line Maelia and Ottilie use (55 HP, 9 Attack, 15 Defense).
-    - Her stat role: Support.
-    - "Expedition": does it mean her two Reward cards, as the survival kits had?
-
-## Look
-
-The draft: horns, silver hair, silk dress or desert wear.
-
-- **Horns** are on Spirit's list of mythic parts. Flesh is "almost always Embraced or Grafted."
-  - **Suggestion:** make the horns part of the Bloom, so they read as Flesh: curled ram's horns of ribbed seed-pod husk grafted at her temples, with blush blossoms opening at their roots. The horns are then her Bloom mark, not a creature part.
-- **Silver hair** is Ottilie's (ivory, rose and silver). Hair isn't one of the three anti-sameness features (silhouette, Bloom relationship, colour lead), but two silver-haired Flesh Supports would read alike on the roster.
-  - **Suggestion:** keep the silver and give her a different colour lead, such as saffron and sand silk with rose. Or change the hair.
-- **Silhouette hook** for pull appeal (Ottilie has her needle): the horns could carry it, hung with ripe seed pods like jewellery. Another option is a tall woven palm-frond fan held like a standard.
-- **Anti-sameness check** (to fill in once the look is agreed):
-
-| | Silhouette | Bloom | Colour lead |
-|---|---|---|---|
-| Maelia | Hood and staff | Embraced | Blush, ivory, brass |
-| Virelle | Blossomed arm | Grafted | Rose, arterial red |
-| Ottilie | Giant needle | Grafted | Ivory, rose, silver |
-| New | Grafted horns? | Grafted? | Saffron, sand, rose? |
-
-## Names
-
-- **"Deity of Fertility":** no character so far is presented as a god. Spirit characters take parts from a creature of myth, and DESIGN mentions divinity only as a way to resist the Bloom. Is she a goddess in the lore, or someone the Bloom made into one? That affects the title.
-- **Inanna** is a real goddess. DESIGN doesn't say whether real deities are allowed, so that's yours to decide.
-- **Suggestions in the roster's style** (a given name, then a title). The date palm suits a desert fertility figure, and propagation by offshoots matches her card copying:
-  - **Tamar, the Palm-Mother** (Tamar means date palm);
-  - **Nisreen, the Seed-Bearer** (nisreen, a wild rose);
-  - **Zahra, the Offshoot Queen** (zahra, a blossom);
-  - Naftita, from your list, would also fit.
-- **Card names above** follow the palm theme: First Fruits, Winnowing (discarding chaff), Offshoot (a palm's cloned shoot), Ripe Date, The Pollinating Hand (date palms are pollinated by hand), Second Harvest. These are suggestions; rename freely.
+- **Twinning copies only another character's card.** That closes the loop where two free Twinnings copied each other.
+- **Bounty's recipient:**
+  - members with a full gauge are skipped;
+  - she counts herself;
+  - a tie for the lowest is broken at random.
+- **A consume of 0 never counts, for anyone.** A "consume all" with no Embryo doesn't consume.
+- **Abundance's "deck" is the draw pile only.** Copies keep their original owner: a copied Strike charges its owner's ultimate and spends from the shared pools.
+- **Twinning's cost comes from the card's current cost,** discounts included.
+- **Renewal counts itself** when it draws.
+- **Choosing:**
+  - Twinning and Abundance open a card picker.
+  - If nothing can be picked, the picker opens empty and offers only Cancel.
+  - Cancel undoes the whole play: the card goes back to hand, and the Mana, Embryo and charge are as they were.
+- **Blessing of Plenty and Anoint aim at a party member,** as cards aim at enemies, in a blue that accepts only party members.
+- **Signatures may carry several effects.** An effect that would break if multiplied (Embryo, hand size) doesn't scale. A signature may be tight to its owner if he approves; usually several characters should get something from it.
 
 ## What the engine needs
 
 None of this branches on a character.
 
-- **A "not these slots" filter** on card-played triggers, for "non-Strike" (`defs.ts`, `resolve.ts`). Today's filter only lists slots, and generated and reward cards have none.
-- **A card-played trigger that resolves before the card's own effects,** for the signature's "before any consumes" (`combat.ts` `playCard`). Today such triggers resolve after.
-- **A lowest-gauge recipient for `chargeUltimate`,** with the tie and full-gauge rules from issue 4.
-- **No consume event for a consume of 0** (`ops/ifConsume.ts`).
-- **Discard the hand and draw that many:** a new op. No discard op exists.
-- **Refill Mana to its maximum:** a new op. The formulas can't read max Mana.
-- **+1 Mana each turn for the rest of combat:**
-  - a hidden counter, as the Field Satchel uses;
-  - plus a turn-start trigger that gains that much Mana.
-- **Copy a chosen card in hand at its cost −1:** extends `createCard`, which only creates a named card.
-- **+1 hand size:** draw 1 when the hand is drawn, as an existing relic does (`relics/m2.ts`).
-- **A choice in the middle of an effect** (issue 6): a pending choice, a "choose" command, a picker panel, and an ally target (issue 5) if you choose that. `ARCHITECTURE.md` lists a `choose` operation that was never built; it gets corrected.
+- **Card-played triggers:**
+  - a "not these slots" filter;
+  - a trigger timing that resolves before the card's own effects.
+- **`chargeUltimate`:**
+  - a lowest-gauge recipient: full gauges skipped, ties broken by a seeded stream;
+  - a chosen-ally recipient.
+- **`ifConsume`:** a consume of 0 doesn't happen.
+- **Mana:**
+  - refill to the maximum;
+  - +1 Mana a turn for the rest of combat (a hidden counter and a turn-start grant).
+- **Hand:**
+  - discard the hand and draw that many;
+  - +1 hand size (draw 1 when the hand is drawn).
+- **Copies:** copy a card from the hand or the draw pile. The copy keeps its owner, takes a cost change from the current cost, and gains a keyword.
+- **Choices:**
+  - a pending choice that pauses a play, a choose command and a cancel that restores the state from before the play;
+  - a picker panel;
+  - an ally target with blue aiming.
 
-## How it's measured
+## How it's measured (report only; no balance pass)
 
-- The lab's damage curves already count ultimates fired (`lab:curves`).
-- **Teams to measure:**
-  - Flesh pairs with and without her;
-  - a pure Flesh team;
-  - her with one character from each other Domain.
-- **Reported:**
-  - ultimates fired per fight;
-  - win rates against the targets;
-  - the most cards played in one turn, the sign of a loop. The engine's chain cap only stops a loop within one card's resolution, not one made of separate plays.
-- **Target:** how often should a team with a battery fire ultimates (for example, each member once per fight, or more)? That's yours to set.
-
-## Questions for the owner
-
-1. **The loop:** close it with "Offshoot can't copy an Offshoot", or "copies cost at least 1", or another way?
-2. **The signature:** its main stat; what reinforcement improves from +1 to +5; and whether +1 hand size is part of the effect.
-3. **The passive:** ties; skip full gauges; she counts herself; a consume of 0 doesn't count (issue 4).
-4. **Transcend:** a chosen ally (new aiming), or the lowest gauge (no new UI)?
-5. **Second Harvest:**
-   - What counts as "your deck"?
-   - Can she copy another character's card, and whose is the copy?
-   - Do the copies last the combat or fade?
-6. **Offshoot and Winnowing:** cost from the current cost? Winnowing doesn't count itself?
-7. **Potential:** reorder as suggested? Your P3 and P5?
-8. **The blanks:** Transcend's cost, Strike and Defense amounts, stats (Support line?), and what "Expedition" means.
-9. **Look:** grafted seed-husk horns? Silver hair or a different colour lead? Which silhouette hook?
-10. **Name and title:** is she a deity, and is Inanna (a real goddess) allowed? Your pick of names, and card names.
-11. **Lab target:** how many ultimates per fight should a battery team reach?
-
-## Owner's answers
-
-(none yet)
+- The lab reports ultimates fired per fight, split by normal, elite and Boss fights.
+- **The owner's aim:**
+  - normal fights may not reliably fire one, since they end quickly;
+  - elites should fire at least one;
+  - Bosses a solid number.
+- **But:** her kit is not fitted to a number. The results are given; no balance pass follows unless he asks.
+- **Teams:** Flesh pairs and a pure Flesh team, with and without her.

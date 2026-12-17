@@ -11,7 +11,8 @@ Decided and built 15 Nov (owner): weapons are equipped in team presets, a weapon
 - **Every weapon has a main stat and an effect.** The main stat always applies. The effect works off a mechanic (a keyword, a resource or a status), not a single card, so it helps any wielder who uses that mechanic, and does nothing for one who doesn't.
 - **Effects say "the wielder",** never "she" or "her", since anyone may hold a weapon, including characters not yet made.
 - **Rarities:** SSR (the signatures), SR and R.
-- **Reinforcing.** A duplicate of a weapon reinforces it, from +0 up to +5. Each step raises the **effect** by a tenth of its +0 value, so +5 is ×1.5. The main stat never changes. A +0 weapon does its whole job; reinforcing is investment, never needed.
+- **Reinforcing.** A duplicate of a weapon reinforces it, from +0 up to +5. Each step raises the **effect** by a tenth of its +0 value, so +5 is ×1.5, unless the weapon says otherwise: an effect that would break if multiplied (Embryo, hand size) doesn't scale (owner, 17 Dec). The main stat never changes. A +0 weapon does its whole job; reinforcing is investment, never needed.
+- **A signature may carry several effects** (owner, 17 Dec). It may be tight to its owner if the owner approves; usually several characters should get something from it.
 - **Salvage.** A spare copy can be salvaged for Pollen (see "Salvage"). The weapon itself is never salvaged, only its spares, so there is no lock.
 - **No weapon levels, on trial** (owner, 14 Nov; Morimens is the precedent). The main stat is a share of the wielder's stat, so it keeps up as the character levels. DESIGN's "weapon materials" go with it.
 

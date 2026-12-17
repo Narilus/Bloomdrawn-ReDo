@@ -145,7 +145,7 @@ Every character declares how the Bloom has touched her. The Domain sets a defaul
 | Resisting | Kept out by strength, will, spirit or divine purity | No Bloom anatomy; optionally a ward, scar or burned-off shoot |
 | Untouched | Unaffected, or simply human | No Bloom marks |
 
-Leans: Flesh is almost always Embraced or Grafted. Rapture's tentacles are mandatory, but the character herself can sit anywhere. Spirit is fully open. Unbound is usually Untouched or Resisting.
+Leans (for designs made from little guidance; the owner's own visual guidance overrides them, 17 Dec): Flesh is almost always Embraced or Grafted. Rapture's tentacles are mandatory, but the character herself can sit anywhere. Spirit is fully open. Unbound is usually Untouched or Resisting.
 
 **Anti-sameness rule:** within a Domain, no two characters may share all three of main silhouette feature, Bloom relationship and colour lead.
 
