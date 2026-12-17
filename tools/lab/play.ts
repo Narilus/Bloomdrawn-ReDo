@@ -1,6 +1,8 @@
 import {
   apply,
   cardCost,
+  choicesOf,
+  GAUGE_MAX,
   previewIntent,
   previewUltimate,
   previewPartyTicks,
@@ -82,12 +84,33 @@ function wastedHeal(state: CombatState, preview: (s: CombatState) => Preview[] |
   return state.party.maxHp - state.party.hp < full;
 }
 
+/**
+ * The simple player's pick for a play or ultimate that asks for one: the card that costs the most
+ * (a copy is worth most there). Undefined if it asks for a pick and there is none; the command as it
+ * was if it asks for none.
+ */
+function withPick<C extends Exclude<Command, { type: 'endTurn' }>>(state: CombatState, command: C, registry: Registry): C | undefined {
+  const choices = choicesOf(state, command, registry);
+  if (choices === undefined) return command;
+  const piles = [...state.piles.hand, ...state.piles.draw];
+  const cost = (uid: string) => {
+    const card = piles.find((c) => c.uid === uid);
+    return card ? cardCost(state, card, registry) : 0;
+  };
+  const best = [...choices].sort((a, b) => cost(b) - cost(a))[0];
+  return best === undefined ? undefined : { ...command, choice: best };
+}
+
+/** The party member a card aimed at an ally goes to: the lowest gauge that isn't full, or the first member. */
+const allyTarget = (state: CombatState) =>
+  [...state.members].filter((m) => m.gauge < GAUGE_MAX).sort((a, b) => a.gauge - b.gauge)[0]?.id ?? state.members[0]!.id;
+
 /** The simple player: a ready ultimate, a Shield card while shown damage is unblocked, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. A play that only heals waits until the party is missing what it heals. */
 export function choose(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
   if (setup.ultimates) {
     for (const m of state.members) {
-      const fire: Command = { type: 'fireUltimate', member: m.id };
-      if (validate(state, fire, registry) === undefined && !wastedHeal(state, (s) => previewUltimate(s, m.id, registry))) return fire;
+      const fire = withPick<Extract<Command, { type: 'fireUltimate' }>>(state, { type: 'fireUltimate', member: m.id }, registry);
+      if (fire && validate(state, fire, registry) === undefined && !wastedHeal(state, (s) => previewUltimate(s, m.id, registry, fire.choice))) return fire;
     }
   }
   if (setup.blocks !== false) {
@@ -95,8 +118,9 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
     const incoming = shown.filter((p) => (p.op === 'damage' || p.op === 'loseHp') && p.target === PARTY).reduce((n, p) => n + (p.amount ?? 0), 0);
     if (incoming > state.party.shield) {
       for (const card of state.piles.hand) {
-        const command: Command = { type: 'playCard', card: card.uid };
-        const preview = validate(state, command, registry) === undefined ? previewCard(state, command, registry) : undefined;
+        const aimed = registry.cards[card.card]?.target === 'chosenAlly' ? { target: allyTarget(state) } : {};
+        const command = withPick(state, { type: 'playCard', card: card.uid, ...aimed }, registry);
+        const preview = command && validate(state, command, registry) === undefined ? previewCard(state, command, registry) : undefined;
         if (preview && flatten(preview).some((p) => p.op === 'gainShield')) return command;
       }
     }
@@ -107,7 +131,9 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
     const def = registry.cards[card.card];
     if (!def) continue;
     if (setup.holdRitualsAt !== undefined && hasKeyword(def.keywords, 'ritual') && cardCost(state, card, registry) > setup.holdRitualsAt) continue;
-    const command: Command = def.target === 'chosenEnemy' && target ? { type: 'playCard', card: card.uid, target } : { type: 'playCard', card: card.uid };
+    const aimed = def.target === 'chosenEnemy' && target ? { target } : def.target === 'chosenAlly' ? { target: allyTarget(state) } : {};
+    const command = withPick(state, { type: 'playCard', card: card.uid, ...aimed }, registry);
+    if (!command) continue;
     const preview = previewCard(state, command, registry);
     if (!preview || wastedHeal(state, (s) => previewCard(s, command, registry))) continue;
     const damage = previewDamage(preview);

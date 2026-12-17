@@ -14,7 +14,9 @@ const ids = (key: string) => params().get(key)?.split(',').filter(Boolean) ?? []
  * Dev builds only (a first piece of the content lab):
  * - `?fights=encounter,...` replaces the gauntlet's encounters, one per fight;
  * - `?enemies=id,...` and `?relics=id,...` play a single test fight instead, gauges at 70;
- *   `?enemyLevel=N` (1 to 50) sets its enemies' level.
+ *   `?enemyLevel=N` (1 to 50) sets its enemies' level; `?party=id,...` its party (up to four),
+ *   `?weapons=id,...` their weapons by slot (`-` for none) and `?gauges=N` (0 to 100) their gauges.
+ *   On a dev server started with `VITE_UPCOMING=1`, staged kits can be in the party (`content/registry.ts`).
  */
 function gauntletFromUrl(): GauntletDef {
   const fights = ids('fights').filter((id) => registry.encounters[id]);
@@ -26,7 +28,18 @@ function testFightFromUrl(): CombatSetup | null {
   const relics = ids('relics').filter((id) => registry.relics[id]);
   if (enemies.length === 0 && relics.length === 0) return null;
   const enemyLevel = Math.min(50, Math.max(1, Math.floor(Number(params().get('enemyLevel')) || 1)));
-  return { seed: 1, party: PARTY, enemies: enemies.length > 0 ? enemies : ['enemy.bloom-rib-hound'], relics, gauges: PARTY.map(() => 70), ...(enemyLevel > 1 ? { enemyLevel } : {}) };
+  const asked = ids('party').filter((id) => registry.characters[id]).slice(0, 4);
+  const party = asked.length > 0 ? asked : PARTY;
+  const weapons = party.map((_, slot) => {
+    const id = ids('weapons')[slot];
+    return id && registry.weapons[id] ? { weapon: id } : null;
+  });
+  const gauge = params().has('gauges') ? Math.min(100, Math.max(0, Math.floor(Number(params().get('gauges')) || 0))) : 70;
+  return {
+    seed: 1, party, enemies: enemies.length > 0 ? enemies : ['enemy.bloom-rib-hound'], relics, gauges: party.map(() => gauge),
+    ...(weapons.some(Boolean) ? { weapons } : {}),
+    ...(enemyLevel > 1 ? { enemyLevel } : {}),
+  };
 }
 
 const GAUNTLET = gauntletFromUrl();

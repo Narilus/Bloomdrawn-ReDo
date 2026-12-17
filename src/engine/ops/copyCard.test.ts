@@ -79,6 +79,9 @@ describe('copyCard', () => {
     expect(result.state.piles.hand.at(-1)).toMatchObject({ card: 'test.a.pricey', owner: 'm0', cost: 0, keywords: ['fleeting'] });
     // The picked card stays where it was.
     expect(result.state.piles.draw.map((c) => c.uid)).toContain(pricey!.uid);
+    // Two copies at once (Abundance at P4).
+    const twice = copyCardOp.resolve(structuredClone(state), copyCard('draw', { cost: 0, copies: 2 }), { source: 'm0', owner: 'm0', choice: big!.uid }, registry);
+    expect(twice.events.map((e) => e.type)).toEqual(['cardCreated', 'cardCreated']);
   });
 
   it('describes itself', () => {

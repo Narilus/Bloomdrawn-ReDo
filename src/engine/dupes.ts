@@ -9,13 +9,16 @@ import type { Member } from './state.ts';
 /** The character as she is at a dupe level: each level up to it applied in order. */
 export function withDupes(def: CharacterDef, level = 0): CharacterDef {
   let out = def;
+  // Dupe levels name the base card they replace, so a later level can replace a card's earlier variant.
+  const dealt: Record<string, string> = {};
   for (const dupe of (def.dupes ?? []).slice(0, Math.max(0, level))) {
+    Object.assign(dealt, dupe.cards);
     out = {
       ...out,
       ...(dupe.stats && { stats: dupe.stats }),
       ...(dupe.passive && { passive: dupe.passive }),
       ...(dupe.ultimate && { ultimate: dupe.ultimate }),
-      ...(dupe.cards && { cards: out.cards.map((id) => dupe.cards?.[id] ?? id) }),
+      ...(dupe.cards && { cards: def.cards.map((id) => dealt[id] ?? id) }),
     };
   }
   return out;

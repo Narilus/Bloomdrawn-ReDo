@@ -18,6 +18,8 @@ export interface CopyCardArgs extends OpCall {
   costChange?: number;
   /** The copy's keywords on top of its card's printed ones (Fleeting). A copy doesn't keep the picked card's own extras. */
   keywords?: Keyword[];
+  /** How many copies; 1 if absent. */
+  copies?: number;
 }
 
 /**
@@ -49,6 +51,7 @@ export const copyCardOp: Operation<CopyCardArgs> = {
     cost: z.number().int().min(0).optional(),
     costChange: z.number().int().optional(),
     keywords: z.array(z.enum(['retain', 'ritual', 'exhaust', 'fleeting'])).optional(),
+    copies: z.number().int().min(2).optional(),
   }),
   choices: (state, args, ctx, registry): EntityId[] => candidates(state, args, ctx, registry).map((c) => c.uid),
   // The pick may have left its pile by the time this resolves (a hand discarded first): then nothing happens.
@@ -57,15 +60,18 @@ export const copyCardOp: Operation<CopyCardArgs> = {
   resolve(draft, args, ctx, registry) {
     const picked = candidates(draft, args, ctx, registry).find((c) => c.uid === ctx.choice);
     if (!picked) return { events: [] };
-    const copy: CardInstance = { uid: `c${draft.nextUid++}`, card: picked.card, owner: picked.owner };
     const cost = args.cost ?? (args.costChange !== undefined ? Math.max(0, currentCost(picked, registry) + args.costChange) : picked.cost);
-    if (cost !== undefined) copy.cost = cost;
-    if (args.keywords?.length) copy.keywords = [...args.keywords];
-    (draft.piles.hand.length < HAND_MAX ? draft.piles.hand : draft.piles.discard).push(copy);
-    const event: EngineEvent = { type: 'cardCreated', source: ctx.source, owner: copy.owner, card: copy.uid };
-    return { events: [event] };
+    const events: EngineEvent[] = [];
+    for (let i = 0; i < (args.copies ?? 1); i++) {
+      const copy: CardInstance = { uid: `c${draft.nextUid++}`, card: picked.card, owner: picked.owner };
+      if (cost !== undefined) copy.cost = cost;
+      if (args.keywords?.length) copy.keywords = [...args.keywords];
+      (draft.piles.hand.length < HAND_MAX ? draft.piles.hand : draft.piles.discard).push(copy);
+      events.push({ type: 'cardCreated', source: ctx.source, owner: copy.owner, card: copy.uid });
+    }
+    return { events };
   },
-  preview: () => [{ op: 'copyCard', amount: 1 }],
+  preview: (_state, args) => [{ op: 'copyCard', amount: args.copies ?? 1 }],
   describe(args) {
     const traits = [
       ...(args.cost !== undefined ? [`costing ${args.cost}`] : []),
@@ -74,6 +80,7 @@ export const copyCardOp: Operation<CopyCardArgs> = {
     ];
     const which = args.otherOwner ? "another character's card" : 'a card';
     const where = args.from === 'hand' ? 'in your hand' : 'in your draw pile';
-    return `Copy ${which} ${where}${traits.length ? ` (${traits.join(', ')})` : ''}`;
+    const times = args.copies ? ` ${args.copies} times` : '';
+    return `Copy ${which} ${where}${times}${traits.length ? ` (${traits.join(', ')})` : ''}`;
   },
 };

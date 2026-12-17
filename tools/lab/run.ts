@@ -8,7 +8,8 @@
 // are played by the lab's simple player, which blocks shown damage first (`--plain` to not).
 // Targets at a depth equal to party level: Average wins 60–80%, Strong 90% or more; at Depths 45–50,
 // Average about 35% and Strong about 60%. A measuring tool, not a test.
-// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--teams Spirit,Starters] [--scale <enemy>=<factor>,…] [--swap ottilie=maelia] [--trios all]`.
+// Also reports ultimates fired per fight, by normal, elite and Boss fights (the Flesh battery, 17 Dec).
+// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--teams Spirit,Starters] [--scale <enemy>=<factor>,…] [--swap ottilie=maelia] [--trios all] [--battery]`.
 import { parseArgs } from 'node:util';
 import { apply, startCombat, type CombatState, type Registry, type Wielded } from '../../src/engine/index.ts';
 import { reached, stageOf, type BloomStage } from '../../src/game/bloom.ts';
@@ -41,7 +42,7 @@ import {
   type Expedition,
   type Growth,
 } from '../../src/game/expedition.ts';
-import { AVERAGE, ascensionsAt, isGate, partyLevel, pct, STRONG, trios, weaponsOf, withSwaps, type Build, type Party } from './builds.ts';
+import { AVERAGE, ascensionsAt, battery, isGate, partyLevel, pct, STRONG, trios, weaponsOf, withSwaps, type Build, type Party } from './builds.ts';
 import { choose, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
 import { withScale } from './variants.ts';
@@ -61,6 +62,8 @@ const { values } = parseArgs({
     swap: { type: 'string', default: '' },
     // In place of the usual teams, 3:1 teams with a survival kit's healer (tools/lab/builds.ts, trios): `all` or Domains, comma-separated.
     trios: { type: 'string', default: '' },
+    // In place of the usual teams, the Flesh battery's (tools/lab/builds.ts, battery), with the staged kits loaded.
+    battery: { type: 'boolean', default: false },
   },
 });
 const SEEDS = Number(values.seeds);
@@ -69,8 +72,12 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry(), values.scale);
-const BUILDS = [AVERAGE, STRONG].map((b) => (values.trios ? { ...b, parties: trios(values.trios) } : withSwaps(b, values.swap)));
+const registry: Registry = withScale(await loadRegistry({ upcoming: values.battery }), values.scale);
+const BUILDS = [AVERAGE, STRONG].map((b) =>
+  values.battery ? { ...b, parties: battery() } : values.trios ? { ...b, parties: trios(values.trios) } : withSwaps(b, values.swap),
+);
+
+type FightKind = 'normal' | 'elite' | 'boss';
 
 interface RunResult {
   won: boolean;
@@ -83,13 +90,17 @@ interface RunResult {
   fights: number;
   /** HP the party healed in its fights, as a share of max HP, summed over the run. */
   healed: number;
+  /** Ultimates fired in each fight, by kind (a Bloom node's fight counts as normal). */
+  ultimates: Record<FightKind, number[]>;
 }
 
-function fightOut(exp: Expedition, setup: Party, ultimates: boolean, tally: { healed: number }): CombatState {
+function fightOut(exp: Expedition, setup: Party, ultimates: boolean, tally: { healed: number; ultimates: number }): CombatState {
   let state = startCombat(expeditionFight(exp, registry), registry).state;
+  tally.ultimates = 0;
   while (state.phase !== 'ended' && state.turn <= MAX_TURNS) {
     const result = apply(state, choose(state, registry, { ...setup, ultimates, blocks: BLOCKS }) ?? { type: 'endTurn' }, registry);
     if (!result.ok) throw new Error(result.reason);
+    tally.ultimates += result.events.filter((e) => e.type === 'ultimateFired').length;
     tally.healed += result.events.filter((e) => e.type === 'healed' && e.target === 'party').reduce((n, e) => n + (e.amount ?? 0), 0) / state.party.maxHp;
     state = result.state;
   }
@@ -126,8 +137,8 @@ function playRun(seed: number, setup: Party, growth: Growth, depth: number, ulti
   const left = new Set<string>();
   let blooms = 0;
   let fights = 0;
-  const result: RunResult = { won: false, fights: 0, healed: 0 };
-  const tally = { healed: 0 };
+  const result: RunResult = { won: false, fights: 0, healed: 0, ultimates: { normal: [], elite: [], boss: [] } };
+  const tally = { healed: 0, ultimates: 0 };
   for (let decision = 0; decision < 600 && exp.phase !== 'won' && exp.phase !== 'lost'; decision++) {
     const here = exp.board.at;
     const tile = exp.board.tiles[here]!;
@@ -143,6 +154,7 @@ function playRun(seed: number, setup: Party, growth: Growth, depth: number, ulti
         result.bossStage = stageOf(exp.clock).name;
       }
       const combat = fightOut(exp, setup, ultimates, tally);
+      result.ultimates[tile.kind === 'elite' || tile.kind === 'boss' ? tile.kind : 'normal'].push(tally.ultimates);
       fights += 1;
       if (combat.outcome === 'defeat') result.fell = tile.kind;
       exp = finishExpeditionFight(exp, combat, M3_EXPEDITION, registry);
@@ -186,8 +198,18 @@ function growthOf(build: Build, party: readonly string[], level: number, behind:
   };
 }
 
-/** Wins by team, for the tables after the main one: build name → team name → depth → share won and HP healed a run. */
-const byTeam = new Map<string, Map<string, Map<number, { won: number; healed: number }>>>();
+interface TeamDepth {
+  won: number;
+  healed: number;
+  /** Mean ultimates fired per fight of each kind, over every run's fights of that kind. */
+  ultimates: Record<FightKind, number | undefined>;
+  /** Share of elite fights with at least one ultimate fired. */
+  eliteFired: number | undefined;
+}
+
+/** Wins by team, for the tables after the main one: build name → team name → depth. */
+const byTeam = new Map<string, Map<string, Map<number, TeamDepth>>>();
+const meanOrNone = (xs: number[]) => (xs.length ? mean(xs) : undefined);
 
 function measure(build: Build, depth: number, behind: boolean) {
   const level = partyLevel(depth);
@@ -198,11 +220,17 @@ function measure(build: Build, depth: number, behind: boolean) {
   }));
   const label = behind ? `${build.name}, not yet ascended` : build.name;
   for (const { name, runs } of perTeam) {
-    const teams = byTeam.get(label) ?? new Map<string, Map<number, { won: number; healed: number }>>();
+    const teams = byTeam.get(label) ?? new Map<string, Map<number, TeamDepth>>();
     byTeam.set(label, teams);
-    const depths = teams.get(name) ?? new Map<number, { won: number; healed: number }>();
+    const depths = teams.get(name) ?? new Map<number, TeamDepth>();
     teams.set(name, depths);
-    depths.set(depth, { won: runs.filter((r) => r.won).length / runs.length, healed: mean(runs.map((r) => r.healed)) });
+    const of = (kind: FightKind) => runs.flatMap((r) => r.ultimates[kind]);
+    depths.set(depth, {
+      won: runs.filter((r) => r.won).length / runs.length,
+      healed: mean(runs.map((r) => r.healed)),
+      ultimates: { normal: meanOrNone(of('normal')), elite: meanOrNone(of('elite')), boss: meanOrNone(of('boss')) },
+      eliteFired: meanOrNone(of('elite').map((n) => (n > 0 ? 1 : 0))),
+    });
   }
   const runs = perTeam.flatMap((t) => t.runs);
   const won = runs.filter((r) => r.won).length;
@@ -226,4 +254,15 @@ for (const [build, teams] of byTeam) {
   console.log(`| Team | ${DEPTHS.filter((d) => [...teams.values()][0]!.has(d)).map((d) => `Depth ${d}`).join(' | ')} |`);
   console.log(`|---|${DEPTHS.filter((d) => [...teams.values()][0]!.has(d)).map(() => '---:').join('|')}|`);
   for (const [team, depths] of teams) console.log(`| ${team} | ${[...depths.values()].map((d) => `${pct(d.won)} · ${pct(d.healed)}`).join(' | ')} |`);
+}
+
+const shown = (n: number | undefined) => (n === undefined ? '—' : n.toFixed(1));
+for (const [build, teams] of byTeam) {
+  console.log(`\n### ${build}: ultimates fired per fight, normal / elite / Boss · elite fights with one or more\n`);
+  console.log(`| Team | ${DEPTHS.filter((d) => [...teams.values()][0]!.has(d)).map((d) => `Depth ${d}`).join(' | ')} |`);
+  console.log(`|---|${DEPTHS.filter((d) => [...teams.values()][0]!.has(d)).map(() => '---:').join('|')}|`);
+  for (const [team, depths] of teams) {
+    const cells = [...depths.values()].map((d) => `${shown(d.ultimates.normal)} / ${shown(d.ultimates.elite)} / ${shown(d.ultimates.boss)} · ${d.eliteFired === undefined ? '—' : pct(d.eliteFired)}`);
+    console.log(`| ${team} | ${cells.join(' | ')} |`);
+  }
 }

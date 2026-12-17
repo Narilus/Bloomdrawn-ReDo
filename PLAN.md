@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** none: M6 Depth and polish signed off 6 Dec, the last milestone in this table
-**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): healing values kept (owner, 11 Dec), signature weapons to the owner's rewrite (12 Dec), art picked (12–13 Dec). Joined the game 13 Dec: in the character banner pool, their signatures in the weapon pool. Approved by the owner 13 Dec, with Ottilie's Sinew Needle raised to 50% of the HP healed as Bleed. Each Domain now has three characters; pure Domain teams wait for a fourth (see Later). Next: the owner chooses. Flesh battery kit (owner's draft, 13 Dec; answered 17 Dec, `docs/notes/battery-kit.md`): being built. Order: engine pieces, then player choices and ally aiming (his feel sign-off), the kit in `upcoming/`, the lab report by fight kind (no balance pass), then look and art, then the join
+**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): healing values kept (owner, 11 Dec), signature weapons to the owner's rewrite (12 Dec), art picked (12–13 Dec). Joined the game 13 Dec: in the character banner pool, their signatures in the weapon pool. Approved by the owner 13 Dec, with Ottilie's Sinew Needle raised to 50% of the HP healed as Bleed. Each Domain now has three characters; pure Domain teams wait for a fourth (see Later). Next: the owner chooses. Flesh battery kit (owner's draft, 13 Dec; answered 17 Dec, `docs/notes/battery-kit.md`): being built. Engine pieces, picks and ally aiming, and the kit (staged in `upcoming/`) built 17 Dec; play her with `VITE_UPCOMING=1 npm run dev`. Next: the lab report by fight kind (no balance pass) and his feel check of the picker and blue aiming, then look and art, then the join
 
 ## Milestones
 

@@ -1,6 +1,6 @@
 # Flesh battery kit
 
-Status: **answered by the owner, 17 Dec; being built.**
+Status: **answered by the owner, 17 Dec; built and staged in `src/content/upcoming/` (17 Dec), waiting on art.** To play her before then, start the dev server with `VITE_UPCOMING=1 npm run dev` and open a test fight such as `/?enemies=enemy.training-dummy&party=naftita,maelia,virelle,ottilie&weapons=weapon.horn-of-plenty&gauges=100`.
 - The draft and the answers are the owner's own notes (`flesh-battery-kit.md` and `flesh-battery-answers.md`, not committed). My review of 14 Dec is in git history.
 - Names marked (w) are working names.
 - Numbers are the owner's, or are marked "my draft" for him to approve. Every number is a placeholder until the lab measures it.
@@ -37,7 +37,7 @@ Card names are (w), on her themes. Fleeting means that at end of turn the card g
 | **Ultimate: Abundance** (w) | — | Choose a card in your draw pile other than a Transcend. Add a copy of it to your hand. The copy costs 0 and is Fleeting. |
 | Transcended | — | As above. Also, for the rest of this combat, gain 1 Mana at the start of each turn. This stacks. |
 | Reward: **Anoint** (w, my draft) | 1 | Choose a party member: she charges 10. Gain 1 Embryo. |
-| Reward: **Laden Table** (w, my draft) | 2 | Draw 2 cards. Consume 1 Embryo: create a Libation in your hand. |
+| Reward: **Laden Table** (w, my draft) | 2 | Draw 2 cards. Consume 1 Embryo: gain 1 Mana. (Not a Libation: a Potential level can't change a reward card, so P5's Retained Libations couldn't reach it.) |
 
 **Signature: Naftita's Horn of Plenty (w)** (SSR; main stat HP)
 - The wielder's cards other than Strikes gain 1 Embryo when played, before any of their consumes.

@@ -99,6 +99,20 @@ export function trios(domains: string): Party[] {
 }
 
 /**
+ * The Flesh battery measured (owner, 17 Dec; docs/notes/battery-kit.md): Flesh's three with each of
+ * the other Domains' six as the fourth, first with Ottilie as the third and then with the battery,
+ * and the pure Flesh four. Needs the staged kits (`loadRegistry({ upcoming: true })`).
+ */
+export function battery(): Party[] {
+  const flex = Object.entries(PAIRS).flatMap(([d, pair]) => (d === 'flesh' ? [] : pair));
+  return [
+    ...flex.map((fourth) => ({ name: `Flesh ×3 + ${titled(fourth)} (Ottilie)`, party: [...PAIRS.flesh, 'ottilie', fourth] })),
+    ...flex.map((fourth) => ({ name: `Flesh ×3 + ${titled(fourth)} (Naftita)`, party: [...PAIRS.flesh, 'naftita', fourth] })),
+    { name: 'Pure Flesh', party: [...PAIRS.flesh, 'ottilie', 'naftita'] },
+  ];
+}
+
+/**
  * A build with characters swapped into its teams, `new=old` pairs separated by commas
  * (`ottilie=maelia`): the survival kits measured in place of a teammate (9 Dec). A team without
  * the one swapped out is left as it was; a team that changed is named with who joined.

@@ -88,6 +88,11 @@ describe('dupe levels', () => {
     expect(withDupes(duped, 5)).toMatchObject({ stats: { hp: 22 }, ultimate: { text: 'Gain lots.' }, passive: duped.dupes![4]!.passive });
   });
 
+  it('a later level can replace a card an earlier level already replaced, naming the base card (the Flesh battery\'s Twinning, P3 then P5)', () => {
+    const twice = { ...duped, cards: ['x.a', 'x.b'], dupes: [{ text: 'P1', cards: { 'x.a': 'x.a-c1' } }, { text: 'P2', cards: { 'x.a': 'x.a-c2', 'x.b': 'x.b-c2' } }] };
+    expect([withDupes(twice, 0).cards, withDupes(twice, 1).cards, withDupes(twice, 2).cards]).toEqual([['x.a', 'x.b'], ['x.a-c1', 'x.b'], ['x.a-c2', 'x.b-c2']]);
+  });
+
   it('a member keeps her level in combat state; at P0 there is none, so older states read the same', () => {
     expect(begin(0).members[0]).not.toHaveProperty('dupes');
     expect(begin(3).members[0]).toMatchObject({ character: 'test.duped', dupes: 3 });
