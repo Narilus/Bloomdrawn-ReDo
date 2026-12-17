@@ -67,6 +67,7 @@ const TARGET_LABEL: Record<CardTarget, string> = {
   self: 'Self',
   party: 'Party',
   chosenEnemy: 'Single enemy',
+  chosenAlly: 'Party member',
   allEnemies: 'All enemies',
 };
 

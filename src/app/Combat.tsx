@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { registry } from '../content/registry.ts';
 import {
   apply,
+  choicesOf,
   GAUGE_MAX,
   previewCard,
   startCombat,
@@ -17,6 +18,7 @@ import type { Battlefield } from '../stage/Battlefield.ts';
 import { StageView } from '../stage/StageView.tsx';
 import { useFrame } from './Frame.tsx';
 import { Hand, type Aim } from './Hand.tsx';
+import { Picker, type PickCommand } from './Picker.tsx';
 import { cuesOf, playCues } from './sound.ts';
 import { DomainCounters, EnemyPlate, PartyBar, Pile, Portraits, RelicBar, UltimatePanel } from './Hud.tsx';
 import { sceneUrl } from '../stage/scenes.ts';
@@ -57,6 +59,8 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [banner, setBanner] = useState<{ text: string; id: number } | null>(null);
   const [ultimateFor, setUltimateFor] = useState<EntityId | null>(null);
+  // A play or ultimate waiting for the player to pick a card; nothing is sent until they do.
+  const [picking, setPicking] = useState<PickCommand | null>(null);
   // While the end of turn and enemy actions play out, the hand waits.
   const [busy, setBusy] = useState(false);
   // HP and Shield as the battlefield shows them: they step with each hit as it lands. Until combat
@@ -106,22 +110,39 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
     return true;
   }, [present, onChange]);
 
-  const onPlay = useCallback(
-    (card: EntityId, target?: EntityId) => run(target ? { type: 'playCard', card, target } : { type: 'playCard', card }),
+  /** Sends the command, or first opens the picker if it asks for a pick. */
+  const runOrPick = useCallback(
+    (command: PickCommand) => {
+      if (choicesOf(current.current, command, registry) === undefined) return run(command);
+      setPicking(command);
+      return true;
+    },
     [run],
   );
+  const onPlay = useCallback(
+    (card: EntityId, target?: EntityId) => runOrPick(target ? { type: 'playCard', card, target } : { type: 'playCard', card }),
+    [runOrPick],
+  );
+  const onPick = useCallback(
+    (choice: EntityId) => {
+      if (picking) run({ ...picking, choice });
+      setPicking(null);
+    },
+    [run, picking],
+  );
+  const cancelPick = useCallback(() => setPicking(null), []);
   const endTurn = useCallback(() => {
     if (!busy) run({ type: 'endTurn' });
   }, [run, busy]);
   const fireUltimate = useCallback(() => {
-    if (ultimateFor) run({ type: 'fireUltimate', member: ultimateFor });
+    if (ultimateFor) runOrPick({ type: 'fireUltimate', member: ultimateFor });
     setUltimateFor(null);
-  }, [run, ultimateFor]);
+  }, [runOrPick, ultimateFor]);
   const closeUltimate = useCallback(() => setUltimateFor(null), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (busy || ultimateFor) return;
+      if (busy || ultimateFor || picking) return;
       if (e.key === 'e' || e.key === 'E') endTurn();
       // Shift + 1–4 opens that party member's ultimate when it is ready.
       const slot = e.shiftKey && /^Digit[1-4]$/.test(e.code) ? Number(e.code.slice(5)) - 1 : -1;
@@ -130,7 +151,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [endTurn, busy, ultimateFor]);
+  }, [endTurn, busy, ultimateFor, picking]);
 
   const started = useRef(false);
   useEffect(() => {
@@ -169,7 +190,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
     (window as unknown as { __bloomdrawn?: unknown }).__bloomdrawn = { actors: () => field.current?.snapshot() ?? [], pollen: () => field.current?.pollen ?? null };
   }, []);
 
-  const handOpen = state.phase === 'player' && !busy && !ultimateFor;
+  const handOpen = state.phase === 'player' && !busy && !ultimateFor && !picking;
   const readied = handOpen ? aim : null;
   const previews = useMemo(() => {
     if (!readied) return [];
@@ -196,7 +217,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   return (
     <div className="combat">
       {stageHost && <StageView initialState={state} fit={fit} host={stageHost} onReady={onReady} scene={sceneUrl({ depth: setup.enemyLevel ?? 1, boss, seed: setup.seed })} pollen={pollen} />}
-      <Portraits state={state} choosing={ultimateFor !== null} onUltimate={(m) => !busy && setUltimateFor(m)} />
+      <Portraits state={state} choosing={ultimateFor !== null} onUltimate={(m) => !busy && !picking && setUltimateFor(m)} />
       <DomainCounters state={state} />
       <RelicBar relics={state.relics.map((r) => r.relic)} />
       <PartyBar state={state} vitals={shown} previews={previews} />
@@ -224,6 +245,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
       {ultimateFor && state.phase === 'player' && (
         <UltimatePanel state={state} member={ultimateFor} onFire={fireUltimate} onClose={closeUltimate} />
       )}
+      {picking && state.phase === 'player' && <Picker state={state} registry={registry} command={picking} onPick={onPick} onCancel={cancelPick} />}
       {banner && (
         <div key={banner.id} className="ultimate-banner" role="status">
           {banner.text}

@@ -86,7 +86,8 @@ export interface Hooks {
   modifiers?: ModifierDef[];
 }
 
-export type CardTarget = 'none' | 'self' | 'party' | 'chosenEnemy' | 'allEnemies';
+/** `chosenAlly`: a party member the player aims at. */
+export type CardTarget = 'none' | 'self' | 'party' | 'chosenEnemy' | 'chosenAlly' | 'allEnemies';
 export type CardSlot = 'strike' | 'defense' | 'transcend' | 'flavourA' | 'flavourB';
 /** Retain: stays in hand at cleanup. Ritual: a Spirit card that Retains. Exhaust: goes to the Graveyard when played. */
 /** `fleeting`: goes to the Graveyard when played and when it leaves the hand at end of turn. */

@@ -7,7 +7,7 @@ import {
   intentOf,
   previewIntent,
   previewPartyTicks,
-  previewUltimate,
+  validate,
   type CombatState,
   type EntityId,
   type Preview,
@@ -140,18 +140,19 @@ function ShieldBadge({ amount, gain = 0 }: { amount: number; gain?: number }) {
 export function UltimatePanel({ state, member, onFire, onClose }: { state: CombatState; member: EntityId; onFire: () => void; onClose: () => void }) {
   const m = state.members.find((x) => x.id === member);
   const def = m ? registry.characters[m.character] : undefined;
-  const preview = previewUltimate(state, member, registry);
+  // An ultimate that picks a card can fire now; the picker opens next.
+  const ready = validate(state, { type: 'fireUltimate', member }, registry, { pickLater: true }) === undefined;
   // Captures Enter and Escape ahead of the hand, which is waiting underneath.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' && e.key !== 'Escape') return;
       e.stopImmediatePropagation();
-      if (e.key === 'Enter' && preview) onFire();
+      if (e.key === 'Enter' && ready) onFire();
       else onClose();
     };
     window.addEventListener('keydown', onKey, { capture: true });
     return () => window.removeEventListener('keydown', onKey, { capture: true });
-  }, [preview, onFire, onClose]);
+  }, [ready, onFire, onClose]);
   if (!def?.ultimate) return null;
   return (
     <div className="ultimate-panel plaque" role="dialog" aria-label={`${def.name}'s ultimate`}>
@@ -161,7 +162,7 @@ export function UltimatePanel({ state, member, onFire, onClose }: { state: Comba
       </h3>
       <p>{describeKit(state, member, registry).ultimate}</p>
       <div className="panel-buttons">
-        <button className="end-turn" onClick={onFire} disabled={!preview}>
+        <button className="end-turn" onClick={onFire} disabled={!ready}>
           Fire <kbd>Enter</kbd>
         </button>
         <button className="ghost" onClick={onClose}>

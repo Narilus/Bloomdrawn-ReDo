@@ -11,6 +11,8 @@ export interface OpContext {
   owner?: EntityId;
   /** The chosen target, if the command named one. */
   target?: EntityId;
+  /** The card the player picked for the card or ultimate (`Operation.choices`), if it asks for one. */
+  choice?: EntityId;
   /** For triggered operations: the event that woke the trigger. */
   event?: EngineEvent;
   /** Inside an ifConsume branch: the amount just spent. */
@@ -80,4 +82,9 @@ export interface Operation<A extends OpCall = OpCall> {
   describe(args: A, show: ShowAmount, registry: Registry): string;
   /** Nested operation calls held by control-flow operations. */
   children?(args: A): OpCall[];
+  /**
+   * For an operation that acts on a card the player picks: the cards that can be picked, as the
+   * state stands before the play. The command carries the pick (`choice`).
+   */
+  choices?(state: CombatState, args: A, ctx: OpContext, registry: Registry): EntityId[];
 }

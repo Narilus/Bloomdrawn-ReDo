@@ -83,7 +83,7 @@ export const schemas = {
     reward: z.literal(true).optional(),
     slot: z.enum(['strike', 'defense', 'transcend', 'flavourA', 'flavourB']).optional(),
     cost: z.int().min(0),
-    target: z.enum(['none', 'self', 'party', 'chosenEnemy', 'allEnemies']),
+    target: z.enum(['none', 'self', 'party', 'chosenEnemy', 'chosenAlly', 'allEnemies']),
     keywords: z.array(z.enum(['retain', 'ritual', 'exhaust', 'fleeting'])).optional(),
     generated: z.boolean().optional(),
     text: z.string().min(1).optional(),

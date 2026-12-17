@@ -12,9 +12,9 @@ export interface ChargeUltimateArgs extends OpCall {
   /**
    * `owner`: the card's or passive's owner. `party`: every party member. `eventOwner`: whoever owns
    * the card in the triggering event (relics). `lowest`: the member with the lowest gauge that isn't
-   * full, a tie broken at random.
+   * full, a tie broken at random. `target`: the party member the card was aimed at.
    */
-  who?: 'owner' | 'party' | 'eventOwner' | 'lowest';
+  who?: 'owner' | 'party' | 'eventOwner' | 'lowest' | 'target';
 }
 
 export const chargeUltimate = (amount: Formula, who: ChargeUltimateArgs['who'] = 'owner'): ChargeUltimateArgs => ({
@@ -33,12 +33,12 @@ const lowest = (state: CombatState): Member[] => {
 const chargedOf = (state: CombatState, args: ChargeUltimateArgs, ctx: OpContext): Member[] => {
   if (args.who === 'party') return state.members;
   if (args.who === 'lowest') return lowest(state);
-  const id = args.who === 'eventOwner' ? ctx.event?.owner : ctx.owner;
+  const id = args.who === 'eventOwner' ? ctx.event?.owner : args.who === 'target' ? ctx.target : ctx.owner;
   return state.members.filter((m) => m.id === id);
 };
 
 export const chargeUltimateOp: Operation<ChargeUltimateArgs> = {
-  args: z.strictObject({ op: z.literal('chargeUltimate'), amount: formulaSchema, who: z.enum(['owner', 'party', 'eventOwner', 'lowest']).optional() }),
+  args: z.strictObject({ op: z.literal('chargeUltimate'), amount: formulaSchema, who: z.enum(['owner', 'party', 'eventOwner', 'lowest', 'target']).optional() }),
   // Every gauge full leaves no one lowest, and that's no reason to refuse a card.
   validate: (state, args, ctx) => (args.who === 'lowest' || chargedOf(state, args, ctx).length > 0 ? undefined : 'No ultimate to charge.'),
   resolve(draft, args, ctx, registry) {
@@ -66,6 +66,8 @@ export const chargeUltimateOp: Operation<ChargeUltimateArgs> = {
       ? `Charge every party member's ultimate by ${show(args.amount)}`
       : args.who === 'lowest'
         ? `Charge the lowest ultimate in the party by ${show(args.amount)}`
+        : args.who === 'target'
+          ? `Charge that party member's ultimate by ${show(args.amount)}`
         : args.who === 'eventOwner'
         ? `Charge that card's owner's ultimate by ${show(args.amount)}`
         : `Charge its owner's ultimate by ${show(args.amount)}`,

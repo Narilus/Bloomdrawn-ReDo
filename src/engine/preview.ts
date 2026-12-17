@@ -33,18 +33,18 @@ export function previewCard(
   const repeats = 1 + scratch.next.repeat;
   scratch.next = { costDelta: 0, repeat: 0 };
   const calls = [...Array.from({ length: repeats }, () => def.effects).flat(), ...chargeOf(def)];
-  return previewOps(scratch, calls, playContext(card, command.target, scratch), registry);
+  return previewOps(scratch, calls, playContext(card, command.target, scratch, command.choice), registry);
 }
 
 /** What firing a member's ultimate would do, or undefined if it would be rejected. */
-export function previewUltimate(state: CombatState, member: EntityId, registry: Registry): Preview[] | undefined {
-  if (validate(state, { type: 'fireUltimate', member }, registry) !== undefined) return undefined;
+export function previewUltimate(state: CombatState, member: EntityId, registry: Registry, choice?: EntityId): Preview[] | undefined {
+  if (validate(state, { type: 'fireUltimate', member, ...(choice !== undefined ? { choice } : {}) }, registry) !== undefined) return undefined;
   const scratch = structuredClone(state);
   const m = scratch.members.find((x) => x.id === member);
   const ultimate = m && characterOf(m, registry)?.ultimate;
   if (!m || !ultimate) return undefined;
   m.gauge = 0;
-  return previewOps(scratch, ultimateEffects(m, registry), ultimateContext(m.id, scratch), registry);
+  return previewOps(scratch, ultimateEffects(m, registry), ultimateContext(m.id, scratch, choice), registry);
 }
 
 /**

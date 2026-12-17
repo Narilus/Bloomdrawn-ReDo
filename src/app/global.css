@@ -20,6 +20,8 @@
   --rapture-gold: #a8a04a;
   --spirit: #c9a45a;
   --unbound: #8a4038;
+  --ally-blue: #6f9fd8;
+  --ally-blue-light: #a9cdf2;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'Nunito Sans', system-ui, sans-serif;
   color-scheme: dark;
@@ -379,6 +381,52 @@ body,
 .panel-buttons {
   display: flex;
   gap: 12px;
+}
+
+/* Picking a card for a play or ultimate (Twinning, Abundance). */
+.picker {
+  top: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 1500px;
+  padding: 16px 22px;
+  z-index: 7;
+}
+
+.picker h3 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 30px;
+}
+
+.picker p {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.picker-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-height: 700px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  --card-em: 11px;
+}
+
+.picker-card {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: transform 0.12s ease-out;
+}
+
+.picker-card:hover,
+.picker-card:focus-visible {
+  transform: translateY(-6px);
+  outline: 2px solid var(--blush);
 }
 
 .panel-buttons .end-turn {
@@ -1340,6 +1388,20 @@ kbd {
   fill: var(--blush);
   stroke: none;
   opacity: 1;
+}
+
+/* Aimed at a party member: blue, so it never reads as an attack (owner, 17 Dec). */
+.aim-arrow.ally path {
+  stroke: var(--ally-blue);
+}
+
+.aim-arrow.ally path.locked {
+  stroke: var(--ally-blue-light);
+}
+
+.aim-arrow.ally marker path {
+  fill: var(--ally-blue-light);
+  stroke: none;
 }
 
 .toast {

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { isAlive, previewCard, validate, type CombatState, type EntityId, type Preview, type Registry } from '../engine/index.ts';
-import { enemyHeight, enemyHome, enemyUnder, PLAY_LINE, type Point } from '../stage/layout.ts';
+import { enemyBox, enemyHeight, enemyHome, enemyUnder, PARTY_HEIGHT, PARTY_HOMES, PLAY_LINE, type Point } from '../stage/layout.ts';
 import { CardView } from './CardView.tsx';
 import { AIM_ORIGIN, AIM_POSE, CARD_EM, CARD_H, CARD_W, fanPose, type Pose } from './fan.ts';
 import { useFrame } from './Frame.tsx';
@@ -11,7 +11,8 @@ import { useFrame } from './Frame.tsx';
  * spends nothing.
  *  press  – pointer down on a card, not yet moved: a click if released here
  *  drag   – the card follows the pointer; above the play line it is armed
- *  aim    – a single-target card is armed and waiting for a target; `held` while still dragging
+ *  aim    – a single-target card is armed and waiting for a target (an enemy, or a party member in
+ *           blue); `held` while still dragging
  *  select – an untargeted card chosen by click or key, waiting for confirm
  */
 type Mode =
@@ -61,10 +62,13 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
   const mode = rawMode.kind !== 'idle' && !hand.some((c) => c.uid === rawMode.uid) ? IDLE : rawMode;
 
   const living = state.enemies.filter(isAlive);
-  const targeted = (uid: EntityId) => {
-    const card = hand.find((c) => c.uid === uid);
-    return card ? registry.cards[card.card]?.target === 'chosenEnemy' : false;
+  const aimsAt = (uid: EntityId): 'enemy' | 'ally' | null => {
+    const target = registry.cards[hand.find((c) => c.uid === uid)?.card ?? '']?.target;
+    return target === 'chosenEnemy' ? 'enemy' : target === 'chosenAlly' ? 'ally' : null;
   };
+  const targeted = (uid: EntityId) => aimsAt(uid) !== null;
+  /** What a card can be aimed at, in the order the arrow keys step through. */
+  const targetsOf = (uid: EntityId): EntityId[] => (aimsAt(uid) === 'ally' ? state.members.map((m) => m.id) : living.map((e) => e.id));
   const enemyAt = (p: Point): EntityId | null =>
     enemyUnder(
       p,
@@ -73,9 +77,19 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
         return home ? [{ id: enemy.id, home, size: registry.enemies[enemy.enemy]?.size }] : [];
       }),
     );
-  const playable = (uid: EntityId) =>
-    validate(state, { type: 'playCard', card: uid, ...(targeted(uid) && living[0] ? { target: living[0].id } : {}) }, registry) ===
-    undefined;
+  // A party member's body, as an enemy's is boxed; the front slot is drawn in front.
+  const memberAt = (p: Point): EntityId | null =>
+    state.members.find((_, slot) => {
+      const home = PARTY_HOMES[slot];
+      if (!home) return false;
+      const box = enemyBox(home, PARTY_HEIGHT * home.scale);
+      return p.x >= box.x && p.x <= box.x + box.w && p.y >= box.y && p.y <= box.y + box.h;
+    })?.id ?? null;
+  const targetAt = (uid: EntityId, p: Point) => (aimsAt(uid) === 'ally' ? memberAt(p) : enemyAt(p));
+  const playable = (uid: EntityId) => {
+    const target = targeted(uid) ? targetsOf(uid)[0] : undefined;
+    return validate(state, { type: 'playCard', card: uid, ...(target ? { target } : {}) }, registry, { pickLater: true }) === undefined;
+  };
 
   const cast = (uid: EntityId, target?: EntityId) => {
     setMode(IDLE);
@@ -84,7 +98,8 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
   };
   const ready = (uid: EntityId, previousTarget?: EntityId | null) => {
     if (targeted(uid)) {
-      const keep = previousTarget && living.some((e) => e.id === previousTarget) ? previousTarget : (living[0]?.id ?? null);
+      const targets = targetsOf(uid);
+      const keep = previousTarget && targets.includes(previousTarget) ? previousTarget : (targets[0] ?? null);
       setMode({ kind: 'aim', uid, pointer: null, target: keep, held: false });
     } else {
       setMode({ kind: 'select', uid });
@@ -106,12 +121,12 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
     if (m.kind === 'press') {
       if (Math.hypot(p.x - m.start.x, p.y - m.start.y) > DRAG_START) setMode({ kind: 'drag', uid: m.uid, pointer: p, grab: m.grab });
     } else if (m.kind === 'drag') {
-      if (targeted(m.uid) && p.y < PLAY_LINE) setMode({ kind: 'aim', uid: m.uid, pointer: p, target: enemyAt(p), held: true });
+      if (targeted(m.uid) && p.y < PLAY_LINE) setMode({ kind: 'aim', uid: m.uid, pointer: p, target: targetAt(m.uid, p), held: true });
       else setMode({ ...m, pointer: p });
     } else if (m.kind === 'aim') {
       if (m.held && p.y > PLAY_LINE + 40) setMode({ kind: 'drag', uid: m.uid, pointer: p, grab: { x: 0, y: 0 } });
-      // While held, the target follows the pointer; once sticky, it stays until another enemy is hovered.
-      else setMode({ ...m, pointer: p, target: enemyAt(p) ?? (m.held ? null : m.target) });
+      // While held, the target follows the pointer; once sticky, it stays until another target is hovered.
+      else setMode({ ...m, pointer: p, target: targetAt(m.uid, p) ?? (m.held ? null : m.target) });
     }
   });
 
@@ -129,12 +144,12 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
     }
   });
 
-  // Clicks that didn't land on a card: pick the aimed enemy, or cancel.
+  // Clicks that didn't land on a card: pick the aimed target, or cancel.
   const onDown = useEffectEvent((e: PointerEvent) => {
     if (e.button !== 0) return;
     const m = mode;
     if (m.kind === 'aim' && !m.held) {
-      const target = enemyAt(toLogical(e));
+      const target = targetAt(m.uid, toLogical(e));
       if (target) cast(m.uid, target);
       else setMode(IDLE);
     } else if (m.kind === 'select') {
@@ -151,11 +166,12 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
     } else if (e.key === 'Enter') {
       if (m.kind === 'aim' && m.target) cast(m.uid, m.target);
       else if (m.kind === 'select') cast(m.uid);
-    } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && m.kind === 'aim' && living.length > 0) {
-      const index = living.findIndex((en) => en.id === m.target);
+    } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && m.kind === 'aim') {
+      const targets = targetsOf(m.uid);
+      if (targets.length === 0) return;
+      const index = targets.indexOf(m.target ?? '');
       const step = e.key === 'ArrowRight' ? 1 : -1;
-      const next = living[(index + step + living.length) % living.length];
-      setMode({ ...m, target: next?.id ?? null });
+      setMode({ ...m, target: targets[(index + step + targets.length) % targets.length] ?? null });
     }
   });
 
@@ -195,7 +211,7 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
 
   return (
     <>
-      {mode.kind === 'aim' && <AimArrow mode={mode} state={state} registry={registry} />}
+      {mode.kind === 'aim' && <AimArrow mode={mode} state={state} registry={registry} ally={aimsAt(mode.uid) === 'ally'} />}
       <div className="hand">
         <AnimatePresence>
           {hand.map((card, index) => {
@@ -240,22 +256,30 @@ export function Hand({ state, registry, onPlay, onAim }: Props) {
   );
 }
 
-function AimArrow({ mode, state, registry }: { mode: Extract<Mode, { kind: 'aim' }>; state: CombatState; registry: Registry }) {
-  const target = state.enemies.find((e) => e.id === mode.target);
-  const home = target ? enemyHome(target.slot, state.enemySlots) : undefined;
-  const end = home && target ? { x: home.x, y: home.y - enemyHeight(registry.enemies[target.enemy]?.size) * 0.55 } : mode.pointer;
+/** The arrow from the hand to the target: blush at an enemy, blue at a party member (owner, 17 Dec). */
+function AimArrow({ mode, state, registry, ally }: { mode: Extract<Mode, { kind: 'aim' }>; state: CombatState; registry: Registry; ally: boolean }) {
+  const slot = state.members.findIndex((m) => m.id === mode.target);
+  const enemy = state.enemies.find((e) => e.id === mode.target);
+  const memberHome = slot >= 0 ? PARTY_HOMES[slot] : undefined;
+  const enemyAt = enemy ? enemyHome(enemy.slot, state.enemySlots) : undefined;
+  const end = memberHome
+    ? { x: memberHome.x, y: memberHome.y - PARTY_HEIGHT * memberHome.scale * 0.55 }
+    : enemyAt && enemy
+      ? { x: enemyAt.x, y: enemyAt.y - enemyHeight(registry.enemies[enemy.enemy]?.size) * 0.55 }
+      : mode.pointer;
   if (!end) return null;
   const start = AIM_ORIGIN;
   const control = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 160 };
+  const head = ally ? 'aim-head-ally' : 'aim-head';
   return (
-    <svg className="aim-arrow" viewBox="0 0 1920 1080">
+    <svg className={ally ? 'aim-arrow ally' : 'aim-arrow'} viewBox="0 0 1920 1080">
       <path
         d={`M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`}
-        className={home ? 'locked' : ''}
-        markerEnd="url(#aim-head)"
+        className={memberHome || enemyAt ? 'locked' : ''}
+        markerEnd={`url(#${head})`}
       />
       <defs>
-        <marker id="aim-head" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <marker id={head} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" />
         </marker>
       </defs>

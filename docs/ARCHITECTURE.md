@@ -104,11 +104,12 @@ Each operation is one file that exports:
 | Ultimates | chargeUltimate (its owner, every member, the triggering card's owner, or the lowest gauge that isn't full, a tie broken on the `targeting` stream), transcend (once per combat; swaps in `ultimate.transcended`) |
 | Domain engines | volley (hits that take the lowest-HP enemy, overflow carrying on; a `volleys` modifier fires it again, each pass choosing targets afresh) |
 | Enemies | delay, stun, changeIntent |
-| Control flow | when (a condition such as `gte`), ifConsume (spend a resource for a bonus branch), repeat, forEachTarget, choose |
+| Control flow | when (a condition such as `gte`), ifConsume (spend a resource for a bonus branch), repeat |
+| Picks | copyCard (a copy of a card the player picks from the hand or the draw pile, keeping its owner). An operation with `choices` lists what can be picked; `choicesOf` gives them to the UI, which opens a picker before sending anything, and the command carries the pick (`choice`). Cancel sends nothing, so the play is undone (owner, 17 Dec). With nothing to pick the picker opens empty and offers only Cancel. |
 
 Control-flow operations hold lists of other operations, so complex cards are nested data, not code. `ifConsume` encodes the Flesh rule once: Embryo is consumed only when the bonus branch actually resolves.
 
-Targets are data too: `self`, `party`, `chosenEnemy`, `allEnemies`, `lowestHpEnemy`, `randomEnemy` (from the seeded stream). Volley targeting with overflow is a selector, not a special case.
+Targets are data too: `self`, `party`, `chosenEnemy`, `chosenAlly` (a party member, aimed at with a blue arrow; owner, 17 Dec), `allEnemies`, `lowestHpEnemy`, `randomEnemy` (from the seeded stream). Volley targeting with overflow is a selector, not a special case.
 
 ### Card text
 
