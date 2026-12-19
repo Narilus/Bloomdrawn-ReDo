@@ -24,6 +24,7 @@ Status: spike done 19 Dec on CachyOS, for the owner's choice. Targets: Linux (Ap
 
 ## Found along the way
 - **A game bug on large and hi-DPI screens.** The battle backdrop is 1080 px tall, and any frame needing more pixels than that drew it too small, from the top-left. That covers scale 2 here, and the owner's Windows 11 window maximised on a 1440p ultrawide (19 Dec). It happened in plain Chromium too. Fixed on main (bcac23f), and checked by a live resize to 3438×1390; the spike packages were rebuilt with the fix as 0.0.2.
+- **The last enemy didn't fall.** The owner found it on Windows (19 Dec), and it happens in Chromium too: the killing hit's own defeat event was dropped when it ended the fight. Fixed in the engine (8efbab6). The spike was rebuilt as 0.0.3, and sound works on Windows.
 - **The package must use relative asset paths** (Vite `base: './'`). With absolute paths, Pixi resolves `/assets/x.png` against `app://bloomdrawn/` as `app://assets/x.png`, a different origin, and the battlefield stays empty.
 - **Packaging details.** The page loads from a fixed `app://bloomdrawn` origin, so saves don't depend on where the AppImage sits. Electron belongs in devDependencies, or electron-builder packs a second copy of it (+280 MB). electron-builder makes the Windows zip on Linux without Wine.
 
@@ -31,4 +32,4 @@ Status: spike done 19 Dec on CachyOS, for the owner's choice. Targets: Linux (Ap
 Electron. It gives the same Chromium on both platforms, the engine Playwright already tests. Sound, WebGL and saves need nothing from the player's system, and builds for both platforms come from this machine with npm alone. The cost is roughly 120–135 MB more per download.
 
 ## For the owner to try on Windows 11
-Copy `dist/desktop-spike/Bloomdrawn Spike-0.0.2-win.zip` to the Windows machine and unzip it. (`npm run build` empties `dist/`, so copy it out first.) Run `Bloomdrawn Spike.exe`: it opens the heavy test fight with a frame-rate readout bottom-left after about 18 s. Run it with `--menu` to play from the main menu, and check that sounds play and that a profile survives closing and reopening. The Linux AppImage sits beside it.
+Copy `dist/desktop-spike/Bloomdrawn Spike-0.0.3-win.zip` to the Windows machine and unzip it. (`npm run build` empties `dist/`, so copy it out first.) Run `Bloomdrawn Spike.exe`: it opens the heavy test fight with a frame-rate readout bottom-left after about 18 s. Run it with `--menu` to play from the main menu, and check that sounds play and that a profile survives closing and reopening. The Linux AppImage sits beside it.
