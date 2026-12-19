@@ -329,7 +329,7 @@ Bloomdrawn keeps a Morimens-style RPG layer: characters level, ascend, take dupe
 | Skill levels | Skill items level each personal card, the ultimate and the passive individually; levels raise numbers only, with mechanical changes reserved for bespoke kit designs | Targeted investment in a favourite |
 | Character dupes | Potential, P1–P5 (owner, 15 Nov; called C1–C5 before): passive, stats, a Flavour card, ultimate, a capstone. Overflow converts to profile-shop currency | Pull sink; vertical investment |
 | Weapons | Equipped in team presets, one under each member, and a weapon at most once per preset, so each weapon's effect counts once in a team; one weapon may sit in any number of presets, and a run copies its preset's weapons at the start (owner, 15 Nov). SSR, SR or R; a main stat (a share of the wielder's stat, so no weapon levels, on trial: owner, 14 Nov) and an effect; duplicates reinforce it from +0 to +5. Signature weapons are SSR (`docs/notes/weapons.md`) | Pull sink; stats and build options |
-| Gear | Six slots, set bonuses, main stats, substats, rerolls | Deep build tuning; recommended for a later phase |
+| Gear | Six slots, set bonuses, main stats, substats, rerolls | Deep build tuning; deferred to a later content release (owner, 19 Dec) |
 | Profile level | Earned by play (fights, Trials, first Trial clears, SSR pulls), never by EXP items; 1 to 50 on an exponential curve. Profile levels 5, 10 and 15 allow the ascensions at 10, 20 and 30, and each level gives 1 pull (owner, 31 Oct) | Paces raw power behind real play |
 
 Materials drop from ordinary runs, scaled by depth. **Trials** are optional boss challenges that let the player target a specific material. No material has a single mandatory source.
@@ -598,13 +598,14 @@ The two highlighted gates matter most: the hand must feel right at M1 before any
 
 These are deliberately undecided; each is settled before the milestone that needs it.
 
-- [ ] Does gear ship at launch, or in a later phase? Recommendation: design now, ship later.
+- [x] Decided (owner, 19 Dec): gear stays deferred to a later content release.
 - [x] Decided as built (M3 signed off 23 Oct; scaling kept in M6.12, 6 Dec): the clock ticks per stage and each stage's effects, Fruiting's being Bloom nodes (owner, 20 Oct).
 - [x] Decided as built (M3.6 signed off 22 Oct): using a Camp ticks the clock; passing it doesn't.
 - [x] Decided (owner, 31 Oct): no power-band table; a depth's enemies are at its level, and the scaling is modelled.
-- [ ] Reward economy: pulls, EXP and materials earned per run, depth and milestone.
-- [ ] Final names for Anthe and Hester; Shiori's place (post-launch, or Spirit with a mythic source).
-- [ ] Final names for Obols, pulls, profile money and item tiers. Working names: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials).
+- [x] Decided (owner, 19 Dec): the reward economy as built is accepted (pulls, EXP and materials earned per run, depth and milestone).
+- [x] Decided (owner, 19 Dec): Anthe and Hester keep their names.
+- [ ] Shiori's place (post-launch, or Spirit with a mythic source).
+- [x] Decided (owner, 19 Dec): the working names for Obols, pulls, profile money and item tiers are final: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials).
 - [ ] Content warning list and intensity settings for release.
 - [x] Decided: PixiJS for the battlefield, with React and Motion; the M0 spike checks feel only.
 - [ ] Desktop wrapper (Tauri or Electron) and release platforms.

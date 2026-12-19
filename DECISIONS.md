@@ -338,8 +338,8 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - The same goes for the house art style's added flowers and vines (owner, 19 Dec): they are wanted only where a character comes with no other direction. A kit that says she is free of the Bloom gets none, or few. Locked to the baseline, every character drifts toward looking the same despite the anti-sameness rules. The battery's sprite: medium horns, plain with no bands or bells; her body proportions in the second round are right.
 - The Flesh battery joins (owner, 19 Dec) as Naftita, the Twice-Given, with the working names kept (her cards, and the drafted rewards Anoint and Laden Table). The card picker and blue ally aiming pass his feel check. Cards aimed at a party member read "Charge target party member's ultimate".
 
+- Open questions settled (owner, 19 Dec): the reward economy as built is accepted; the names stand (Anthe, Hester, Obols, and the working names for pulls, money, currencies and item tiers); gear stays deferred to a later content release.
+
 ## Open
-- Gear at launch or later (recommendation: later).
-- Reward economy.
-- Final names: Anthe, Hester, Obols, pull and currency names. Shiori's place.
+- Shiori's place.
 - Content warnings and intensity settings; the desktop wrapper.
