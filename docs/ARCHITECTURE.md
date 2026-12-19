@@ -49,6 +49,7 @@ src/
   save/          versioned save format, migrations, storage adapters
 tools/
   lab/           dev-only content lab (spawn any party, enemy, card)
+desktop/         the Electron shell: main.js, the app's package.json, and game/ (the build, not committed)
 ```
 
 | Folder | May import | Must not import |
@@ -366,3 +367,12 @@ All settled; recorded here for reference.
 - [x] Card text: authored templates with bound number slots for complex cards; generated text for simple ones.
 - [x] Chain depth cap starts at 8; a capped chain drops its remaining operations with a quiet log line.
 - [x] Storage: IndexedDB via `idb-keyval`, plain JSON, persistent-storage request, export/import backups.
+
+## Desktop build
+
+The game ships as an Electron app for Linux (AppImage) and Windows (portable `.exe`), packaged on Linux and uploaded to GitHub Releases, unsigned (`docs/notes/desktop-wrapper.md`). The renderer is the same web build, so it gets nothing native beyond its window.
+
+- **Build:** `npm run desktop:build` builds the game into `desktop/game/` with relative asset paths (`--base ./`). Pixi resolves a root path like `/assets/x.png` against the app's own scheme as a different origin, and the battlefield stays empty.
+- **Shell:** `desktop/main.js` serves `desktop/game/` from the fixed origin `app://bloomdrawn`, so IndexedDB saves stay put wherever the app runs from. Electron keeps them in the player's app data folder (`%APPDATA%\Bloomdrawn` on Windows, `~/.config/Bloomdrawn` on Linux). One copy runs at a time. The window is 16:9 and fits the screen, there is no menu bar, F11 toggles fullscreen, the page can't navigate away, and web links open in the browser. The renderer is sandboxed with context isolation and no Node.
+- **Package:** `npm run package` writes `release/`, with the version from `desktop/package.json`. The archive holds only the shell and the build; Vite has bundled every runtime dependency already, so `node_modules` is excluded (`electron-builder.json`).
+- **Test:** `npm run e2e:desktop` boots the shell and checks that a run saved in one launch continues in the next. With `BLOOMDRAWN_APP` set to a packaged executable, it tests the package instead.

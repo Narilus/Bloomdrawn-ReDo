@@ -26,9 +26,11 @@ const pureGlobals = [
 ].map((name) => ({ name, message: 'Pure code must not use ambient browser, clock or random inputs.' }));
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'test-results', 'playwright-report', 'coverage', 'reference'] },
+  { ignores: ['dist', 'node_modules', 'test-results', 'playwright-report', 'coverage', 'reference', 'desktop/game', 'release'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // The desktop shell runs in Electron's main process: Node with the web's fetch types.
+  { files: ['desktop/*.js'], languageOptions: { globals: globals.node } },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },

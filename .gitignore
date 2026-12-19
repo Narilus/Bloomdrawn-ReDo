@@ -8,3 +8,5 @@ test-results/
 .DS_Store
 art/cut/
 .external/
+desktop/game/
+release/

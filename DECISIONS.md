@@ -342,6 +342,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Intensity setting (owner, 19 Dec): deferred until content strictly needs it. Despite the overall direction, little in the game would benefit: no blood effects or gore, and no explicit imagery beyond the Tent-Walker's somewhat suggestive look.
 - Shiori (owner, 19 Dec): kept as a name for a later character, with no Domain, kit or look yet.
 - Content warnings (owner, 19 Dec): the suggested list, recorded in DESIGN.md: body horror and transformation, surgical and medical imagery, pregnancy, birth and fertility imagery, and cults and religious ritual across the game; disease and infection, implied human experimentation, insects, clustered holes, stylised wounds and mildly suggestive character designs in some content. Blood and gore, self-harm and flashing lights stay off until content brings them. Showing the list in README.md, on the GitHub page, is enough.
+- Desktop release (owner, 19 Dec): Linux and Windows; a portable Windows build and an AppImage; uploaded to GitHub Releases; unsigned for the first release. The Electron build is packaged as the first release candidate, starting at the main menu, for his full test, persistence included.
 
 ## Open
-- The desktop wrapper.
+- The desktop wrapper: Electron, pending the owner's test of the release candidate.

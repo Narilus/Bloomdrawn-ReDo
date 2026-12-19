@@ -1,0 +1,8 @@
+{
+  "name": "bloomdrawn",
+  "productName": "Bloomdrawn",
+  "version": "0.1.0",
+  "description": "A roguelike deckbuilding gacha with no monetisation.",
+  "type": "module",
+  "main": "main.js"
+}

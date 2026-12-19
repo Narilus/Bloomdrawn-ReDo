@@ -1,6 +1,6 @@
 # Desktop wrapper: Tauri or Electron
 
-Status: spike done 19 Dec on CachyOS, for the owner's choice. Targets: Linux (AppImage) and Windows (portable build), uploaded to GitHub Releases. Code signing is out of scope for the first release, so Windows SmartScreen will warn.
+Status: spike done 19 Dec on CachyOS. The owner had the Electron build packaged as the first release candidate (0.1.0, 19 Dec), built as ARCHITECTURE.md's "Desktop build" describes. The spike packages in `dist/desktop-spike/` are superseded. Targets: Linux (AppImage) and Windows (portable build), uploaded to GitHub Releases. Code signing is out of scope for the first release, so Windows SmartScreen will warn.
 
 ## How it was measured
 - The game was built with the test fight's URL settings kept: four party members, three enemies (Garden Husk, Grafted Stag, Seed Mother), pollen at Fruiting, in a 1600×900 window on a Radeon Vega (Cezanne) at 60 Hz.

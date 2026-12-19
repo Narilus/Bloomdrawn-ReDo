@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: 'desktop.spec.ts', // the desktop build's own run: playwright.desktop.config.ts
   outputDir: 'test-results',
   fullyParallel: true,
   reporter: 'list',
