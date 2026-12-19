@@ -1,6 +1,6 @@
 # Bloomdrawn — Technical Architecture v0.1
 
-18 Oct 2026 · William Blight · Exported from https://claude.ai/code/artifact/d32a9cce-ae63-4c84-b97c-551fb3c1e0ed
+18 Oct 2026 · Project owner · Exported from https://claude.ai/code/artifact/d32a9cce-ae63-4c84-b97c-551fb3c1e0ed
 
 ## Goal
 

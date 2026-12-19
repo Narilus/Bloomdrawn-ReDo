@@ -1,6 +1,6 @@
 # Bloomdrawn — working rules
 
-A no-monetisation roguelike deckbuilding gacha. One builder (you), one owner (William), who plays every milestone and signs off feel.
+A no-monetisation roguelike deckbuilding gacha. One builder (you), one owner (the project owner), who plays every milestone and signs off feel.
 
 ## Read first
 - `PLAN.md`: current milestone and task, with "done when" lines. Update it as tasks finish.

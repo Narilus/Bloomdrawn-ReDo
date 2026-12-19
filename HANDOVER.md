@@ -4,7 +4,7 @@ From the planning session of 18 Oct 2026 (cloud chat, no repo) to the first buil
 
 ## Who and what
 
-- **Owner:** William Blight (GitHub: Narilus). He signs off design and anything subjective, especially feel. He knows the game well and corrects drift quickly. Ask when a design question is genuinely open. Don't invent answers to fill gaps.
+- **Owner:** the project owner (GitHub: Narilus). He signs off design and anything subjective, especially feel. He knows the game well and corrects drift quickly. Ask when a design question is genuinely open. Don't invent answers to fill gaps.
 - **Game:** Bloomdrawn is a party-driven roguelike deckbuilder with a full RPG gacha layer and **no monetisation**. The main reference is Morimens. The setting is a flesh-flower from space (Annihilation's Shimmer as reference).
 - **This attempt:** a clean restart, built by Claude as one continuous builder. The owner is explicitly benchmarking this against earlier orchestrators (GPT 5.4–5.6 / "Sol"). Those runs failed by overengineering tests, workflows and audit loops. Winning the benchmark means a playable game that grows steadily. It does not mean more process.
 

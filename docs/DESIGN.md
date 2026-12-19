@@ -1,6 +1,6 @@
 # Bloomdrawn — Design Document v0.1
 
-18 Oct 2026 · William Blight · Canonical copy: https://claude.ai/code/artifact/7f39bdcb-d5e4-4ee2-af97-b5e114beb49c (this file is an export; the repo copy becomes canonical once the repo exists)
+18 Oct 2026 · Project owner · Canonical copy: https://claude.ai/code/artifact/7f39bdcb-d5e4-4ee2-af97-b5e114beb49c (this file is an export; the repo copy becomes canonical once the repo exists)
 
 ## Overview
 
