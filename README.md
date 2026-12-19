@@ -87,6 +87,25 @@ npm run package        # the Windows .exe and the Linux AppImage, in release/
 - [Architecture](docs/ARCHITECTURE.md): how it is built.
 - [Plan](PLAN.md) and [Decisions](DECISIONS.md): where development stands and what has been decided.
 
+## Licence
+
+Bloomdrawn is free and source-available. It isn't "open source" in the formal sense, because its licence forbids commercial use.
+
+Everything in this repository is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), with one additional permission (see [LICENSE](LICENSE)). In plain words:
+
+- Forking it, changing it and improving it are welcome.
+- Selling it, or anything made from it, isn't.
+- A fork must credit the original project and stay under the same licence.
+- A copy or fork may accept voluntary donations, as long as they unlock nothing and no part of it is sold or paywalled.
+
+If you fork it, please give your version its own name rather than "Bloomdrawn".
+
+Third-party parts (libraries, fonts and sound effects) keep their own licences; see [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Contributing
+
+Pull requests are accepted under the project's licence: by opening one, you agree that your contribution is licensed under CC BY-NC-SA 4.0 with the additional permission in [LICENSE](LICENSE).
+
 ## AI disclosure
 
 Bloomdrawn is made by one developer working with AI tools. To be specific:

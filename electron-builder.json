@@ -4,6 +4,11 @@
   "directories": { "app": "desktop", "output": "release" },
   "files": ["main.js", "package.json", "icon.png", "game/**/*", "!node_modules/**/*"],
   "asar": true,
+  "extraFiles": [
+    { "from": "LICENSE", "to": "LICENSE" },
+    { "from": "THIRD_PARTY.md", "to": "THIRD_PARTY.md" },
+    { "from": "licenses", "to": "licenses" }
+  ],
   "electronLanguages": ["en-GB", "en-US"],
   "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
   "linux": { "target": ["AppImage"], "category": "Game", "icon": "desktop/icon.png" },
