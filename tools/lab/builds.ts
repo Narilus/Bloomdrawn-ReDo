@@ -101,7 +101,7 @@ export function trios(domains: string): Party[] {
 /**
  * The Flesh battery measured (owner, 17 Dec; docs/notes/battery-kit.md): Flesh's three with each of
  * the other Domains' six as the fourth, first with Ottilie as the third and then with the battery,
- * and the pure Flesh four. Needs the staged kits (`loadRegistry({ upcoming: true })`).
+ * and the pure Flesh four.
  */
 export function battery(): Party[] {
   const flex = Object.entries(PAIRS).flatMap(([d, pair]) => (d === 'flesh' ? [] : pair));

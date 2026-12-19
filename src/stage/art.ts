@@ -8,6 +8,7 @@ import isadoraBattle from '../assets/battle/isadora.png';
 import kibaneBattle from '../assets/battle/kibane.png';
 import margueriteBattle from '../assets/battle/marguerite.png';
 import ottilieBattle from '../assets/battle/ottilie.png';
+import naftitaBattle from '../assets/battle/naftita.png';
 import perpetuaBattle from '../assets/battle/perpetua.png';
 import yueBattle from '../assets/battle/yue.png';
 import houndBattle from '../assets/battle/bloom-rib-hound.png';
@@ -73,6 +74,7 @@ export const battleArt: Readonly<Record<string, string>> = {
   hester: hesterBattle,
   kibane: kibaneBattle,
   ottilie: ottilieBattle,
+  naftita: naftitaBattle,
   perpetua: perpetuaBattle,
   yue: yueBattle,
   marguerite: margueriteBattle,

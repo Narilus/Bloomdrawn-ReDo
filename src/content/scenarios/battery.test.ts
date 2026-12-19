@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { apply, choicesOf, GAUGE_MAX, startCombat, type CombatState, type Command } from '../../engine/index.ts';
+import { CHARACTER_BANNER, WEAPON_BANNER } from '../banners.ts';
 import { registry as gameRegistry } from '../registry.ts';
 import { withoutCrit } from '../testing/scenario.ts';
-import { upcomingRegistry } from '../testing/upcoming.ts';
 
-// The Flesh battery (owner's draft 13 Dec, answered 17 Dec; docs/notes/battery-kit.md), staged in
-// `content/upcoming/` until she has art.
+// The Flesh battery (owner's draft 13 Dec, answered 17 Dec; docs/notes/battery-kit.md), joined 19 Dec.
 
-const registry = withoutCrit(upcomingRegistry);
+const registry = withoutCrit(gameRegistry);
 const DUMMY = 'enemy.training-dummy';
 const HORN = 'weapon.horn-of-plenty';
 
@@ -36,12 +35,12 @@ function run(state: CombatState, command: Command) {
 }
 const consumes = (events: { type: string; resource?: string }[]) => events.filter((e) => e.type === 'resourceConsumed' && e.resource === 'embryo').length;
 
-describe('the Flesh battery is staged, not in the game', () => {
-  it('is valid content in the staging registry, a Flesh Support, and not yet playable', () => {
-    expect(upcomingRegistry.characters['naftita']).toMatchObject({ domain: 'flesh', role: 'support', stats: { hp: 55, attack: 9, defense: 15 } });
-    expect(upcomingRegistry.weapons[HORN]).toMatchObject({ signature: 'naftita', main: { stat: 'hp' } });
-    expect(gameRegistry.characters['naftita']).toBeUndefined();
-    expect(gameRegistry.weapons[HORN]).toBeUndefined();
+describe('the Flesh battery has joined the game', () => {
+  it('is a Flesh Support in the character banner pool, her signature in the weapon pool', () => {
+    expect(gameRegistry.characters['naftita']).toMatchObject({ domain: 'flesh', role: 'support', stats: { hp: 55, attack: 9, defense: 15 } });
+    expect(gameRegistry.weapons[HORN]).toMatchObject({ signature: 'naftita', main: { stat: 'hp' } });
+    expect(CHARACTER_BANNER.pool).toContain('naftita');
+    expect(WEAPON_BANNER.pool).toContain(HORN);
   });
 });
 

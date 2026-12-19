@@ -4,7 +4,7 @@ import * as signatures from './weapons/signatures.ts';
 
 // The banners (owner, 28 Oct; docs/DESIGN.md, "Banners"): there is no Standard banner. The player
 // picks a Focus from a pool, and a lost 50/50 gives another pool entry. New characters join the
-// character pool for good; the starters never do (the survival kits joined 13 Dec). The weapon banner's pool is every signature,
+// character pool for good; the starters never do (the survival kits joined 13 Dec, the Flesh battery 19 Dec). The weapon banner's pool is every signature,
 // the starters' included (owner, 14 Nov). On both, an SR is a random SR weapon and an R is half the
 // time a random R weapon, otherwise Memories and Ducats (docs/notes/weapons.md); amounts are placeholders.
 
@@ -17,7 +17,7 @@ export const CHARACTER_BANNER: BannerDef = {
   name: 'Character',
   kind: 'character',
   pity: 'character',
-  pool: ['virelle', 'isadora', 'kibane', 'hester', 'ottilie', 'perpetua', 'yue', 'marguerite'],
+  pool: ['virelle', 'isadora', 'kibane', 'hester', 'ottilie', 'perpetua', 'yue', 'marguerite', 'naftita'],
   sr: SR_WEAPONS,
   r: R,
 };

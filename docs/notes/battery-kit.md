@@ -1,6 +1,6 @@
 # Flesh battery kit
 
-Status: **answered by the owner, 17 Dec; built and staged in `src/content/upcoming/` (17 Dec), waiting on art.** To play her before then, start the dev server with `VITE_UPCOMING=1 npm run dev` and open a test fight such as `/?enemies=enemy.training-dummy&party=naftita,maelia,virelle,ottilie&weapons=weapon.horn-of-plenty&gauges=100`.
+Status: **answered by the owner, 17 Dec; built 17 Dec; art picked and joined the game 19 Dec, with the working names kept and the picker and ally aiming passing his feel check.** A test fight for her: `/?enemies=enemy.training-dummy&party=naftita,maelia,virelle,ottilie&weapons=weapon.horn-of-plenty&gauges=100`.
 - The draft and the answers are the owner's own notes (`flesh-battery-kit.md` and `flesh-battery-answers.md`, not committed). My review of 14 Dec is in git history.
 - Names marked (w) are working names.
 - Numbers are the owner's, or are marked "my draft" for him to approve. Every number is a placeholder until the lab measures it.

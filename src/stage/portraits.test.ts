@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { registry } from '../content/registry.ts';
-import { upcomingRegistry } from '../content/testing/upcoming.ts';
 import { battleArt, portraitArt } from './art.ts';
 
 describe('portraits (M6.11)', () => {
-  // A kit staged in content/upcoming/ gets her art before she joins (the Flesh battery, 19 Dec), so
-  // her name counts too.
-  it('each portrait file is named after a playable or staged character, so a typo never leaves her ring blank', () => {
-    expect(Object.keys(portraitArt).filter((id) => upcomingRegistry.characters[id] === undefined)).toEqual([]);
+  it('each portrait file is named after a playable character, so a typo never leaves her ring blank', () => {
+    expect(Object.keys(portraitArt).filter((id) => registry.characters[id] === undefined)).toEqual([]);
   });
 
   it('every character has her portrait (M6.11)', () => {

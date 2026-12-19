@@ -336,6 +336,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Signatures (owner, 17 Dec): one may carry several effects, and an effect that would break if multiplied (Embryo, hand size) doesn't scale. A signature may be tight to its owner if he approves; usually several characters should benefit. The battery's signature: main stat HP; the wielder's non-Strike cards gain 1 Embryo before their consumes; +1 hand size; each Embryo the wielder consumes charges her 1 at +0, one more per step, 6 at +5.
 - Given visual guidance overrides DESIGN's look leans (owner, 17 Dec): the leans and rules are for designing a character from little or no guidance.
 - The same goes for the house art style's added flowers and vines (owner, 19 Dec): they are wanted only where a character comes with no other direction. A kit that says she is free of the Bloom gets none, or few. Locked to the baseline, every character drifts toward looking the same despite the anti-sameness rules. The battery's sprite: medium horns, plain with no bands or bells; her body proportions in the second round are right.
+- The Flesh battery joins (owner, 19 Dec) as Naftita, the Twice-Given, with the working names kept (her cards, and the drafted rewards Anoint and Laden Table). The card picker and blue ally aiming pass his feel check. Cards aimed at a party member read "Charge target party member's ultimate".
 
 ## Open
 - Gear at launch or later (recommendation: later).

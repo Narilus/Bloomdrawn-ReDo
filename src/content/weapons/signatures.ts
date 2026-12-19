@@ -1,10 +1,10 @@
-import { add, applyStatus, cardHeld, damage, eventAmount, eventHpLost, gainMana, gainResource, gainShield, gte, heal, ifConsume, manaDebtOwed, min, mul, percentOf, resource, stacks, stat, when } from '../../engine/index.ts';
-import { pct, weapon } from '../define.ts';
+import { add, applyStatus, cardHeld, chargeUltimate, damage, draw, eventAmount, eventHpLost, gainMana, gainResource, gainShield, gte, heal, ifConsume, manaDebtOwed, min, mul, percentOf, resource, stacks, stat, when } from '../../engine/index.ts';
+import { pct, REINFORCE_PER_STEP, weapon } from '../define.ts';
 import { bleed } from '../statuses/bleed.ts';
 import { danceOfBells } from '../statuses/dance.ts';
 
 // The signature weapons (docs/notes/weapons.md; owner, 14 Nov; the survival kits' four, 12 Dec, in
-// docs/notes/survival-kits.md). Each is best on its character
+// docs/notes/survival-kits.md; the Flesh battery's, 17 Dec, in docs/notes/battery-kit.md). Each is best on its character
 // but names a mechanic, not a card, so a later character who shares it can use it. Effects say "the
 // wielder". `p` is the reinforcement power, 1 at +0 to 1.5 at +5. Main stats are placeholders for the lab.
 
@@ -133,4 +133,24 @@ export const fieldSatchel = weapon({
       { on: 'turnStart', do: [ifConsume(SATCHEL, 1, [gainMana(1), gainShield(mul(0.5 * p, stat('defense')))])] },
     ],
   }),
+});
+
+// The Flesh battery's: its Embryo and hand size don't scale, since multiplying them would break them;
+// its charge per Embryo rises by 1 a step, 1 at +0 to 6 at +5 (owner, 17 Dec).
+export const hornOfPlenty = weapon({
+  id: 'weapon.horn-of-plenty', name: "Naftita's Horn of Plenty", rarity: 'ssr', signature: 'naftita',
+  main: { stat: 'hp', amount: 30 },
+  effect: (p) => {
+    const charge = 1 + Math.round((p - 1) / REINFORCE_PER_STEP);
+    return {
+      text:
+        "Each card the wielder plays, other than a Strike, gains 1 Embryo before it resolves. +1 hand size. " +
+        `Each Embryo the wielder consumes charges the wielder's ultimate by ${charge}.`,
+      triggers: [
+        { on: 'cardPlayed', early: true, filter: { source: 'self', notSlots: ['strike'] }, do: [gainResource('embryo', 1)] },
+        { on: 'handDrawn', do: [draw(1)] },
+        { on: 'resourceConsumed', filter: { source: 'self', resource: 'embryo' }, do: [chargeUltimate(mul(charge, eventAmount()))] },
+      ],
+    };
+  },
 });

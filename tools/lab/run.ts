@@ -62,7 +62,7 @@ const { values } = parseArgs({
     swap: { type: 'string', default: '' },
     // In place of the usual teams, 3:1 teams with a survival kit's healer (tools/lab/builds.ts, trios): `all` or Domains, comma-separated.
     trios: { type: 'string', default: '' },
-    // In place of the usual teams, the Flesh battery's (tools/lab/builds.ts, battery), with the staged kits loaded.
+    // In place of the usual teams, the Flesh battery's (tools/lab/builds.ts, battery).
     battery: { type: 'boolean', default: false },
   },
 });
@@ -72,7 +72,7 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry({ upcoming: values.battery }), values.scale);
+const registry: Registry = withScale(await loadRegistry(), values.scale);
 const BUILDS = [AVERAGE, STRONG].map((b) =>
   values.battery ? { ...b, parties: battery() } : values.trios ? { ...b, parties: trios(values.trios) } : withSwaps(b, values.swap),
 );

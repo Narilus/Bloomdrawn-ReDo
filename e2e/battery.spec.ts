@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-// The Flesh battery (staged in content/upcoming/, on the dev server started with VITE_UPCOMING=1):
-// cards aimed at a party member draw a blue arrow, and her ultimate opens a card picker that Cancel
-// backs out of.
-test.use({ baseURL: 'http://localhost:5175' });
+// The Flesh battery (joined 19 Dec): cards aimed at a party member draw a blue arrow, and her
+// ultimate opens a card picker that Cancel backs out of.
 const FIGHT = '/?enemies=enemy.training-dummy&party=naftita,maelia,virelle,ottilie&weapons=weapon.horn-of-plenty&gauges=100';
 
 test('Blessing of Plenty aims at a party member in blue; Abundance picks a card, or cancels', async ({ page }) => {
