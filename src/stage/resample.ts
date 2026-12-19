@@ -79,3 +79,13 @@ export function sharpen(src: Pixels, amount: number): Pixels {
   }
   return { width, height, data: out };
 }
+
+/**
+ * The height in device pixels to resample a sprite to: its on-screen height, but never more than
+ * the art's own, which is drawn at full size for the GPU to enlarge. The sprite's scale must come
+ * from this height, or art smaller than the screen asks for (a 1080-tall scene at a pixel ratio of
+ * 2) is drawn too small.
+ */
+export function fitHeight(drawn: number, sourceHeight: number): number {
+  return Math.min(Math.max(1, Math.round(drawn)), sourceHeight);
+}

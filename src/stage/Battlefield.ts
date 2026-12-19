@@ -3,7 +3,7 @@ import { allIntents, createStreams, nextFloat, PARTY, type CombatState, type Eng
 import { Actor } from './Actor.ts';
 import { Pollen } from './pollen.ts';
 import { battleArt } from './art.ts';
-import { downscale, sharpen, type Pixels } from './resample.ts';
+import { downscale, fitHeight, sharpen, type Pixels } from './resample.ts';
 import { registry } from '../content/registry.ts';
 import { ENEMY_HEIGHT, enemyDepth, enemyHeight, enemyHome, HEIGHT, PARTY_HEIGHT, PARTY_HOMES, WIDTH, type Fit } from './layout.ts';
 
@@ -127,10 +127,10 @@ export class Battlefield {
   fitTo(fit: Fit): void {
     this.fit = fit;
     for (const entry of this.sprites) {
-      const height = Math.max(1, Math.round(entry.height * fit.scale * fit.dpr));
+      entry.pixels ??= pixelsOf(entry.source);
+      const height = fitHeight(entry.height * fit.scale * fit.dpr, entry.pixels?.height ?? entry.source.height);
       if (entry.sprite.texture.height === height) continue;
       const previous = entry.sprite.texture;
-      entry.pixels ??= pixelsOf(entry.source);
       entry.sprite.texture = entry.pixels ? resample(entry.pixels, height) : entry.source;
       if (previous !== entry.source) previous.destroy(true);
       // The actor's depth scale is applied by the actor, so undo it here.
