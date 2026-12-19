@@ -488,7 +488,7 @@ The reference set is the four OpenAI concepts from the earlier builds (the garde
 
 ### Content warnings
 
-Content with strong horror motifs carries descriptive warning tags, such as body horror, blood, surgical imagery and ritual harm. These drive an intensity setting. The tone is curiosity and unease, never cheap cruelty, and characters are treated with compassion.
+Content with strong horror motifs carries descriptive warning tags, such as body horror, blood, surgical imagery and ritual harm. These will drive an intensity setting, deferred until content strictly needs it: today the game has no blood or gore, and nothing explicit beyond the Tent-Walker's suggestive look (owner, 19 Dec). The tone is curiosity and unease, never cheap cruelty, and characters are treated with compassion.
 
 ## UI and feel
 
@@ -606,6 +606,7 @@ These are deliberately undecided; each is settled before the milestone that need
 - [x] Decided (owner, 19 Dec): Anthe and Hester keep their names.
 - [ ] Shiori's place (post-launch, or Spirit with a mythic source).
 - [x] Decided (owner, 19 Dec): the working names for Obols, pulls, profile money and item tiers are final: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials).
-- [ ] Content warning list and intensity settings for release.
+- [x] Decided (owner, 19 Dec): the intensity setting is deferred until content strictly needs it.
+- [ ] Content warning list for release.
 - [x] Decided: PixiJS for the battlefield, with React and Motion; the M0 spike checks feel only.
 - [ ] Desktop wrapper (Tauri or Electron) and release platforms.

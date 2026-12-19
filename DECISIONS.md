@@ -339,7 +339,8 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - The Flesh battery joins (owner, 19 Dec) as Naftita, the Twice-Given, with the working names kept (her cards, and the drafted rewards Anoint and Laden Table). The card picker and blue ally aiming pass his feel check. Cards aimed at a party member read "Charge target party member's ultimate".
 
 - Open questions settled (owner, 19 Dec): the reward economy as built is accepted; the names stand (Anthe, Hester, Obols, and the working names for pulls, money, currencies and item tiers); gear stays deferred to a later content release.
+- Intensity setting (owner, 19 Dec): deferred until content strictly needs it. Despite the overall direction, little in the game would benefit: no blood effects or gore, and no explicit imagery beyond the Tent-Walker's somewhat suggestive look.
 
 ## Open
 - Shiori's place.
-- Content warnings and intensity settings; the desktop wrapper.
+- The content warning list for release; the desktop wrapper.
