@@ -53,7 +53,7 @@ export const defense = card({
 
 const blessingOf = (retained: boolean): Partial<CardDef> => ({
   effects: [chargeUltimate(35, 'target'), refillMana(), pour(retained), transcend()],
-  text: `Charge that party member's ultimate by {effects.0.amount}. Refill your Mana. ${capital(LIBATION(retained))}. Transcend.`,
+  text: `Charge target party member's ultimate by {effects.0.amount}. Refill your Mana. ${capital(LIBATION(retained))}. Transcend.`,
 });
 
 export const blessingOfPlenty = card({
@@ -90,7 +90,7 @@ export const twinning = card({
 export const anoint = card({
   id: 'naftita.anoint', name: 'Anoint', owner: 'naftita', reward: true, cost: 1, target: 'chosenAlly',
   effects: [chargeUltimate(10, 'target'), gainResource('embryo', 1)],
-  text: "Charge that party member's ultimate by {effects.0.amount}. Gain {effects.1.amount} Embryo.",
+  text: "Charge target party member's ultimate by {effects.0.amount}. Gain {effects.1.amount} Embryo.",
 });
 
 export const ladenTable = card({

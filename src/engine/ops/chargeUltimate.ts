@@ -67,7 +67,7 @@ export const chargeUltimateOp: Operation<ChargeUltimateArgs> = {
       : args.who === 'lowest'
         ? `Charge the lowest ultimate in the party by ${show(args.amount)}`
         : args.who === 'target'
-          ? `Charge that party member's ultimate by ${show(args.amount)}`
+          ? `Charge target party member's ultimate by ${show(args.amount)}`
         : args.who === 'eventOwner'
         ? `Charge that card's owner's ultimate by ${show(args.amount)}`
         : `Charge its owner's ultimate by ${show(args.amount)}`,
