@@ -488,7 +488,25 @@ The reference set is the four OpenAI concepts from the earlier builds (the garde
 
 ### Content warnings
 
-Content with strong horror motifs carries descriptive warning tags, such as body horror, blood, surgical imagery and ritual harm. These will drive an intensity setting, deferred until content strictly needs it: today the game has no blood or gore, and nothing explicit beyond the Tent-Walker's suggestive look (owner, 19 Dec). The tone is curiosity and unease, never cheap cruelty, and characters are treated with compassion.
+The tone is curiosity and unease, never cheap cruelty, and characters are treated with compassion. The game's warnings are listed in `README.md`, so they show on the GitHub page; that is enough for now (owner, 19 Dec). Keep the two lists the same, and add a tag when new content brings a theme that isn't on the list.
+
+Across the whole game:
+- **Body horror and transformation:** the Bloom remakes living things: grafted limbs, skin-petal flowers, chests opened into flowers.
+- **Surgical and medical imagery:** sutures, stitched skin, needles, scalpels, surgeons.
+- **Pregnancy, birth and fertility imagery:** embryos and embryo buds, umbilical cords, seed pods carried like infants, a fertility goddess.
+- **Cults and religious ritual:** a cult, shrines and rituals, priestesses.
+
+In some content:
+- **Disease and infection:** Symptoms, Poison, the Bloom spreading through bodies.
+- **Implied human experimentation:** the Lost Expedition, shown and never told.
+- **Insects:** moths, pollinators, a hive.
+- **Clustered holes (trypophobia):** the Hive-Bear's honeycombed body.
+- **Wounds, stylised:** Bleed, and wounds drawn as opened petals or cuts in skin. No blood effects or gore.
+- **Mildly suggestive character designs:** fitted, low-cut clothes and full figures, the Tent-Walker's mouth. No nudity.
+
+Left off until content brings them: blood and gore, self-harm (no card or character harms herself for power), and flashing lights (the stage only shakes the actor that's hit).
+
+These will drive an intensity setting, deferred until content strictly needs it: today the game has no blood or gore, and nothing explicit beyond the Tent-Walker's suggestive look (owner, 19 Dec).
 
 ## UI and feel
 
@@ -607,6 +625,6 @@ These are deliberately undecided; each is settled before the milestone that need
 - [x] Decided (owner, 19 Dec): Shiori stays a name kept for a later character; nothing is built for her now.
 - [x] Decided (owner, 19 Dec): the working names for Obols, pulls, profile money and item tiers are final: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials).
 - [x] Decided (owner, 19 Dec): the intensity setting is deferred until content strictly needs it.
-- [ ] Content warning list for release.
+- [x] Decided (owner, 19 Dec): the content warning list above, shown in `README.md`.
 - [x] Decided: PixiJS for the battlefield, with React and Motion; the M0 spike checks feel only.
 - [ ] Desktop wrapper (Tauri or Electron) and release platforms.

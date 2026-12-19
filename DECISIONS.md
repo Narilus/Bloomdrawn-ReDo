@@ -341,6 +341,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Open questions settled (owner, 19 Dec): the reward economy as built is accepted; the names stand (Anthe, Hester, Obols, and the working names for pulls, money, currencies and item tiers); gear stays deferred to a later content release.
 - Intensity setting (owner, 19 Dec): deferred until content strictly needs it. Despite the overall direction, little in the game would benefit: no blood effects or gore, and no explicit imagery beyond the Tent-Walker's somewhat suggestive look.
 - Shiori (owner, 19 Dec): kept as a name for a later character, with no Domain, kit or look yet.
+- Content warnings (owner, 19 Dec): the suggested list, recorded in DESIGN.md: body horror and transformation, surgical and medical imagery, pregnancy, birth and fertility imagery, and cults and religious ritual across the game; disease and infection, implied human experimentation, insects, clustered holes, stylised wounds and mildly suggestive character designs in some content. Blood and gore, self-harm and flashing lights stay off until content brings them. Showing the list in README.md, on the GitHub page, is enough.
 
 ## Open
-- The content warning list for release; the desktop wrapper.
+- The desktop wrapper.
