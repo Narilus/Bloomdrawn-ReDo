@@ -39,6 +39,12 @@ export const createResolution = (draft: CombatState, registry: Registry): Resolu
   queue: [],
 });
 
+/** An event an operation reported, with the HP and Shield right after it if it gave them. */
+interface Recorded {
+  event: EngineEvent;
+  vitals?: Vitals | undefined;
+}
+
 function record(rc: Resolution, event: EngineEvent, vitals = vitalsOf(rc.state)): void {
   rc.events.push(event);
   rc.vitals.push(vitals);
@@ -53,12 +59,14 @@ export function enqueue(rc: Resolution, calls: readonly OpCall[], ctx: OpContext
 /**
  * Records an event, checks victory and defeat, then queues every matching trigger. `vitals` are
  * the HP and Shield right after the event when the operation reported them (several hits in one
- * go); otherwise the state's.
+ * go); otherwise the state's. `rest` holds the events its operation reported after it: if this
+ * event ends the fight, they still happened (the killing hit's damage taken, the enemy's fall), so
+ * they are recorded before the fight's end, waking nothing.
  */
-export function emit(rc: Resolution, event: EngineEvent, origin: Origin, vitals = vitalsOf(rc.state)): void {
+export function emit(rc: Resolution, event: EngineEvent, origin: Origin, vitals = vitalsOf(rc.state), rest: readonly Recorded[] = []): void {
   if (isOver(rc)) return;
   record(rc, event, vitals);
-  if (checkOutcome(rc, vitals)) return;
+  if (checkOutcome(rc, vitals, rest)) return;
 
   let capped = false;
   for (const { key, holder, trigger, domain } of matchingTriggers(rc.state, rc.registry, event, origin)) {
@@ -94,18 +102,20 @@ export function drain(rc: Resolution): void {
       const ctx = result.consumed === undefined ? item.ctx : { ...item.ctx, consumed: result.consumed, ...(result.spent !== undefined && { spent: result.spent }) };
       rc.queue.unshift(...result.then.map((call) => ({ call, ctx, origin: item.origin })));
     }
-    result.events.forEach((event, i) => emit(rc, event, item.origin, result.vitals?.[i]));
+    const recorded = result.events.map((event, i): Recorded => ({ event, vitals: result.vitals?.[i] }));
+    recorded.forEach(({ event, vitals }, i) => emit(rc, event, item.origin, vitals, recorded.slice(i + 1)));
   }
 }
 
 /** Judged on the vitals after the event, so a fight won partway through a volley ends on the killing hit. */
-function checkOutcome(rc: Resolution, vitals: Vitals): boolean {
+function checkOutcome(rc: Resolution, vitals: Vitals, rest: readonly Recorded[]): boolean {
   const s = rc.state;
   const outcome = vitals.party.hp <= 0 ? 'defeat' : vitals.enemies.every((e) => e.hp <= 0) ? 'victory' : null;
   if (!outcome) return false;
   s.phase = 'ended';
   s.outcome = outcome;
   rc.queue.length = 0;
+  for (const later of rest) record(rc, later.event, later.vitals);
   if (outcome === 'victory') resolveVictory(rc);
   record(rc, { type: 'combatEnd', outcome });
   return true;

@@ -135,13 +135,15 @@ describe('playing a card', () => {
     expect(result.events[0]).toMatchObject({ source: 'm1', owner: 'm1', target: 'e20' });
   });
 
-  it('stops resolution at victory', () => {
+  it("stops resolution at victory, keeping the killing hit's own events", () => {
     const [state, card] = withCardInHand(start(9, { enemies: ['test.frail'] }).state, 'test.a.big');
     const result = apply(state, { type: 'playCard', card: card.uid, target: 'e20' }, registry);
     if (!result.ok) throw new Error(result.reason);
     expect(result.state.phase).toBe('ended');
     expect(result.state.outcome).toBe('victory');
-    expect(result.events.map((e) => e.type)).toEqual(['cardPlayed', 'damageDealt', 'combatEnd']);
+    // The last enemy's fall is part of the hit that killed it, so the field can show it.
+    expect(result.events.map((e) => e.type)).toEqual(['cardPlayed', 'damageDealt', 'enemyDefeated', 'combatEnd']);
+    expect(result.vitals).toHaveLength(result.events.length);
     expect(apply(result.state, { type: 'endTurn' }, registry).ok).toBe(false);
   });
 });
@@ -172,6 +174,8 @@ describe('vitals', () => {
       ['damageTaken', 'e20', [0, 5]],
       ['enemyDefeated', 'e20', [0, 5]],
       ['damageDealt', 'e21', [0, 0]],
+      ['damageTaken', 'e21', [0, 0]],
+      ['enemyDefeated', 'e21', [0, 0]],
       ['combatEnd', undefined, [0, 0]],
     ]);
   });
