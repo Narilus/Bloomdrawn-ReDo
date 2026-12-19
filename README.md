@@ -86,3 +86,13 @@ npm run package        # the Windows .exe and the Linux AppImage, in release/
 - [Design](docs/DESIGN.md): what the game is and why.
 - [Architecture](docs/ARCHITECTURE.md): how it is built.
 - [Plan](PLAN.md) and [Decisions](DECISIONS.md): where development stands and what has been decided.
+
+## AI disclosure
+
+Bloomdrawn is made by one developer working with AI tools. To be specific:
+
+- **Design is the developer's.** The concept, rules, balance targets, character kits and every decision in [DECISIONS.md](DECISIONS.md) are his. The design documents were written with Claude from his direction, and he plays every milestone and signs off how it feels.
+- **The code is AI-written.** The code, tests and documentation, this README included, were written by Anthropic's Claude through Claude Code, under the developer's direction and review. Balance is measured with simulated runs, but the targets are set by the developer.
+- **The images are AI-generated.** Characters, enemies, backgrounds, cards, icons and frames were generated with OpenAI's image model through the Codex CLI, from written briefs in [`art/briefs/`](art/briefs). The developer chose every image, often after several rounds. Background removal and resizing are done by scripts in this repo.
+- **The writing is AI-drafted.** Names, card text and flavour were drafted with AI and approved or rewritten by the developer.
+- **The sound and fonts aren't AI-made.** Sound effects are from [Kenney](https://kenney.nl)'s CC0 packs. The fonts are Cormorant Garamond and Nunito Sans, under the SIL Open Font License.
