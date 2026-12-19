@@ -70,6 +70,7 @@ const USAGE = `Usage:
   npm run art -- pick <raw.png> --map <floor-band<N>|kind|party|cracks>
       A floor squared to 1024px as WebP -> src/assets/map/floor-band<N>.webp, a symbol cut out and fitted
       in a square -> src/assets/map/<kind>.png, or the cracks overlay at 512px -> src/assets/map/cracks.png
+  npm run art -- gen app-icon-<idea> --stem appicon [--n 4]   (the desktop app's icon; briefs art/briefs/app-icon-*.txt)
   npm run art -- gen title-backdrop --stem title [--n 4]   |   gen title-flourish --stem flourish [--n 4]
       The title screen's backdrop, wide and opaque, or the ornament under the name, on a transparent
       canvas, from art/briefs/title-<part>.txt -> art/raw/title-<part>/
@@ -118,11 +119,11 @@ async function main() {
     const background = values.bg as Background;
     if (!['transparent', 'blue', 'green'].includes(background)) throw new Error(`--bg must be transparent, blue or green`);
     const stem = STEMS[values.stem as keyof typeof STEMS];
-    if (!stem) throw new Error('--stem must be battle, enemy, icon, scene, portrait, ornament, card, floor, mapicon, overlay, title, flourish or banner');
+    if (!stem) throw new Error('--stem must be battle, enemy, icon, scene, portrait, ornament, card, floor, mapicon, overlay, appicon, title, flourish or banner');
     if (values.ref && values.like) throw new Error('--ref and --like are different references; give one');
-    const shape = values.stem === 'scene' || values.stem === 'card' || values.stem === 'title' || values.stem === 'flourish' || values.stem === 'banner' ? 'landscape' : values.stem === 'portrait' || values.stem === 'ornament' || values.stem === 'floor' || values.stem === 'overlay' ? 'square' : 'sprite';
-    // Ornament is a kit of pieces cut apart by their transparency, an overlay lies over a floor and a flourish over the backdrop, so all three are always transparent.
-    const kept = shape === 'sprite' ? background : values.stem === 'ornament' || values.stem === 'overlay' || values.stem === 'flourish' ? 'transparent' : undefined;
+    const shape = values.stem === 'scene' || values.stem === 'card' || values.stem === 'title' || values.stem === 'flourish' || values.stem === 'banner' ? 'landscape' : values.stem === 'portrait' || values.stem === 'ornament' || values.stem === 'floor' || values.stem === 'overlay' || values.stem === 'appicon' ? 'square' : 'sprite';
+    // Ornament is a kit of pieces cut apart by their transparency, an overlay lies over a floor, a flourish over the backdrop and an app icon over any desktop, so all four are always transparent.
+    const kept = shape === 'sprite' ? background : values.stem === 'ornament' || values.stem === 'overlay' || values.stem === 'flourish' || values.stem === 'appicon' ? 'transparent' : undefined;
     // With the ornament stem, an attached image is the frame kit a new piece joins.
     const refKind = values.stem === 'ornament' ? ('set' as const) : ('style' as const);
     const reference = values.like ? { path: values.like, kind: 'likeness' as const } : values.ref ? { path: values.ref, kind: refKind } : undefined;
@@ -172,7 +173,7 @@ async function main() {
 }
 
 /** The DESIGN.md stem each `--stem` names. */
-const STEMS = { battle: 'Battle sprite stem', enemy: 'Enemy sprite stem', icon: 'Weapon icon stem', scene: 'Prompt stem', portrait: 'Prompt stem', ornament: 'Ornament stem', card: 'Card art stem', floor: 'Map floor stem', mapicon: 'Map icon stem', overlay: 'Map overlay stem', title: 'Title scene stem', flourish: 'Title flourish stem', banner: 'Banner scene stem' } as const;
+const STEMS = { battle: 'Battle sprite stem', enemy: 'Enemy sprite stem', icon: 'Weapon icon stem', scene: 'Prompt stem', portrait: 'Prompt stem', ornament: 'Ornament stem', card: 'Card art stem', floor: 'Map floor stem', mapicon: 'Map icon stem', overlay: 'Map overlay stem', appicon: 'App icon stem', title: 'Title scene stem', flourish: 'Title flourish stem', banner: 'Banner scene stem' } as const;
 
 /** `background` is absent for a scene: opaque and wide. */
 type Shape = 'sprite' | 'landscape' | 'square';

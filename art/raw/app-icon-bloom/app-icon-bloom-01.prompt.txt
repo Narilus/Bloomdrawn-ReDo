@@ -1,0 +1,10 @@
+Background: transparent
+Codex thread: 01a28d92-20eb-7283-963b-bb59057c27b2
+
+Painterly gothic fantasy emblem for a desktop application icon, fine linework and crisp edges, lit softly from the upper left. One single emblem and nothing else, whole, seen straight on, centred in a square frame and filling most of it, with a small even margin on every side. One bold, simple silhouette that still reads when shown 16 pixels tall, with fine detail inside it for the large sizes. Strong contrast between its light and dark parts, so it stands out on light and dark backgrounds alike. The emblem is solid and opaque, with no glints or points of light. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+One open flower seen from the front, five broad petals of blush skin with fine rose veins, darker rose at their bases, around a deep rose heart ringed with small antique gold stamens. The petals' edges are clean and bold, so the five-petal shape reads at any size.
+
+Colours: blush pink, deep rose, ivory and antique gold.
+
+Background: fully transparent.
