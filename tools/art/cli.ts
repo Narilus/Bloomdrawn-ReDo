@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromaKey, cutout, hasAlpha, iconise, keyColour, normaliseAlpha, standardise } from './cutout.ts';
+import { appIcon, chromaKey, cutout, hasAlpha, iconise, keyColour, normaliseAlpha, standardise } from './cutout.ts';
 import { splitKit, type Kit } from './kit.ts';
 import { blank, composite, crop, fill, readPng, scaleArea, scaleBilinear, scaleNearest, shade, writePng, type Rgba } from './image.ts';
 import { enemyDepth, enemyHeight, enemyHome, HEIGHT, PARTY_HEIGHT, PARTY_HOMES, WIDTH, type EnemySize } from '../../src/stage/layout.ts';
@@ -70,7 +70,8 @@ const USAGE = `Usage:
   npm run art -- pick <raw.png> --map <floor-band<N>|kind|party|cracks>
       A floor squared to 1024px as WebP -> src/assets/map/floor-band<N>.webp, a symbol cut out and fitted
       in a square -> src/assets/map/<kind>.png, or the cracks overlay at 512px -> src/assets/map/cracks.png
-  npm run art -- gen app-icon-<idea> --stem appicon [--n 4]   (the desktop app's icon; briefs art/briefs/app-icon-*.txt)
+  npm run art -- gen app-icon-<idea> --stem appicon [--n 4]   then   pick <raw.png> --appicon
+      The desktop app's icon, from art/briefs/app-icon-<idea>.txt -> desktop/icon.png (512×512; the packager makes every size)
   npm run art -- gen title-backdrop --stem title [--n 4]   |   gen title-flourish --stem flourish [--n 4]
       The title screen's backdrop, wide and opaque, or the ornament under the name, on a transparent
       canvas, from art/briefs/title-<part>.txt -> art/raw/title-<part>/
@@ -112,6 +113,7 @@ async function main() {
       title: { type: 'string' },
       banner: { type: 'string' },
       item: { type: 'boolean', default: false },
+      appicon: { type: 'boolean', default: false },
     },
   });
   const [command, ...rest] = positionals;
@@ -138,6 +140,9 @@ async function main() {
     await titles(rest);
   } else if (command === 'pick' && rest[0] && values.item) {
     pickItem(rest[0]);
+  } else if (command === 'pick' && rest[0] && values.appicon) {
+    if (!basename(dirname(rest[0])).startsWith('app-icon-')) throw new Error(`${rest[0]} is not an app icon option (art/raw/app-icon-<idea>/)`);
+    save(join(ROOT, 'desktop/icon.png'), appIcon(cutout(readPng(rest[0]))));
   } else if (command === 'banners' && rest.length > 0) {
     await banners(rest);
   } else if (command === 'pick' && rest[0] && values.banner) {

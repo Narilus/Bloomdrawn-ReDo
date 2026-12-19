@@ -62,7 +62,7 @@ The full list is in `DECISIONS.md`. The ones most likely to be gotten wrong:
 - React for UI and input, Motion for all animation (including Pixi properties via `animate()`), and PixiJS v8 mounted directly in a React component.
 - Vite as a single package, with an import-boundary lint rule.
 - Vitest for rules; Playwright for smoke tests and screenshots only.
-- Saves are versioned JSON in IndexedDB via idb-keyval. Tauri or Electron is decided later.
+- Saves are versioned JSON in IndexedDB via idb-keyval. The desktop wrapper is Electron (owner, 19 Dec).
 
 The owner asked for "what gives the best result" and accepted PixiJS over Phaser. The M0 spike tests **feel**, not that choice.
 

@@ -343,6 +343,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Shiori (owner, 19 Dec): kept as a name for a later character, with no Domain, kit or look yet.
 - Content warnings (owner, 19 Dec): the suggested list, recorded in DESIGN.md: body horror and transformation, surgical and medical imagery, pregnancy, birth and fertility imagery, and cults and religious ritual across the game; disease and infection, implied human experimentation, insects, clustered holes, stylised wounds and mildly suggestive character designs in some content. Blood and gore, self-harm and flashing lights stay off until content brings them. Showing the list in README.md, on the GitHub page, is enough.
 - Desktop release (owner, 19 Dec): Linux and Windows; a portable Windows build and an AppImage; uploaded to GitHub Releases; unsigned for the first release. The Electron build is packaged as the first release candidate, starting at the main menu, for his full test, persistence included.
+- The desktop wrapper is Electron (owner, 19 Dec): the release candidate passed his test on Windows, saves persisting between launches, with no further bugs. Its app icon is needle-02, a gold needle and black thread drawn through the bloom; the other options are kept in `art/raw/app-icon-*/`.
 
 ## Open
-- The desktop wrapper: Electron, pending the owner's test of the release candidate.
+- None. New questions are added here as they come up.

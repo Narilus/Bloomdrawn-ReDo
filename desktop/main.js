@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ORIGIN = 'app://bloomdrawn';
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'game');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, 'game');
 
 // Only for the desktop smoke test: a throwaway profile folder.
 if (process.env.BLOOMDRAWN_USER_DATA) app.setPath('userData', process.env.BLOOMDRAWN_USER_DATA);
@@ -28,6 +29,7 @@ function createWindow() {
     useContentSize: true,
     show: false,
     title: 'Bloomdrawn',
+    icon: path.join(here, 'icon.png'), // the owner's pick (npm run art -- pick … --appicon)
     backgroundColor: '#120c10',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });

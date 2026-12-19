@@ -155,14 +155,21 @@ export const ICON_SIZE = 256;
 const ICON_MARGIN = 12;
 
 /** A cut-out object fitted inside an ICON_SIZE square, centred, never enlarged, with a margin on every side. */
-export function iconise(image: Rgba): Rgba {
-  const room = ICON_SIZE - 2 * ICON_MARGIN;
+export function iconise(image: Rgba, size = ICON_SIZE, margin = ICON_MARGIN): Rgba {
+  const room = size - 2 * margin;
   const scale = Math.min(1, room / Math.max(image.width, image.height));
   const fitted = scale < 1 ? scaleArea(image, Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale))) : image;
-  const square = blank(ICON_SIZE, ICON_SIZE);
-  composite(square, fitted, Math.floor((ICON_SIZE - fitted.width) / 2), Math.floor((ICON_SIZE - fitted.height) / 2));
+  const square = blank(size, size);
+  composite(square, fitted, Math.floor((size - fitted.width) / 2), Math.floor((size - fitted.height) / 2));
   return square;
 }
+
+/** The desktop app's icon is stored this size; the packager makes Windows' and Linux's sizes from it. */
+export const APP_ICON_SIZE = 512;
+const APP_ICON_MARGIN = 16;
+
+/** The app icon: the emblem fitted to the square with a thin margin, so it fills the icon. */
+export const appIcon = (image: Rgba): Rgba => iconise(image, APP_ICON_SIZE, APP_ICON_MARGIN);
 
 export function standardise(image: Rgba): Rgba {
   if (image.height <= SPRITE_HEIGHT) return image;

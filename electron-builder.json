@@ -2,10 +2,10 @@
   "appId": "dev.bloomdrawn.game",
   "productName": "Bloomdrawn",
   "directories": { "app": "desktop", "output": "release" },
-  "files": ["main.js", "package.json", "game/**/*", "!node_modules/**/*"],
+  "files": ["main.js", "package.json", "icon.png", "game/**/*", "!node_modules/**/*"],
   "asar": true,
   "electronLanguages": ["en-GB", "en-US"],
   "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
-  "linux": { "target": ["AppImage"], "category": "Game" },
-  "win": { "target": ["portable"] }
+  "linux": { "target": ["AppImage"], "category": "Game", "icon": "desktop/icon.png" },
+  "win": { "target": ["portable"], "icon": "desktop/icon.png" }
 }

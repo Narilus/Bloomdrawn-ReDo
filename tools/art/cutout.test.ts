@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chromaKey, cutout, ICON_SIZE, iconise, keyColour, normaliseAlpha, opaqueBounds, SPRITE_HEIGHT, standardise, trim, type Colour } from './cutout.ts';
+import { APP_ICON_SIZE, appIcon, chromaKey, cutout, ICON_SIZE, iconise, keyColour, normaliseAlpha, opaqueBounds, SPRITE_HEIGHT, standardise, trim, type Colour } from './cutout.ts';
 import { blank, fill, scaleArea, scaleNearest, type Rgba } from './image.ts';
 
 const BLUE: Colour = [0, 2, 254];
@@ -104,5 +104,15 @@ describe('weapon icons', () => {
     const small = blank(40, 20);
     fill(small, RED);
     expect(opaqueBounds(iconise(small))).toEqual({ x: 108, y: 118, width: 40, height: 20 });
+  });
+});
+
+describe('the app icon', () => {
+  it('fills a larger square with a thinner margin', () => {
+    const tall = blank(600, 1200);
+    fill(tall, RED);
+    const icon = appIcon(tall);
+    expect([icon.width, icon.height]).toEqual([APP_ICON_SIZE, APP_ICON_SIZE]);
+    expect(opaqueBounds(icon)).toEqual({ x: 136, y: 16, width: 240, height: 480 });
   });
 });

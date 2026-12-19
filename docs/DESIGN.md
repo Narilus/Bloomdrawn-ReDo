@@ -580,7 +580,7 @@ Bloomdrawn is built in TypeScript as a browser-first game with a pure rules engi
 | Build | Vite, single package; one lint rule stops engine code importing UI |
 | Tests | Vitest for rules; Playwright for smoke tests and screenshots |
 | Saves | Plain versioned JSON in IndexedDB via idb-keyval, with export/import backups |
-| Desktop | Tauri or Electron, decided when release is real |
+| Desktop | Electron, for Linux (AppImage) and Windows (portable `.exe`), on GitHub Releases (owner, 19 Dec; `docs/notes/desktop-wrapper.md`) |
 
 ### Engine rules
 
@@ -631,4 +631,4 @@ These are deliberately undecided; each is settled before the milestone that need
 - [x] Decided (owner, 19 Dec): the intensity setting is deferred until content strictly needs it.
 - [x] Decided (owner, 19 Dec): the content warning list above, shown in `README.md`.
 - [x] Decided: PixiJS for the battlefield, with React and Motion; the M0 spike checks feel only.
-- [ ] Desktop wrapper (Tauri or Electron) and release platforms.
+- [x] Decided (owner, 19 Dec): Electron, for Linux (AppImage) and Windows (portable `.exe`), uploaded to GitHub Releases, unsigned for the first release.
