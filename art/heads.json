@@ -243,5 +243,30 @@
     690,
     330,
     600
+  ],
+  "art/raw/portrait-naftita/portrait-naftita-01.png": [
+    780,
+    400,
+    680
+  ],
+  "art/raw/portrait-naftita/portrait-naftita-02.png": [
+    780,
+    400,
+    680
+  ],
+  "art/raw/portrait-naftita/portrait-naftita-03.png": [
+    780,
+    400,
+    680
+  ],
+  "art/raw/portrait-naftita/portrait-naftita-04.png": [
+    760,
+    395,
+    680
+  ],
+  "src/assets/battle/naftita.png": [
+    392,
+    112,
+    200
   ]
 }
