@@ -340,7 +340,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 
 - Open questions settled (owner, 19 Dec): the reward economy as built is accepted; the names stand (Anthe, Hester, Obols, and the working names for pulls, money, currencies and item tiers); gear stays deferred to a later content release.
 - Intensity setting (owner, 19 Dec): deferred until content strictly needs it. Despite the overall direction, little in the game would benefit: no blood effects or gore, and no explicit imagery beyond the Tent-Walker's somewhat suggestive look.
+- Shiori (owner, 19 Dec): kept as a name for a later character, with no Domain, kit or look yet.
 
 ## Open
-- Shiori's place.
 - The content warning list for release; the desktop wrapper.

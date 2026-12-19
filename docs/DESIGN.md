@@ -604,7 +604,7 @@ These are deliberately undecided; each is settled before the milestone that need
 - [x] Decided (owner, 31 Oct): no power-band table; a depth's enemies are at its level, and the scaling is modelled.
 - [x] Decided (owner, 19 Dec): the reward economy as built is accepted (pulls, EXP and materials earned per run, depth and milestone).
 - [x] Decided (owner, 19 Dec): Anthe and Hester keep their names.
-- [ ] Shiori's place (post-launch, or Spirit with a mythic source).
+- [x] Decided (owner, 19 Dec): Shiori stays a name kept for a later character; nothing is built for her now.
 - [x] Decided (owner, 19 Dec): the working names for Obols, pulls, profile money and item tiers are final: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials).
 - [x] Decided (owner, 19 Dec): the intensity setting is deferred until content strictly needs it.
 - [ ] Content warning list for release.
