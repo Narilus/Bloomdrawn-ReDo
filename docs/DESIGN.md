@@ -205,7 +205,7 @@ The run map is a board of hex tiles that the player roams freely, like a board g
 | Boss | The final fight | Run ends | — |
 | Event | A choice | Becomes path | Yes |
 | Shop | Stock is revealed | Stays open; keeps its stock, prices and sold-out state all run | No |
-| Camp | Use it now, or step off and keep it for later | One use; becomes path once used | Using it: yes (lean). Passing: no |
+| Camp | Use it now, or step off and keep it for later | One use; becomes path once used | Using it: yes. Passing: no |
 | Symptom | The exact card is shown; accept it to pass | Fires once; free to pass after | No |
 | Collapsing | Nothing | Gone once you step off; shown as a ruined, impassable tile | No |
 
@@ -599,12 +599,12 @@ The two highlighted gates matter most: the hand must feel right at M1 before any
 These are deliberately undecided; each is settled before the milestone that needs it.
 
 - [ ] Does gear ship at launch, or in a later phase? Recommendation: design now, ship later.
-- [ ] How many clock ticks per Bloom stage, and the exact effects of each stage.
-- [ ] Does using a Camp advance the clock? Lean: yes.
+- [x] Decided as built (M3 signed off 23 Oct; scaling kept in M6.12, 6 Dec): the clock ticks per stage and each stage's effects, Fruiting's being Bloom nodes (owner, 20 Oct).
+- [x] Decided as built (M3.6 signed off 22 Oct): using a Camp ticks the clock; passing it doesn't.
 - [x] Decided (owner, 31 Oct): no power-band table; a depth's enemies are at its level, and the scaling is modelled.
 - [ ] Reward economy: pulls, EXP and materials earned per run, depth and milestone.
 - [ ] Final names for Anthe and Hester; Shiori's place (post-launch, or Spirit with a mythic source).
 - [ ] Final names for Obols, pulls, profile money and item tiers. Working names: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials).
 - [ ] Content warning list and intensity settings for release.
-- [ ] Decided: PixiJS for the battlefield, with React and Motion; the M0 spike checks feel only.
+- [x] Decided: PixiJS for the battlefield, with React and Motion; the M0 spike checks feel only.
 - [ ] Desktop wrapper (Tauri or Electron) and release platforms.

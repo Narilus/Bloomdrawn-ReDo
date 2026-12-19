@@ -340,7 +340,6 @@ An append-only log. One line per decision: date, what was decided, and why if it
 
 ## Open
 - Gear at launch or later (recommendation: later).
-- Bloom clock ticks and effects per stage; whether Camp use ticks it (lean: yes).
 - Reward economy.
 - Final names: Anthe, Hester, Obols, pull and currency names. Shiori's place.
 - Content warnings and intensity settings; the desktop wrapper.
