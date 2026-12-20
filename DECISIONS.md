@@ -355,6 +355,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Quartet kits (owner, 20 Dec, later): Indictment 01 rejected (the sword's grip bent away from its blade) and Reckoning 02 rejected (the blade read as an ingot). Redrawn with the sword whole and in view and her Last Word icon as the likeness: Indictment 05, Reckoning 05. Stele Fall's text showed its formula with no number; Lian's damage texts now show numbers.
 - Quartet kits (owner, 20 Dec, later): feel check passed; Faustina, Lian and Beatrix join the game with their working names, in the character banner pool, their signatures in the weapon pool. Every Domain has four.
 - Focus menu (owner, 20 Dec): Domain filters on the banners' Focus menu, and a way to inspect a character's kit and cards from it before pulling. The builder's design: an Inspect button on each tile, or a right-click, opens her page read-only (Attributes, Kit, Potential) with Make Focus; on the weapon banner, the wielder's page with the signature weapon first. Not owned, she is shown at level 1 and P0.
+- Focus menu (owner, 20 Dec, later): feel check passed; the filters and Inspect are accepted.
 
 ## Open
 - None. New questions are added here as they come up.
