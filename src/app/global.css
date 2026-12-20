@@ -658,6 +658,10 @@ body,
   font-size: 18px;
 }
 
+.enemy-plate.targetable {
+  cursor: pointer;
+}
+
 .enemy-plate.aimed {
   border-color: var(--blush);
   box-shadow:

@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // The quartet kits, staged in content/upcoming/ (20 Dec; docs/notes/quartet-kits.md), on the dev
 // server that loads them. Beatrix's Last Word is the first ultimate aimed at an enemy: its panel
-// lists the living enemies, the arrows step through them, and Enter fires at the one chosen.
+// lists the living enemies, the arrows or a click on an enemy or its plate choose one, and Enter
+// fires at it.
 test.use({ baseURL: 'http://localhost:5175' });
 
 const FIGHT = '/?enemies=enemy.training-dummy,enemy.training-dummy&party=beatrix,lian,faustina,hester&gauges=100';
@@ -26,6 +27,13 @@ test('Last Word is aimed in its panel and hits only the enemy chosen', async ({ 
   await page.keyboard.press('ArrowRight');
   await expect(targets.nth(1)).toHaveAttribute('aria-checked', 'true');
   await expect(plates.nth(1)).toHaveClass(/aimed/);
+  // A click on an enemy's body, standing above its plate, picks it; so does a click on a plate.
+  const box = (await plates.nth(0).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y - 150);
+  await expect(targets.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await plates.nth(1).click();
+  await expect(targets.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(panel).toBeVisible();
   await page.screenshot({ path: 'test-results/screenshots/quartet-last-word-aim.png' });
   await page.keyboard.press('Enter');
   await expect(panel).toBeHidden();

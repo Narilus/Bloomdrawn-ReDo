@@ -17,6 +17,7 @@ import {
   vitalsOf,
 } from '../engine/index.ts';
 import type { Battlefield } from '../stage/Battlefield.ts';
+import { enemyHome, enemyUnder } from '../stage/layout.ts';
 import { StageView } from '../stage/StageView.tsx';
 import { useFrame } from './Frame.tsx';
 import { Hand, type Aim } from './Hand.tsx';
@@ -50,7 +51,7 @@ interface Props {
 
 /** One fight: the battlefield, the HUD and the hand. */
 export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: Props) {
-  const { fit, stageHost } = useFrame();
+  const { fit, stageHost, toLogical } = useFrame();
   // A resumed fight has no opening events to play: its bars show it as it stands.
   const [opening] = useState(() => (resume ? { state: resume, before: vitalsOf(resume), events: [], vitals: [] } : startCombat(setup, registry)));
   const [state, setState] = useState(opening.state);
@@ -151,6 +152,29 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   }, [runOrPick, ultimateFor, aimedAt]);
   const closeUltimate = useCallback(() => setUltimateFor(null), []);
 
+  // While an aimed ultimate's panel is open, a click on an enemy or its plate picks it (owner, 20 Dec).
+  useEffect(() => {
+    if (ultimateTargets.length === 0) return;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest('.ultimate-panel')) return;
+      const s = current.current;
+      const plate = el?.closest<HTMLElement>('.enemy-plate')?.dataset['enemy'];
+      const body = enemyUnder(
+        toLogical(e),
+        s.enemies.filter((enemy) => ultimateTargets.includes(enemy.id)).flatMap((enemy) => {
+          const home = enemyHome(enemy.slot, s.enemySlots);
+          return home ? [{ id: enemy.id, home, size: registry.enemies[enemy.enemy]?.size }] : [];
+        }),
+      );
+      const picked = plate ?? body;
+      if (picked && ultimateTargets.includes(picked)) setUltimateAim(picked);
+    };
+    window.addEventListener('pointerdown', onDown);
+    return () => window.removeEventListener('pointerdown', onDown);
+  }, [ultimateTargets, toLogical]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (busy || ultimateFor || picking) return;
@@ -234,7 +258,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
       <RelicBar relics={state.relics.map((r) => r.relic)} />
       <PartyBar state={state} vitals={shown} previews={previews} />
       {state.enemies.map((enemy) => (
-        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id || aimedAt === enemy.id} previews={previews} />
+        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id || aimedAt === enemy.id} targetable={ultimateTargets.includes(enemy.id)} previews={previews} />
       ))}
       <div className="mana" aria-label="Mana">
         <strong>{state.mana}</strong>

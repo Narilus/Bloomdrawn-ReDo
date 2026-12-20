@@ -11,6 +11,9 @@ import ottilieBattle from '../assets/battle/ottilie.png';
 import naftitaBattle from '../assets/battle/naftita.png';
 import perpetuaBattle from '../assets/battle/perpetua.png';
 import yueBattle from '../assets/battle/yue.png';
+// Staged kits (content/upcoming/) whose sprites are picked; they show on a VITE_UPCOMING dev server.
+import lianBattle from '../assets/battle/lian.png';
+import beatrixBattle from '../assets/battle/beatrix.png';
 import houndBattle from '../assets/battle/bloom-rib-hound.png';
 import whelpBattle from '../assets/battle/bloom-rib-whelp.png';
 import acolyteBattle from '../assets/battle/censer-acolyte.png';
@@ -78,6 +81,8 @@ export const battleArt: Readonly<Record<string, string>> = {
   perpetua: perpetuaBattle,
   yue: yueBattle,
   marguerite: margueriteBattle,
+  lian: lianBattle,
+  beatrix: beatrixBattle,
   'enemy.bloom-rib-hound': houndBattle,
   'enemy.bloom-rib-whelp': whelpBattle,
   'enemy.censer-acolyte': acolyteBattle,

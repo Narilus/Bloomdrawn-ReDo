@@ -253,9 +253,11 @@ interface PlateProps {
   vitals: Vitals | null;
   aimed: boolean;
   previews: Preview[];
+  /** An ultimate aimed at an enemy is choosing: a click on the plate picks this enemy (`Combat.tsx`). */
+  targetable?: boolean;
 }
 
-export function EnemyPlate({ id, state, vitals, aimed, previews }: PlateProps) {
+export function EnemyPlate({ id, state, vitals, aimed, previews, targetable = false }: PlateProps) {
   const live = state.enemies.find((e) => e.id === id);
   const home = live ? enemyHome(live.slot, state.enemySlots) : undefined;
   const shown = vitals?.enemies.find((e) => e.id === id);
@@ -274,7 +276,8 @@ export function EnemyPlate({ id, state, vitals, aimed, previews }: PlateProps) {
   const bars = def?.phases?.length ?? 0;
   return (
     <div
-      className={`enemy-plate plaque${aimed ? ' aimed' : ''}${enemy.hp <= 0 ? ' defeated' : ''}${compact ? ' compact' : ''}`}
+      data-enemy={id}
+      className={`enemy-plate plaque${aimed ? ' aimed' : ''}${targetable ? ' targetable' : ''}${enemy.hp <= 0 ? ' defeated' : ''}${compact ? ' compact' : ''}`}
       style={{ left: home.x - width / 2, top: home.y + 22, width }}
     >
       {intent && <Intent name={intent.name} previews={previewIntent(state, id, registry)} skips={skipping(enemy.statuses)} source={id} state={state} />}
