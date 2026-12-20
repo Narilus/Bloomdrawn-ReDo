@@ -1,0 +1,11 @@
+Background: transparent
+Reference (style): src/assets/battle/agathe.png
+Codex thread: 01a291a7-f8e2-7191-9a66-c40330cce2d2
+
+Image 1 is a style reference only: match its pixel density, outline weight, shading and proportions. Do not copy its character, costume, colours or pose.
+
+High-resolution pixel art battle sprite for a side-view turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading. Gothic fantasy, anime-influenced face. One full-body figure in a three-quarter view, feet visible, centred, with empty margin on every side. Flesh-coloured vines with visible muscle striation, flowers whose petals are skin with fine veins, blush and ivory petals glowing pink and lilac. Antique gold filigree accents. No text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Facing right: body and face turned toward the right edge of the image. A gorgeous, voluptuous young woman of 27, a candle-keeper with deep umber skin, honey-gold eyes with green-gold winged liner, full lips curved in a confident, welcoming smile, and long dark brown-black curls tumbling past her waist. Around her brow is a circlet of small brass candle cups holding short ivory candle stubs, with a little wax running down one temple and gold drop earrings. She wears an off-shoulder bruise-violet velvet gown with a draped sweetheart neckline over a fitted brass-boned corset bodice and long draped off-shoulder sleeves, and a hip-hugging skirt that flows into a high slit showing one long leg with a gold anklet; a candle-wax ivory stole embroidered with small green-gold eyes drapes from one shoulder, its hem stiff with wax. She stands with one hip cocked, carrying a massive arched chapel door of dark iron-bound oak at her left side like a tower shield, its panels chalked with curling white sigils and streaming with thick ivory wax; four smooth blush-pink tentacles squeeze out through the gap and over the top of the door, each tip curled around a short lit candle with a soft green-gold flame. Her right hand holds a long brass candle-snuffer staff. Bruise violet, candle-wax ivory and green-gold palette, soft candlelight, no sea motifs.
+
+Background: fully transparent.
