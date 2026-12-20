@@ -1,0 +1,11 @@
+Background: transparent
+Reference (likeness): src/assets/battle/lian.png
+Codex thread: 01a291d9-ec31-7e50-a17e-78fab5d5c0f6
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Lian's foundation stele, exactly as it stands beside her in the reference image, drawn alone as one object, whole, upright and seen at a slight three-quarter angle: a tall narrow rectangular slab of dark grey-black basalt with rough chipped edges and broken corners. Its face is a long inset panel framed by a thin raised antique-gold border, filled top to bottom with raised antique-gold cloud scrolls, round curling cloud shapes stacked one above another. On its flat top sits a small antique-gold crown of cloud scrolls, and above that burns a soft pale-gold flame. Rough chipped stone at its base. Nothing else: no writing, no hand, no person, no animal head. Black basalt, antique gold and pale-gold flame palette.
+
+Background: fully transparent.
