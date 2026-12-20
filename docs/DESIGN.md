@@ -280,9 +280,9 @@ Encounters mix five roles so that reading intents matters: **attacker**, **defen
 
 Deeper is further into the Bloom (owner, 31 Oct): Depths 1–10 are creatures and people the Bloom has taken; 11–20, hybrids of two or three animals with the joins visible; 21–30, people and their gear remade into single bodies; 31–40, the Bloom's own creatures, with no single host; 41–50, its source. A deeper design is never less transformed than a shallower one, and detail and glow rise with depth.
 
-### Bloom-stage overlays
+### The Bloom stage in fights
 
-Each enemy has base art plus overlays for the later clock stages. A hound at Seeded has a few pale shoots along its spine; at Flowering its ribs have opened into petals. Danger reads at a glance, the clock teaches itself, and each base sprite yields several variants.
+An enemy's art doesn't change with the Bloom clock: falling pollen over the battlefield shows the stage instead (see "The Bloom clock"), and per-stage enemy overlays were dropped (owner, 20 Dec).
 
 ### Layout
 
