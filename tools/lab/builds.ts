@@ -140,6 +140,21 @@ export function quartets(): Party[] {
 }
 
 /**
+ * Sabina measured (owner, 20 Dec; docs/notes/sabina-kit.md; staged, so the lab loads content/upcoming/):
+ * Pure Rapture with Faustina and with Sabina as the fourth, then Rapture's pair with each of the other
+ * Domains' six as the fourth, first with the Domain's healer as the third and then with Sabina.
+ */
+export function sabina(): Party[] {
+  const flex = Object.entries(PAIRS).flatMap(([other, pair]) => (other === 'rapture' ? [] : pair));
+  return [
+    { name: 'Pure Rapture (Faustina)', party: [...PAIRS.rapture, HEALERS.rapture, 'faustina'] },
+    { name: 'Pure Rapture (Sabina)', party: [...PAIRS.rapture, HEALERS.rapture, 'sabina'] },
+    ...flex.map((f) => ({ name: `Rapture ×3 + ${titled(f)} (${titled(HEALERS.rapture)})`, party: [...PAIRS.rapture, HEALERS.rapture, f] })),
+    ...flex.map((f) => ({ name: `Rapture ×3 + ${titled(f)} (Sabina)`, party: [...PAIRS.rapture, 'sabina', f] })),
+  ];
+}
+
+/**
  * A build with characters swapped into its teams, `new=old` pairs separated by commas
  * (`ottilie=maelia`): the survival kits measured in place of a teammate (9 Dec). A team without
  * the one swapped out is left as it was; a team that changed is named with who joined.

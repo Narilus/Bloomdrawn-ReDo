@@ -359,6 +359,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Upcoming kits (owner, 20 Dec): Sabina, the Offering Saint (Rapture Hybrid; `docs/notes/sabina-kit.md`) and Aranea, the Last Thread (Spirit Hybrid; `docs/notes/aranea-kit.md`), both owner-approved and both needing new engine mechanics, go on the task list; Sabina first, with her sprite options.
 - Sabina's Hymn of Debt (owner, 20 Dec): it keeps its approved cost of 0, outside the Flavour band of 2–5, as a recorded exception (`COST_EXCEPTIONS` in `src/content/validate.ts`); the band stays for every other card.
 - Sabina's sprite (owner, 20 Dec): option 19. Hood down with the thorned circlet; tentacles with flower-bell tips rising from the chalk circle, two wrapping her calves, none from the reliquary; anatomy checked before he sees options, failures rejected (two right feet came up repeatedly, so her feet are drawn side-on).
+- Sabina's portrait (owner, 20 Dec): option 04.
 
 ## Open
 - None. New questions are added here as they come up.
