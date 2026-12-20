@@ -383,6 +383,30 @@ body,
   gap: 12px;
 }
 
+/* An ultimate aimed at an enemy (Last Word): the enemies it can hit. */
+.ultimate-targets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.ultimate-targets > span {
+  font-size: 16px;
+  margin-right: 4px;
+}
+
+.ultimate-targets button {
+  font-size: 17px;
+  padding: 4px 12px;
+}
+
+.ultimate-targets button.chosen {
+  border-color: var(--antique-gold);
+  box-shadow: 0 0 0 2px var(--antique-gold) inset;
+}
+
 /* Picking a card for a play or ultimate (Twinning, Abundance). */
 .picker {
   top: 90px;

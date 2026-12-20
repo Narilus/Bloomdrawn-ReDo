@@ -112,6 +112,33 @@ export function battery(): Party[] {
   ];
 }
 
+/** The quartet kits (owner, 20 Dec; docs/notes/quartet-kits.md): each Domain's fourth. */
+const FOURTHS: Partial<Record<keyof typeof PAIRS, string>> = { rapture: 'faustina', spirit: 'lian', unbound: 'beatrix' };
+
+/**
+ * The quartet kits measured (owner, 20 Dec; docs/notes/quartet-kits.md): every Domain's pure four,
+ * Pure Rapture again with a player that never spends Tentacles, then for each new character her
+ * Domain's pair with each of the other Domains' six as the fourth, first with the Domain's healer as
+ * the third and then with her. Needs the staged kits (`loadRegistry({ upcoming: true })`).
+ */
+export function quartets(): Party[] {
+  const domains = Object.keys(PAIRS) as (keyof typeof PAIRS)[];
+  const pure = (d: keyof typeof PAIRS) => [...PAIRS[d], HEALERS[d], d === 'flesh' ? 'naftita' : FOURTHS[d]!];
+  return [
+    ...domains.map((d) => ({ name: `Pure ${titled(d)}`, party: pure(d) })),
+    { name: 'Pure Rapture (Tentacles kept)', party: pure('rapture'), spare: 'tentacles' },
+    ...domains.flatMap((d) => {
+      const fourth = FOURTHS[d];
+      if (!fourth) return [];
+      const flex = Object.entries(PAIRS).flatMap(([other, pair]) => (other === d ? [] : pair));
+      return [
+        ...flex.map((f) => ({ name: `${titled(d)} ×3 + ${titled(f)} (${titled(HEALERS[d])})`, party: [...PAIRS[d], HEALERS[d], f] })),
+        ...flex.map((f) => ({ name: `${titled(d)} ×3 + ${titled(f)} (${titled(fourth)})`, party: [...PAIRS[d], fourth, f] })),
+      ];
+    }),
+  ];
+}
+
 /**
  * A build with characters swapped into its teams, `new=old` pairs separated by commas
  * (`ottilie=maelia`): the survival kits measured in place of a teammate (9 Dec). A team without

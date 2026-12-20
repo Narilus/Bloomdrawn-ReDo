@@ -137,14 +137,33 @@ function ShieldBadge({ amount, gain = 0 }: { amount: number; gain?: number }) {
   );
 }
 
-export function UltimatePanel({ state, member, onFire, onClose }: { state: CombatState; member: EntityId; onFire: () => void; onClose: () => void }) {
+interface UltimatePanelProps {
+  state: CombatState;
+  member: EntityId;
+  /** For an ultimate aimed at an enemy: the living enemies it can hit, and the one chosen. Empty otherwise. */
+  targets: EntityId[];
+  target: EntityId | null;
+  onTarget: (target: EntityId) => void;
+  onFire: () => void;
+  onClose: () => void;
+}
+
+export function UltimatePanel({ state, member, targets, target, onTarget, onFire, onClose }: UltimatePanelProps) {
   const m = state.members.find((x) => x.id === member);
   const def = m ? registry.characters[m.character] : undefined;
+  const aimed = targets.length > 0;
   // An ultimate that picks a card can fire now; the picker opens next.
-  const ready = validate(state, { type: 'fireUltimate', member }, registry, { pickLater: true }) === undefined;
-  // Captures Enter and Escape ahead of the hand, which is waiting underneath.
+  const ready = validate(state, { type: 'fireUltimate', member, ...(aimed && target ? { target } : {}) }, registry, { pickLater: true }) === undefined;
+  // Captures Enter, Escape and the arrows ahead of the hand, which is waiting underneath.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (aimed && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.stopImmediatePropagation();
+        const step = e.key === 'ArrowRight' ? 1 : -1;
+        const index = targets.indexOf(target ?? '');
+        onTarget(targets[(index + step + targets.length) % targets.length]!);
+        return;
+      }
       if (e.key !== 'Enter' && e.key !== 'Escape') return;
       e.stopImmediatePropagation();
       if (e.key === 'Enter' && ready) onFire();
@@ -152,8 +171,11 @@ export function UltimatePanel({ state, member, onFire, onClose }: { state: Comba
     };
     window.addEventListener('keydown', onKey, { capture: true });
     return () => window.removeEventListener('keydown', onKey, { capture: true });
-  }, [ready, onFire, onClose]);
+  }, [ready, onFire, onClose, aimed, targets, target, onTarget]);
   if (!def?.ultimate) return null;
+  // Enemies that share a name are told apart by their place, left to right.
+  const names = targets.map((id) => registry.enemies[state.enemies.find((e) => e.id === id)?.enemy ?? '']?.name ?? id);
+  const label = (i: number) => (names.filter((n) => n === names[i]).length > 1 ? `${names[i]} ${names.slice(0, i + 1).filter((n) => n === names[i]).length}` : names[i]);
   return (
     <div className="ultimate-panel plaque" role="dialog" aria-label={`${def.name}'s ultimate`}>
       <h3>
@@ -161,6 +183,19 @@ export function UltimatePanel({ state, member, onFire, onClose }: { state: Comba
         {m?.transcended && <small className="transcended-tag"> Transcended</small>}
       </h3>
       <p>{describeKit(state, member, registry).ultimate}</p>
+      {aimed && (
+        <div className="ultimate-targets" role="radiogroup" aria-label="Aim at">
+          <span>
+            Aim at <kbd>←</kbd>
+            <kbd>→</kbd>
+          </span>
+          {targets.map((id, i) => (
+            <button key={id} role="radio" aria-checked={id === target} className={`ghost${id === target ? ' chosen' : ''}`} onClick={() => onTarget(id)}>
+              {label(i)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="panel-buttons">
         <button className="end-turn" onClick={onFire} disabled={!ready}>
           Fire <kbd>Enter</kbd>

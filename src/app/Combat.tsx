@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { registry } from '../content/registry.ts';
 import {
   apply,
+  characterOf,
   choicesOf,
   GAUGE_MAX,
   previewCard,
+  previewUltimate,
   startCombat,
   type CombatSetup,
   type CombatState,
@@ -59,6 +61,8 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [banner, setBanner] = useState<{ text: string; id: number } | null>(null);
   const [ultimateFor, setUltimateFor] = useState<EntityId | null>(null);
+  // The enemy an ultimate aimed at one will hit, while its panel is open.
+  const [ultimateAim, setUltimateAim] = useState<EntityId | null>(null);
   // A play or ultimate waiting for the player to pick a card; nothing is sent until they do.
   const [picking, setPicking] = useState<PickCommand | null>(null);
   // While the end of turn and enemy actions play out, the hand waits.
@@ -134,10 +138,17 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   const endTurn = useCallback(() => {
     if (!busy) run({ type: 'endTurn' });
   }, [run, busy]);
+  // An ultimate aimed at an enemy (Last Word) is aimed in its panel: the living enemies, left to right.
+  const ultimateTargets = useMemo(() => {
+    const member = ultimateFor ? state.members.find((m) => m.id === ultimateFor) : undefined;
+    if (!member || characterOf(member, registry)?.ultimate?.target !== 'chosenEnemy') return [];
+    return state.enemies.filter((e) => e.hp > 0).sort((a, b) => a.slot - b.slot).map((e) => e.id);
+  }, [ultimateFor, state]);
+  const aimedAt = ultimateTargets.includes(ultimateAim ?? '') ? ultimateAim : (ultimateTargets[0] ?? null);
   const fireUltimate = useCallback(() => {
-    if (ultimateFor) runOrPick({ type: 'fireUltimate', member: ultimateFor });
+    if (ultimateFor) runOrPick({ type: 'fireUltimate', member: ultimateFor, ...(aimedAt ? { target: aimedAt } : {}) });
     setUltimateFor(null);
-  }, [runOrPick, ultimateFor]);
+  }, [runOrPick, ultimateFor, aimedAt]);
   const closeUltimate = useCallback(() => setUltimateFor(null), []);
 
   useEffect(() => {
@@ -193,12 +204,13 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   const handOpen = state.phase === 'player' && !busy && !ultimateFor && !picking;
   const readied = handOpen ? aim : null;
   const previews = useMemo(() => {
+    if (ultimateFor && aimedAt) return previewUltimate(state, ultimateFor, registry, undefined, aimedAt) ?? [];
     if (!readied) return [];
     const command = readied.target
       ? { type: 'playCard' as const, card: readied.card, target: readied.target }
       : { type: 'playCard' as const, card: readied.card };
     return previewCard(state, command, registry) ?? [];
-  }, [readied, state]);
+  }, [readied, state, ultimateFor, aimedAt]);
 
   // Combat start's own events (a Choir Bell volley) play once, when the field is first up, after a short lead-in.
   const openingPending = useRef(true);
@@ -222,7 +234,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
       <RelicBar relics={state.relics.map((r) => r.relic)} />
       <PartyBar state={state} vitals={shown} previews={previews} />
       {state.enemies.map((enemy) => (
-        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id} previews={previews} />
+        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id || aimedAt === enemy.id} previews={previews} />
       ))}
       <div className="mana" aria-label="Mana">
         <strong>{state.mana}</strong>
@@ -243,7 +255,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
       </button>
       {handOpen && <Hand state={state} registry={registry} onPlay={onPlay} onAim={setAim} />}
       {ultimateFor && state.phase === 'player' && (
-        <UltimatePanel state={state} member={ultimateFor} onFire={fireUltimate} onClose={closeUltimate} />
+        <UltimatePanel state={state} member={ultimateFor} targets={ultimateTargets} target={aimedAt} onTarget={setUltimateAim} onFire={fireUltimate} onClose={closeUltimate} />
       )}
       {picking && state.phase === 'player' && <Picker state={state} registry={registry} command={picking} onPick={onPick} onCancel={cancelPick} />}
       {banner && (

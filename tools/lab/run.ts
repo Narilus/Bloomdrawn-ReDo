@@ -9,7 +9,7 @@
 // Targets at a depth equal to party level: Average wins 60–80%, Strong 90% or more; at Depths 45–50,
 // Average about 35% and Strong about 60%. A measuring tool, not a test.
 // Also reports ultimates fired per fight, by normal, elite and Boss fights (the Flesh battery, 17 Dec).
-// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--teams Spirit,Starters] [--scale <enemy>=<factor>,…] [--swap ottilie=maelia] [--trios all] [--battery]`.
+// Run `npm run lab:run -- [--seeds 5] [--depths 1,10,20,30,40,45,50] [--linger flowering] [--behind] [--plain] [--teams Spirit,Starters] [--scale <enemy>=<factor>,…] [--swap ottilie=maelia] [--trios all] [--battery] [--quartet]`.
 import { parseArgs } from 'node:util';
 import { apply, startCombat, type CombatState, type Registry, type Wielded } from '../../src/engine/index.ts';
 import { reached, stageOf, type BloomStage } from '../../src/game/bloom.ts';
@@ -42,7 +42,7 @@ import {
   type Expedition,
   type Growth,
 } from '../../src/game/expedition.ts';
-import { AVERAGE, ascensionsAt, battery, isGate, partyLevel, pct, STRONG, trios, weaponsOf, withSwaps, type Build, type Party } from './builds.ts';
+import { AVERAGE, ascensionsAt, battery, isGate, partyLevel, pct, quartets, STRONG, trios, weaponsOf, withSwaps, type Build, type Party } from './builds.ts';
 import { choose, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
 import { withScale } from './variants.ts';
@@ -64,6 +64,8 @@ const { values } = parseArgs({
     trios: { type: 'string', default: '' },
     // In place of the usual teams, the Flesh battery's (tools/lab/builds.ts, battery).
     battery: { type: 'boolean', default: false },
+    // In place of the usual teams, the quartet kits' (tools/lab/builds.ts, quartets), with the staged kits loaded.
+    quartet: { type: 'boolean', default: false },
   },
 });
 const SEEDS = Number(values.seeds);
@@ -72,9 +74,11 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry(), values.scale);
+const registry: Registry = withScale(await loadRegistry({ upcoming: values.quartet }), values.scale);
 const BUILDS = [AVERAGE, STRONG].map((b) =>
-  values.battery ? { ...b, parties: battery() } : values.trios ? { ...b, parties: trios(values.trios) } : withSwaps(b, values.swap),
+  values.quartet
+    ? { ...b, parties: quartets() }
+    : values.battery ? { ...b, parties: battery() } : values.trios ? { ...b, parties: trios(values.trios) } : withSwaps(b, values.swap),
 );
 
 type FightKind = 'normal' | 'elite' | 'boss';

@@ -37,6 +37,8 @@ export interface Setup {
    * party's Shield: the measuring player puts survival first (owner, 5 Dec). On unless false.
    */
   blocks?: boolean;
+  /** Never play a card while it would consume this resource (Faustina's Tentacles kept, 20 Dec). */
+  spare?: string;
 }
 
 export interface FightOptions {
@@ -66,6 +68,9 @@ export interface Fight {
 }
 
 const flatten = (previews: Preview[]): Preview[] => previews.flatMap((p) => [p, ...(p.resolves === false ? [] : flatten(p.branch ?? []))]);
+/** Whether a play would consume the resource the player spares. */
+const spends = (preview: Preview[], spare: string | undefined) =>
+  spare !== undefined && flatten(preview).some((p) => p.op === 'ifConsume' && p.resource === spare && p.resolves && (p.amount ?? 0) > 0);
 const previewDamage = (previews: Preview[]) =>
   flatten(previews).filter((p) => p.op === 'damage' || p.op === 'volley' || p.op === 'loseHp').reduce((n, p) => n + (p.amount ?? 0), 0);
 const enemyDamage = (events: EngineEvent[], state: CombatState) =>
@@ -125,7 +130,7 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
         const aimed = registry.cards[card.card]?.target === 'chosenAlly' ? { target: allyTarget(state) } : {};
         const command = withPick(state, { type: 'playCard', card: card.uid, ...aimed }, registry);
         const preview = command && validate(state, command, registry) === undefined ? previewCard(state, command, registry) : undefined;
-        if (preview && flatten(preview).some((p) => p.op === 'gainShield')) return command;
+        if (preview && !spends(preview, setup.spare) && flatten(preview).some((p) => p.op === 'gainShield')) return command;
       }
     }
   }
@@ -138,7 +143,7 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
     const command = withPick(state, { type: 'playCard', card: card.uid, ...aimed }, registry);
     if (!command) continue;
     const preview = previewCard(state, command, registry);
-    if (!preview || wastedHeal(state, (s) => previewCard(s, command, registry))) continue;
+    if (!preview || spends(preview, setup.spare) || wastedHeal(state, (s) => previewCard(s, command, registry))) continue;
     const damage = previewDamage(preview);
     const score = def.slot === 'transcend' ? 1e6 : def.slot === 'defense' ? -1 : damage === 0 ? 1e5 : damage;
     if (!best || score > best.score) best = { command, score };
