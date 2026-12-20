@@ -356,6 +356,8 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Quartet kits (owner, 20 Dec, later): feel check passed; Faustina, Lian and Beatrix join the game with their working names, in the character banner pool, their signatures in the weapon pool. Every Domain has four.
 - Focus menu (owner, 20 Dec): Domain filters on the banners' Focus menu, and a way to inspect a character's kit and cards from it before pulling. The builder's design: an Inspect button on each tile, or a right-click, opens her page read-only (Attributes, Kit, Potential) with Make Focus; on the weapon banner, the wielder's page with the signature weapon first. Not owned, she is shown at level 1 and P0.
 - Focus menu (owner, 20 Dec, later): feel check passed; the filters and Inspect are accepted.
+- Upcoming kits (owner, 20 Dec): Sabina, the Offering Saint (Rapture Hybrid; `docs/notes/sabina-kit.md`) and Aranea, the Last Thread (Spirit Hybrid; `docs/notes/aranea-kit.md`), both owner-approved and both needing new engine mechanics, go on the task list; Sabina first, with her sprite options.
+- Sabina's Hymn of Debt (owner, 20 Dec): it keeps its approved cost of 0, outside the Flavour band of 2–5, as a recorded exception (`COST_EXCEPTIONS` in `src/content/validate.ts`); the band stays for every other card.
 
 ## Open
 - None. New questions are added here as they come up.

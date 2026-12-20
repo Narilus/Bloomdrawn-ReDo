@@ -3,7 +3,7 @@ import type { OpCall } from '../defs.ts';
 import type { EngineEvent } from '../events.ts';
 import { formulaSchema, type Formula } from '../formula.ts';
 import { critChance, rollCrit } from '../crit.ts';
-import { pipeline } from '../modifiers.ts';
+import { pipeline, takesNoDamage } from '../modifiers.ts';
 import type { Operation, OpContext, Preview } from '../operation.ts';
 import { fall } from '../phases.ts';
 import { isAlive, PARTY, vitalsOf, type CombatState, type EntityId, type Vitals } from '../state.ts';
@@ -12,9 +12,15 @@ import type { Registry } from '../defs.ts';
 export interface DamageArgs extends OpCall {
   op: 'damage';
   amount: Formula;
-  /** `chosen`: the command's target. `party`: the shared party pool. `allEnemies`: every living enemy, in slot order. */
-  target?: 'chosen' | 'party' | 'allEnemies';
+  /**
+   * `chosen`: the command's target. `party`: the shared party pool. `allEnemies`: every living enemy,
+   * in slot order. `highestHp`: the living enemy with the most HP as it begins (ties: the earlier
+   * slot), passing by those that take no damage while any other can.
+   */
+  target?: 'chosen' | 'party' | 'allEnemies' | 'highestHp';
   ignoresShield?: boolean;
+  /** Hits on each target, one after another; a target that falls takes no more. Default 1. */
+  hits?: number;
 }
 
 export const damage = (amount: Formula, options: Omit<DamageArgs, 'op' | 'amount'> = {}): DamageArgs => ({
@@ -29,8 +35,17 @@ interface Hit {
   absorbed: number;
 }
 
-function targetsOf(state: CombatState, args: DamageArgs, ctx: OpContext): EntityId[] {
+function targetsOf(state: CombatState, args: DamageArgs, ctx: OpContext, registry: Registry): EntityId[] {
   if (args.target === 'allEnemies') return state.enemies.filter(isAlive).map((e) => e.id);
+  if (args.target === 'highestHp') {
+    const living = state.enemies.filter(isAlive);
+    const hurtable = living.filter((e) => !takesNoDamage(state, registry, e.id));
+    const best = (hurtable.length ? hurtable : living).reduce<(typeof living)[number] | undefined>(
+      (top, e) => (!top || e.hp > top.hp || (e.hp === top.hp && e.slot < top.slot) ? e : top),
+      undefined,
+    );
+    return best ? [best.id] : [];
+  }
   const target = args.target === 'party' ? PARTY : ctx.target;
   return target !== undefined && pool(state, target) ? [target] : [];
 }
@@ -54,7 +69,7 @@ function compute(state: CombatState, args: DamageArgs, ctx: OpContext, registry:
 function land(draft: CombatState, args: DamageArgs, ctx: OpContext, registry: Registry): { events: EngineEvent[]; vitals: Vitals[] } {
   const events: EngineEvent[] = [];
   const vitals: Vitals[] = [];
-  for (const target of targetsOf(draft, args, ctx)) {
+  for (const target of targetsOf(draft, args, ctx, registry).flatMap((t) => Array<EntityId>(args.hits ?? 1).fill(t))) {
     if (!pool(draft, target)) continue;
     const roll = rollCrit(draft, ctx, registry);
     const hit = compute(draft, args, ctx, registry, target, roll.mul);
@@ -79,15 +94,16 @@ export const damageOp: Operation<DamageArgs> = {
   args: z.strictObject({
     op: z.literal('damage'),
     amount: formulaSchema,
-    target: z.enum(['chosen', 'party', 'allEnemies']).optional(),
+    target: z.enum(['chosen', 'party', 'allEnemies', 'highestHp']).optional(),
     ignoresShield: z.boolean().optional(),
+    hits: z.int().min(2).optional(),
   }),
-  validate(state, args, ctx) {
-    return targetsOf(state, args, ctx).length > 0 ? undefined : 'Damage needs a living target.';
+  validate(state, args, ctx, registry) {
+    return targetsOf(state, args, ctx, registry).length > 0 ? undefined : 'Damage needs a living target.';
   },
   resolve: (draft, args, ctx, registry) => land(draft, args, ctx, registry),
   preview(state, args, ctx, registry) {
-    return targetsOf(state, args, ctx).flatMap((target) => {
+    return targetsOf(state, args, ctx, registry).flatMap((target) => Array<EntityId>(args.hits ?? 1).fill(target)).flatMap((target) => {
       const hit = compute(state, args, ctx, registry, target);
       if (!hit) return [];
       const chance = critChance(state, ctx, registry);
@@ -97,7 +113,9 @@ export const damageOp: Operation<DamageArgs> = {
   },
   describe(args, show) {
     const amount = show(args.amount, 'damage');
-    const who = args.target === 'party' ? ' to the party' : args.target === 'allEnemies' ? ' to all enemies' : '';
-    return `Deal ${amount} damage${who}${args.ignoresShield ? ', ignoring Shield' : ''}`;
+    const who =
+      args.target === 'party' ? ' to the party' : args.target === 'allEnemies' ? ' to all enemies' : args.target === 'highestHp' ? ' to the enemy with the highest HP' : '';
+    const times = args.hits ? ` ${args.hits} times` : '';
+    return `Deal ${amount} damage${times}${who}${args.ignoresShield ? ', ignoring Shield' : ''}`;
   },
 };

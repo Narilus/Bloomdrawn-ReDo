@@ -67,4 +67,46 @@ describe('applyStatus', () => {
       'Apply 2 Poison to all enemies',
     );
   });
+
+  it('stops at a status maximum, and lands nothing for 0 stacks', () => {
+    const capped: Registry = { ...registry, statuses: { ...registry.statuses, 'test.capped': { id: 'test.capped', stacking: 'add', max: 20 } } };
+    const draft = fixtureCombat(['test.dummy'], [], capped);
+    applyStatusOp.resolve(draft, applyStatus({ id: 'test.capped' }, 15), ctx, capped);
+    applyStatusOp.resolve(draft, applyStatus({ id: 'test.capped' }, 15), ctx, capped);
+    expect(draft.enemies[0]?.statuses).toEqual([{ status: 'test.capped', stacks: 20 }]);
+    const none = fixtureCombat();
+    expect(applyStatusOp.resolve(none, applyStatus({ id: 'test.add' }, 0), ctx, registry).events).toEqual([]);
+    expect(none.enemies[0]?.statuses).toEqual([]);
+  });
+
+  it('goes to the living enemy with the fewest stacks of it, ties to the earlier slot', () => {
+    const draft = fixtureCombat(['test.dummy', 'test.dummy', 'test.dummy']);
+    draft.enemies[0]!.statuses.push({ status: 'test.add', stacks: 2 });
+    draft.enemies[2]!.statuses.push({ status: 'test.add', stacks: 1 });
+    const seed = applyStatus({ id: 'test.add' }, 2, 'fewestStacks');
+    const from = { source: 'm0', owner: 'm0' };
+    // e21 has none, so it gets 2; then e22 (1) is fewest, so 3; then e20 and e21 tie at 2, and the earlier slot gets it.
+    for (let i = 0; i < 3; i++) applyStatusOp.resolve(draft, seed, from, registry);
+    expect(draft.enemies.map((e) => e.statuses[0]?.stacks)).toEqual([4, 2, 3]);
+    draft.enemies[0]!.hp = 0;
+    expect(applyStatusOp.preview(draft, seed, from, registry)).toEqual([{ op: 'applyStatus', target: 'e21', status: 'test.add', amount: 2 }]);
+    expect(applyStatusOp.describe(seed, formulaText, registry)).toBe('Apply 2 Test.add to the enemy with the least Test.add');
+  });
+
+  it("carried stacks land exact and keep the fraction on another status's stack until that status goes", () => {
+    const draft = fixtureCombat();
+    const enemy = draft.enemies[0]!;
+    enemy.statuses.push({ status: 'test.refresh', stacks: 1 });
+    const convert = applyStatus({ id: 'test.add' }, 0.9, 'chosen', { carryOn: { id: 'test.refresh' } });
+    expect(applyStatusOp.resolve(draft, convert, ctx, registry).events).toEqual([]);
+    expect(enemy.statuses).toEqual([{ status: 'test.refresh', stacks: 1, carry: 0.9 }]);
+    expect(applyStatusOp.preview(draft, convert, ctx, registry)[0]?.amount).toBe(1);
+    // 0.9 + 0.9 = 1.8: one whole stack lands and 0.8 is carried.
+    expect(applyStatusOp.resolve(draft, convert, ctx, registry).events).toMatchObject([{ status: 'test.add', amount: 1 }]);
+    expect(enemy.statuses[0]?.carry).toBeCloseTo(0.8);
+    // Without the carrying status there, nothing is kept: 0.9 lands as 0.
+    enemy.statuses.splice(0, 1);
+    expect(applyStatusOp.resolve(draft, convert, ctx, registry).events).toEqual([]);
+    expect(enemy.statuses).toEqual([{ status: 'test.add', stacks: 1 }]);
+  });
 });

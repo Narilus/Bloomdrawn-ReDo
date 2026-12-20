@@ -4,7 +4,7 @@ import type { EngineEvent } from './events.ts';
 import { hasKeyword } from './formula.ts';
 import type { OpContext } from './operation.ts';
 import { getOp } from './ops/index.ts';
-import { isAlive, MAX_CHAIN_DEPTH, PARTY, vitalsOf, type CombatState, type EntityId, type Vitals } from './state.ts';
+import { isAlive, MAX_CHAIN_DEPTH, PARTY, vitalsOf, type CardInstance, type CombatState, type EntityId, type Vitals } from './state.ts';
 
 /** Where an operation sits in a trigger chain: its depth and the triggers that led to it. */
 export interface Origin {
@@ -82,11 +82,22 @@ export function emit(rc: Resolution, event: EngineEvent, origin: Origin, vitals 
     const at = { depth: origin.depth + 1, chain: [...origin.chain, key] };
     for (const call of trigger.do) rc.queue.push(trigger.early ? { call, ctx, origin: at, early: true } : { call, ctx, origin: at });
   }
+  // A card discarded by a card does what it does when discarded (cleanup's discards queue theirs in endTurn).
+  if (event.type === 'cardDiscarded') {
+    const card = rc.state.piles.discard.find((c) => c.uid === event.card);
+    if (card) queueDiscarded(rc, card, origin);
+  }
   if (capped) {
     const note: EngineEvent = { type: 'chainCapped' };
     if (event.source !== undefined) note.source = event.source;
     record(rc, note);
   }
+}
+
+/** Queues what a card does when it is discarded from the hand unplayed (`CardDef.discarded`), as its owner's. */
+export function queueDiscarded(rc: Resolution, card: CardInstance, origin: Origin): void {
+  const effects = rc.registry.cards[card.card]?.discarded;
+  if (effects) enqueue(rc, effects, { source: card.owner, owner: card.owner, card: card.uid, def: card.card }, origin);
 }
 
 /** Resolves queued operations first in, first out until the queue is empty or combat ends. */
@@ -219,5 +230,6 @@ function filterMatches(state: CombatState, registry: Registry, trigger: TriggerD
   if (f.target === 'party' && event.target !== PARTY) return false;
   if (f.resource !== undefined && event.resource !== f.resource) return false;
   if (f.outcome !== undefined && event.outcome !== f.outcome) return false;
+  if (f.notVia !== undefined && event.via === f.notVia) return false;
   return true;
 }

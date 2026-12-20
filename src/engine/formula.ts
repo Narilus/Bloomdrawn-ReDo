@@ -30,6 +30,8 @@ export type Formula =
   | { partyStat: StatName }
   /** The smallest of its terms. */
   | { min: Formula[] }
+  /** Its term rounded down (Sacrifice keeping half its stacks). */
+  | { floor: Formula }
   /** The amount on the event that woke a trigger (the Embryo just consumed). */
   | { eventAmount: true }
   | { eventHpLost: true }
@@ -67,6 +69,7 @@ export const consumed = (): Formula => ({ consumed: true });
 export const percentOf = (percent: number, of: PartyHp): Formula => ({ percent, of });
 export const partyStat = (name: StatName): Formula => ({ partyStat: name });
 export const min = (...terms: Formula[]): Formula => ({ min: terms });
+export const floor = (term: Formula): Formula => ({ floor: term });
 export const eventAmount = (): Formula => ({ eventAmount: true });
 /** The HP the event's damage took: its amount less what Shield absorbed. */
 export const eventHpLost = (): Formula => ({ eventHpLost: true });
@@ -96,6 +99,7 @@ export const formulaSchema: z.ZodType<Formula> = z.lazy(() =>
     z.strictObject({ percent: z.number().positive(), of: z.enum(['hp', 'maxHp']) }),
     z.strictObject({ partyStat: z.enum(['hp', 'attack', 'defense']) }),
     z.strictObject({ min: z.array(formulaSchema).min(1) }),
+    z.strictObject({ floor: formulaSchema }),
     z.strictObject({ eventAmount: z.literal(true) }),
     z.strictObject({ eventHpLost: z.literal(true) }),
     z.strictObject({ cardHeld: z.literal(true) }),
@@ -117,6 +121,8 @@ export function evaluate(f: Formula, state: CombatState, ctx: OpContext, registr
   if ('add' in f) return f.add.reduce<number>((sum, t) => sum + evaluate(t, state, ctx, registry), 0);
   if ('mul' in f) return f.mul.reduce<number>((product, t) => product * evaluate(t, state, ctx, registry), 1);
   if ('min' in f) return Math.min(...f.min.map((t) => evaluate(t, state, ctx, registry)));
+  // The allowance keeps a product that is whole on paper whole after floating-point error, as `floorAmount` does.
+  if ('floor' in f) return Math.floor(evaluate(f.floor, state, ctx, registry) + 1e-9);
   if ('eventAmount' in f) return ctx.event?.amount ?? 0;
   if ('eventHpLost' in f) return Math.max(0, (ctx.event?.amount ?? 0) - (ctx.event?.absorbed ?? 0));
   if ('cardHeld' in f) return ctx.held ?? 0;
@@ -185,6 +191,7 @@ export function formulaText(f: Formula): string {
   if ('percent' in f) return `${f.percent}% of the party's ${f.of === 'hp' ? 'current' : 'max'} HP`;
   if ('partyStat' in f) return `the party's average ${titleCase(f.partyStat === 'hp' ? 'HP' : f.partyStat)}`;
   if ('min' in f) return `the least of ${f.min.map(formulaText).join(', ')}`;
+  if ('floor' in f) return `${formulaText(f.floor)}, rounded down`;
   if ('eventAmount' in f) return 'the amount';
   if ('eventHpLost' in f) return 'the HP lost';
   if ('cardHeld' in f) return 'turns it was held';

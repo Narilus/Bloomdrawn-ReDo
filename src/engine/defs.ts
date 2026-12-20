@@ -31,6 +31,8 @@ export interface TriggerFilter {
   keyword?: Keyword;
   /** For `combatEnd`: only this outcome. A won fight's triggers resolve before the fight ends, and start no chains. */
   outcome?: 'victory';
+  /** Not events that came about this way (`volley`: not a volley's hits). */
+  notVia?: string;
 }
 
 export interface TriggerDef {
@@ -120,6 +122,8 @@ export interface CardDef {
   /** Ultimate charge for the owner, once per play (a repeated card does not charge again). */
   charge?: number;
   effects: OpCall[];
+  /** What it does when it is discarded from the hand unplayed: at end of turn, or by a card's discard. */
+  discarded?: OpCall[];
   /** A dupe level's version of one of its owner's five cards, dealt in that card's place (`DupeDef.cards`). */
   variantOf?: string;
 }
@@ -329,6 +333,8 @@ export interface BannerDef {
 export interface StatusDef extends Hooks {
   id: string;
   stacking: 'add' | 'refresh' | 'highest';
+  /** The most stacks it can reach; stacks past it are lost. */
+  max?: number;
   /** Control: the bearer skips its next action, then this status is removed. `advance` loses that intent (Stun); `hold` keeps it shown for next turn (Delay). */
   skipsAction?: 'advance' | 'hold';
   /** On a bearer that resists control, this status is applied instead (Stun and Delay become Falter). */

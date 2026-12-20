@@ -26,6 +26,8 @@ export interface StatusStack {
   fresh?: number;
   /** Stacks an enemy applied during the enemy turn: they take hold once that turn is over. */
   pending?: number;
+  /** A fraction of a stack of another status, carried toward its next whole stack (`applyStatus`'s `carryOn`). Gone with this status. */
+  carry?: number;
 }
 
 export interface Member {

@@ -5,7 +5,7 @@ import { cardKeywords, evaluate, fallen, hasKeyword } from './formula.ts';
 import type { OpContext } from './operation.ts';
 import { drawCards } from './piles.ts';
 import { getOp } from './ops/index.ts';
-import { createResolution, drain, emit, enqueue, isOver, ROOT, type Resolution } from './resolve.ts';
+import { createResolution, drain, emit, enqueue, isOver, queueDiscarded, ROOT, type Resolution } from './resolve.ts';
 import { allIntents, enemyMaxHp, intentOf, intentsOf } from './phases.ts';
 import { addStacks, landingStatus, takeStacks } from './statuses.ts';
 import { createStreams, shuffleInPlace } from './rng.ts';
@@ -411,6 +411,7 @@ function endTurn(rc: Resolution): void {
   const s = rc.state;
   const kept: CardInstance[] = [];
   const fleeting: CardInstance[] = [];
+  const discarded: CardInstance[] = [];
   for (const card of s.piles.hand) {
     const keywords = cardKeywords(card, rc.registry);
     if (hasKeyword(keywords, 'fleeting')) {
@@ -423,11 +424,14 @@ function endTurn(rc: Resolution): void {
     } else {
       leaveHand(card);
       s.piles.discard.push(card);
+      discarded.push(card);
     }
   }
   s.piles.hand = kept;
   s.next = { costDelta: 0, repeat: 0 };
   for (const card of fleeting) emit(rc, { type: 'cardExhausted', source: card.owner, owner: card.owner, card: card.uid }, ROOT);
+  // What the unplayed cards do on the way out (Hymn of Debt) resolves first, then the cleanup's triggers.
+  for (const card of discarded) queueDiscarded(rc, card, ROOT);
   for (const lifecycle of ['cleanup', 'turnEnd'] as const) {
     emit(rc, { type: lifecycle }, ROOT);
     drain(rc);

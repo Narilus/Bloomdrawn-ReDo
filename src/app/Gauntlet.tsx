@@ -16,6 +16,7 @@ const ids = (key: string) => params().get(key)?.split(',').filter(Boolean) ?? []
  * - `?enemies=id,...` and `?relics=id,...` play a single test fight instead, gauges at 70;
  *   `?enemyLevel=N` (1 to 50) sets its enemies' level; `?party=id,...` its party (up to four),
  *   `?weapons=id,...` their weapons by slot (`-` for none) and `?gauges=N` (0 to 100) their gauges.
+ *   On a dev server started with `VITE_UPCOMING=1`, staged kits can be in the party (`content/registry.ts`).
  */
 function gauntletFromUrl(): GauntletDef {
   const fights = ids('fights').filter((id) => registry.encounters[id]);

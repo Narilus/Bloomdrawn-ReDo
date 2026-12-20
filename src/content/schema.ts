@@ -21,6 +21,7 @@ const trigger = z.strictObject({
       notSlots: z.array(z.enum(['strike', 'defense', 'transcend', 'flavourA', 'flavourB'])).optional(),
       keyword: z.enum(['retain', 'ritual', 'exhaust', 'fleeting']).optional(),
       outcome: z.literal('victory').optional(),
+      notVia: z.string().min(1).optional(),
     })
     .optional(),
   once: z.literal('turn').optional(),
@@ -90,6 +91,7 @@ export const schemas = {
     text: z.string().min(1).optional(),
     charge: z.int().positive().optional(),
     effects: z.array(opCall).min(1),
+    discarded: z.array(opCall).min(1).optional(),
     variantOf: id.optional(),
   }),
   character: z.strictObject({
@@ -122,6 +124,7 @@ export const schemas = {
     kind: z.literal('status'),
     id,
     stacking: z.enum(['add', 'refresh', 'highest']),
+    max: z.int().positive().optional(),
     icon: z.string().min(1).optional(),
     help: z.string().min(1).optional(),
     skipsAction: z.enum(['advance', 'hold']).optional(),

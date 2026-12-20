@@ -16,6 +16,12 @@ const COST_BANDS: Record<CardSlot, [number, number]> = {
 
 const SLOTS = Object.keys(COST_BANDS) as CardSlot[];
 
+/** Cards the owner allowed outside their slot's band, each with its ruling. */
+const COST_EXCEPTIONS: Readonly<Record<string, string>> = {
+  // A 0-cost Mana and draw engine paid for in Self-Sacrifice (owner, 20 Dec; docs/notes/sabina-kit.md).
+  'sabina.hymn-of-debt': 'Flavour B at 0',
+};
+
 const FAMILY = {
   card: 'cards',
   character: 'characters',
@@ -72,24 +78,26 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
    * damage and Shield read a stat, stacks of a damage status read a stat (or a share of the party's max
    * HP), and heals read the party's max HP. A bare number would stop growing with her. Enemies scale by level instead.
    * In a trigger on `healed`, the event's amount is the HP healed, itself a share of max HP (owner, 12 Dec:
-   * Ottilie's Sinew Needle bleeds for a share of what she heals).
+   * Ottilie's Sinew Needle bleeds for a share of what she heals). In a trigger on `damageDealt`, it is the
+   * damage dealt, itself a ratio of a stat (Votive Debt turns a share of her damage into Sacrifice).
    */
   const readsStat = (f: unknown) => formulaReads(f, (t) => 'stat' in t || 'partyStat' in t);
-  const readsMaxHp = (f: unknown, onHealed = false) => formulaReads(f, (t) => ('percent' in t && 'of' in t && t.of === 'maxHp') || (onHealed && 'eventAmount' in t));
-  const ratioProblem = (call: OpCall, onHealed: boolean): string | undefined => {
+  const readsMaxHp = (f: unknown, onScaled = false) => formulaReads(f, (t) => ('percent' in t && 'of' in t && t.of === 'maxHp') || (onScaled && 'eventAmount' in t));
+  const ratioProblem = (call: OpCall, onScaled: boolean): string | undefined => {
     if ((call.op === 'damage' || call.op === 'gainShield') && !readsStat(call.amount)) return `${call.op} must be a ratio of a stat, not a bare number`;
-    if (call.op === 'applyStatus' && stacksAreDamage(reg.statuses[String(call.status)]) && !readsStat(call.stacks) && !readsMaxHp(call.stacks, onHealed)) {
+    if (call.op === 'applyStatus' && stacksAreDamage(reg.statuses[String(call.status)]) && !readsStat(call.stacks) && !readsMaxHp(call.stacks, onScaled)) {
       return `${String(call.status)} stacks must be a ratio of a stat, not a bare number`;
     }
     if (call.op === 'heal' && !readsMaxHp(call.amount)) return "heal must be a share of the party's max HP";
     return undefined;
   };
-  const checkCalls = (kind: Kind, defId: string, calls: readonly OpCall[], at: string, onHealed = false) => {
+  /** `onScaled`: in a trigger whose event's amount already scales (`healed`, `damageDealt`). */
+  const checkCalls = (kind: Kind, defId: string, calls: readonly OpCall[], at: string, onScaled = false) => {
     calls.forEach((call, i) => {
       const path = `${at}[${i}]`;
       const op = getOp(reg, call.op);
       if (!op) return fail(where(kind, defId), defId, `${path}: unknown operation "${call.op}"`);
-      const ratio = kind === 'card' || kind === 'character' || kind === 'relic' || kind === 'weapon' ? ratioProblem(call, onHealed) : undefined;
+      const ratio = kind === 'card' || kind === 'character' || kind === 'relic' || kind === 'weapon' ? ratioProblem(call, onScaled) : undefined;
       if (ratio) fail(where(kind, defId), defId, `${path}: ${ratio}`);
       const args = op.args.safeParse(call);
       if (!args.success) {
@@ -100,6 +108,9 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
       if (typeof call.status === 'string' && !reg.statuses[call.status]) {
         fail(where(kind, defId), defId, `${path}: unknown status "${call.status}"`);
       }
+      if (typeof call.carryOn === 'string' && !reg.statuses[call.carryOn]) {
+        fail(where(kind, defId), defId, `${path}: unknown status "${call.carryOn}"`);
+      }
       if (typeof call.card === 'string' && !reg.cards[call.card]) {
         fail(where(kind, defId), defId, `${path}: unknown card "${call.card}"`);
       }
@@ -109,11 +120,11 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
       if (call.op === 'summon' && typeof call.stagger === 'string' && !reg.statuses[call.stagger]) {
         fail(where(kind, defId), defId, `${path}: unknown status "${call.stagger}"`);
       }
-      if (op.children) checkCalls(kind, defId, op.children(call), `${path}.branch`, onHealed);
+      if (op.children) checkCalls(kind, defId, op.children(call), `${path}.branch`, onScaled);
     });
   };
   const checkHooks = (kind: Kind, defId: string, hooks: Hooks | undefined, at: string) => {
-    hooks?.triggers?.forEach((t, i) => checkCalls(kind, defId, t.do, `${at}triggers[${i}].do`, t.on === 'healed'));
+    hooks?.triggers?.forEach((t, i) => checkCalls(kind, defId, t.do, `${at}triggers[${i}].do`, t.on === 'healed' || t.on === 'damageDealt'));
     hooks?.modifiers?.forEach((m, i) => {
       if (m.status !== undefined && !reg.statuses[m.status]) fail(where(kind, defId), defId, `${at}modifiers[${i}]: unknown status "${m.status}"`);
       for (const s of m.targetHas ?? []) if (!reg.statuses[s]) fail(where(kind, defId), defId, `${at}modifiers[${i}]: unknown status "${s}"`);
@@ -151,13 +162,14 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
       if (!owner.dupes?.some((d) => d.cards?.[card.variantOf!] === card.id)) fail(at, card.id, `no dupe level of ${card.owner} deals it`);
     } else if (!card.generated && !owner.cards.includes(card.id)) fail(at, card.id, `not listed in ${card.owner}'s cards`);
     // A dupe's variant may leave its slot's band (Weighted Net costs 1 at P3; owner, 25 Oct).
-    if (card.slot && card.variantOf === undefined) {
+    if (card.slot && card.variantOf === undefined && !COST_EXCEPTIONS[card.id]) {
       const [min, max] = COST_BANDS[card.slot];
       if (card.cost < min || card.cost > max) {
         fail(where('card', card.id), card.id, `${card.slot} cost ${card.cost} is outside ${min === max ? min : `${min}–${max}`}`);
       }
     }
     checkCalls('card', card.id, card.effects, 'effects');
+    if (card.discarded) checkCalls('card', card.id, card.discarded, 'discarded');
     checkText('card', card.id, card.text, card, '');
   }
   for (const c of Object.values(reg.characters)) {

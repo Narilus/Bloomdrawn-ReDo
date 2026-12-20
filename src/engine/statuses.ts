@@ -28,12 +28,14 @@ export const formulaReads = (f: unknown, test: (term: object) => boolean): boole
 
 /**
  * Whether a status's stacks are damage (Bleed, Poison: its own triggers lose HP or deal damage by its
- * stacks), rather than a count of turns (Weak, Vulnerable, Stun). Damage stacks scale with stats.
+ * stacks), rather than a count of turns (Weak, Vulnerable, Stun). Damage stacks scale with stats. Stacks
+ * that are a percent of max HP (Self-Sacrifice: its HP loss reads a share of max HP) are not damage.
  */
 export function stacksAreDamage(def: StatusDef | undefined): boolean {
   if (!def) return false;
   const own = (term: object) => 'stacks' in term && term.stacks === def.id;
-  return !!def.triggers?.some((t) => t.do.some((c) => (c.op === 'loseHp' || c.op === 'damage') && formulaReads(c.amount, own)));
+  const share = (term: object) => 'percent' in term;
+  return !!def.triggers?.some((t) => t.do.some((c) => (c.op === 'loseHp' || c.op === 'damage') && formulaReads(c.amount, own) && !formulaReads(c.amount, share)));
 }
 
 export function stacksOf(statuses: readonly StatusStack[], status: string): number {
@@ -51,6 +53,7 @@ export function addStacks(statuses: StatusStack[], def: StatusDef, stacks: numbe
   else if (def.stacking === 'add') existing.stacks += stacks;
   else if (def.stacking === 'refresh') existing.stacks = stacks;
   else existing.stacks = Math.max(existing.stacks, stacks);
+  if (def.max !== undefined) existing.stacks = Math.min(existing.stacks, def.max);
   const gained = Math.max(0, existing.stacks - before);
   if (def.lasts) existing.fresh = Math.min(existing.stacks, (existing.fresh ?? 0) + gained);
   if (pending) existing.pending = Math.min(existing.stacks, (existing.pending ?? 0) + gained);

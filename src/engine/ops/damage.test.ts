@@ -95,4 +95,27 @@ describe('damage', () => {
     expect(damageOp.describe(damage(5, { target: 'party' }), formulaText, registry)).toBe('Deal 5 damage to the party');
     expect(damageOp.describe(damage(5, { target: 'allEnemies' }), formulaText, registry)).toBe('Deal 5 damage to all enemies');
   });
+
+  it('hits the enemy with the highest HP several times, chosen once, and stops when it falls', () => {
+    const state = fixtureCombat(['test.dummy', 'test.dummy', 'test.frail']);
+    state.enemies[0]!.hp = 30;
+    // e21 (40) is highest; 3 hits of 9 take it to 13, below e20, and all three still land on it.
+    const heart = damage(add(6, stat('attack')), { target: 'highestHp', hits: 3 });
+    const { preview, draft, events } = hit(state, heart, fromM0());
+    expect(preview.map((p) => p.target)).toEqual(['e21', 'e21', 'e21']);
+    expect(draft.enemies.map((e) => e.hp)).toEqual([30, 13, 5]);
+    expect(events.filter((e) => e.type === 'damageDealt')).toHaveLength(3);
+    // A target that falls takes no more hits.
+    const frail = fixtureCombat(['test.frail']);
+    const killed = hit(frail, heart, fromM0());
+    expect(killed.events.map((e) => e.type)).toEqual(['damageDealt', 'damageTaken', 'enemyDefeated']);
+    expect(damageOp.describe(heart, formulaText, registry)).toBe('Deal 6 + Attack damage 3 times to the enemy with the highest HP');
+  });
+
+  it('the highest-HP hit passes by an enemy that takes no damage while another can be hurt, ties to the earlier slot', () => {
+    const state = fixtureCombat(['test.dummy', 'test.dummy']);
+    expect(hit(state, damage(1, { target: 'highestHp' }), fromM0()).preview[0]?.target).toBe('e20');
+    state.enemies[0]!.rousing = true;
+    expect(hit(state, damage(1, { target: 'highestHp' }), fromM0()).preview[0]?.target).toBe('e21');
+  });
 });
