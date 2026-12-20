@@ -1,0 +1,11 @@
+Background: transparent
+Reference (likeness): src/assets/battle/sabina.png
+Codex thread: 01a292b7-4772-7981-b479-358ad9fa44ff
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+High-resolution pixel art item icon for a turn-based RPG: crisp visible square pixels, clean dark outlines, a limited palette and soft cel shading, matching side-view battle sprites. Gothic fantasy horror. One single object and nothing else, whole, in a three-quarter view, centred in a square frame with empty margin on every side. One bold, simple silhouette that reads at small size, with fine detail inside it. Every join between materials is drawn as a seam: stitching, wrapped cord, petal collars, rivets. Any glow is soft and comes from the object's own petals, wax, pods or flame, with no glints or points of light. The object is solid and opaque. No hand, no person, no text, no letters, no logos, no floor, no cast shadow, no scenery.
+
+Sabina's heart reliquary, exactly as she holds it in the reference image, drawn alone as one object, whole, upright and seen straight on: a plump symmetrical heart of antique gold with a thick rounded rim of pierced gold scrollwork, small olive-green leaf inlays set into the rim, and an inner gold heart-shaped frame holding a pane of clouded amber glass with a soft green-gold flame burning inside it. At the top, where the two lobes meet, a small oval green-gold gem in a gold collar, and above it a gold cross finial on a short neck, its four arms ending in rounded trefoil buds and a small round boss at the crossing. Nothing else: no hand, no chain, no cord, no person, no writing. Antique gold, olive green, clouded amber and sickly green-gold palette.
+
+Background: fully transparent.
