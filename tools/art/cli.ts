@@ -7,6 +7,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { appIcon, chromaKey, cutout, hasAlpha, iconise, keyColour, normaliseAlpha, standardise } from './cutout.ts';
 import { splitKit, type Kit } from './kit.ts';
+import { keepPick } from './keep.ts';
 import { blank, composite, crop, fill, readPng, scaleArea, scaleBilinear, scaleNearest, shade, writePng, type Rgba } from './image.ts';
 import { enemyDepth, enemyHeight, enemyHome, HEIGHT, PARTY_HEIGHT, PARTY_HOMES, WIDTH, type EnemySize } from '../../src/stage/layout.ts';
 import { composePrompt, promptProblems, stemFrom, type Background } from './prompt.ts';
@@ -175,6 +176,8 @@ async function main() {
     console.log(USAGE);
     process.exitCode = 1;
   }
+  // Every pick, whatever it makes, keeps its raw option in git (keep.ts).
+  if (command === 'pick' && rest[0] && !process.exitCode) keepPick(rest[0], ROOT);
 }
 
 /** The DESIGN.md stem each `--stem` names. */

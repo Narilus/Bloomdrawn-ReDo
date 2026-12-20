@@ -10,3 +10,6 @@ art/cut/
 .external/
 desktop/game/
 release/
+
+# Raw art options: only the owner's picks are kept (pick force-adds them); prompts are always kept.
+art/raw/**/*.png

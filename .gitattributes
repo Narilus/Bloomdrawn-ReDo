@@ -1,0 +1,2 @@
+# Leave the raw art options out of GitHub's source archives (they are over 1 GB).
+art/raw export-ignore
