@@ -126,7 +126,7 @@ export function quartets(): Party[] {
   const pure = (d: keyof typeof PAIRS) => [...PAIRS[d], HEALERS[d], d === 'flesh' ? 'naftita' : FOURTHS[d]!];
   return [
     ...domains.map((d) => ({ name: `Pure ${titled(d)}`, party: pure(d) })),
-    { name: 'Pure Rapture (Tentacles kept)', party: pure('rapture'), spare: 'tentacles' },
+    { name: 'Rapture ×4, Tentacles kept', party: pure('rapture'), spare: 'tentacles' },
     ...domains.flatMap((d) => {
       const fourth = FOURTHS[d];
       if (!fourth) return [];

@@ -227,3 +227,53 @@ Not lab results; these are the reads to test first.
 - **Art direction:** all three are conventionally attractive young women in the early 20s to mid 30s range: Faustina 27 (warm, voluptuous, umber skin, dark curls, off-shoulder violet gown), Lian 28 (poised, statuesque and athletic, long black ponytail, ash-grey halter and flowing panels), Beatrix 27 (sharp, glamorous, raven hair with an ivory streak, charcoal corset, ivory capelet, thigh-high boots). The props, palettes and Domain motifs are unchanged.
 
 Left for the owner's playtest and the lab: the numbers, the working names and titles, the final art picks, and whether the lab's simple player spends Tentacles well enough for Faustina to earn her slot in the pure Rapture quartet.
+
+## Built (builder, 20 Dec)
+
+All three kits, their Potential levels and signatures are in `src/content/upcoming/`, with scenario tests in `src/content/scenarios/quartet.test.ts`. Two things the note didn't foresee:
+
+- **Last Word needed an aimed ultimate.** Ultimates had no target, so "the Weak and Vulnerable on the enemy" had nothing to read. An ultimate can now aim at an enemy (`target: 'chosenEnemy'`); its panel lists the living enemies, the arrows step through them, and the chosen enemy's plate shows the damage. The lab aims it at the first living enemy, as it aims cards. Its feel is the owner's to judge.
+- **Verdict covers Last Word too.** The note's Last Word sums are "before Verdict", so Verdict is written as her damage, not only her cards' ("She deals 30% more damage…"). Her signature's 15% stays on her cards, as written.
+
+## Lab results (20 Dec; report only, no balance pass)
+
+`npm run lab:run -- --seeds 16 --depths 1,11,21,31,40,45,50 --quartet` (whole runs, 16 boards a team a depth) and `npm run lab:depth -- --only encounters --quartet --depths 1,11,21,31,40,50 --encounter-seeds 6 --teams <team>` (each band's encounters, 6 seeds). Average is P0 with no weapons; Strong is P2 with signatures at +0. The lab player blocks shown damage first, fires a ready ultimate first and plays the Transcend early.
+
+**Pure teams, whole runs won (Depths 1–40 mean · Depth 45 · Depth 50):**
+
+| Team | Average | Strong |
+|---|---|---|
+| Pure Flesh (Maelia, Virelle, Ottilie, Naftita) | 94% · 19% · 0% | 100% · 100% · 100% |
+| Pure Rapture (Agathe, Isadora, Perpetua, Faustina) | 99% · 44% · 13% | 100% · 94% · 56% |
+| Pure Rapture, Faustina's Tentacles never spent | 94% · 31% · 0% | 100% · 100% · 81% |
+| Pure Spirit (Anthe, Kibane, Yue, Lian) | 100% · 25% · 6% | 100% · 100% · 94% |
+| Pure Unbound (Leonora, Hester, Marguerite, Beatrix) | **5%** · 0% · 0% | 84% · 0% · 0% |
+
+Targets at a depth equal to party level: Average 60–80%, Strong 90%+; at 45–50, Strong about 60% and Average 5–15%.
+
+**Pure teams in real encounters, Average build, Depths 1–40 (turns to win · HP lost):**
+
+| Team | Elite (target 5–6 · 15–25%) | Boss (target 10–12 · 30–50%) |
+|---|---|---|
+| Pure Flesh | 4.2–4.8 · 14–21% | 10.6–11.2 · 21–41%, 1–2 of 6–12 lost |
+| Pure Rapture | 6.0–6.8 · 13–23% | 9.8–10.6 · 5–7% |
+| Pure Rapture, Tentacles never spent | 4.6–4.9 · 32–40% | 7.7–8.2 · 14–24% |
+| Pure Spirit | 4.1–4.2 · 10–16% | 7.2–7.8 · 12–13% |
+| Pure Unbound | 12.1–14.4 · 25–44% | every Boss fight lost |
+
+**The 3:1 teams, whole runs won, Depths 1–40 mean (Depth 45), averaged over the six flex fourths:**
+
+| Domain's pair + | Average | Strong |
+|---|---|---|
+| Rapture: Perpetua / **Faustina** | 92% (21%) / **94% (32%)** | 100% (99%) / **100% (96%)**; Depth 50 80% / **43%** |
+| Spirit: Yue / **Lian** | 80% (10%) / **89% (33%)** | 100% (100%) / **100% (97%)**; Depth 50 56% / **60%** |
+| Unbound: Marguerite / **Beatrix** | 79% (17%) / **58% (7%)** | 99% (74%) / **95% (60%)**; Depth 50 25% / **14%** |
+
+**What the numbers say:**
+
+- **Faustina's trade is real, and not a trap.** Spending Tentacles makes Pure Rapture slower (elites 6.0–6.8 turns against 4.6–4.9 when kept; Bosses 9.8–10.6 against 7.7–8.2) but it loses far less HP (Bosses 5–7% against 14–24%). It fires more ultimates on the Average build: 1.2–1.4 an elite fight against 0.3–0.6. It wins more on Average and less on Strong at Depth 50 (56% against 81%). In 3:1 teams she wins about as often as Perpetua with no healing at all. Pure Rapture's Boss HP loss of 5–7% is far under the 30–50% target: Candlemas Vigil's lasting Shield makes the strongest Domain hard to hurt, which the note asked to watch.
+- **Lian works as the first Sentinel.** Spirit's 3:1 teams win more with her than with Yue on Average (89% against 80%; 33% against 10% at Depth 45). Pure Spirit wins every run to Depth 40 on Average and 94% at Depth 50 on Strong, the best pure team after Flesh. In a probe against a dummy she does about a tenth of Pure Spirit's damage; Kibane carries it.
+- **Unbound is the outlier.** Pure Unbound wins 5% of Average runs and never beats a Boss on Average; its elites take 12–14 turns against a 5–6 target. Beatrix's kit works (she does about 60% of the team's damage in a dummy probe), but with three Supports the team does about a fifth of Pure Rapture's damage and a tenth of Pure Spirit's. Her 3:1 teams also win less than Marguerite's (58% against 79% on Average), since Unbound's pair leans on the healer. Her damage when Weak and Vulnerable fall off: the lab player doesn't plan around her marks, so these numbers are close to that case.
+- **Pure Flesh** is unchanged from the battery's measure: it fires the most ultimates (3.4–3.9 an elite fight on Average).
+
+Numbers are placeholders; tuning is the owner's call.
