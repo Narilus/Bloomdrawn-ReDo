@@ -612,7 +612,7 @@ Playable first: a fight at M1, a winnable run at M4.
 | **M4 First winnable run (gate)** | Rewards, the Boss, banking, save and resume; owner wins, closes and resumes a full run |
 | M5 Collection | Profile, levels, EXP bank, ascension, gacha and dupes; the four banner characters |
 | M6 Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
-| Later | Gear, desktop packaging, more characters |
+| Later | Gear, more characters |
 
 The two highlighted gates matter most: the hand must feel right at M1 before anything is built on it, and M4 is the first complete game.
 

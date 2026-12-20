@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** none: M6 Depth and polish signed off 6 Dec, the last milestone in this table
-**Current task:** survival kits, round 1 (healing; owner approved 9 Dec): healing values kept (owner, 11 Dec), signature weapons to the owner's rewrite (12 Dec), art picked (12–13 Dec). Joined the game 13 Dec: in the character banner pool, their signatures in the weapon pool. Approved by the owner 13 Dec, with Ottilie's Sinew Needle raised to 50% of the HP healed as Bleed. Each Domain now has three characters; pure Domain teams wait for a fourth (see Later). Next: the owner chooses. Flesh battery kit (owner's draft, 13 Dec; answered 17 Dec, `docs/notes/battery-kit.md`): built 17 Dec, lab report given (no balance pass), art picked and joined the game 19 Dec as Naftita, the Twice-Given, in the character banner pool, her Horn of Plenty in the weapon pool. Flesh now has four, so pure Flesh teams are possible. Desktop wrapper (owner, 19 Dec: Linux AppImage and a portable Windows build on GitHub Releases, unsigned): spike done 19 Dec, `docs/notes/desktop-wrapper.md`, recommending Electron. Bugs found by it fixed (backdrop on large and hi-DPI screens, the last enemy's fall). The Electron build packaged as the first release candidate, 0.1.0 (owner, 19 Dec): `desktop/`, `npm run package`, `npm run e2e:desktop`. Passed the owner's test on Windows, persistence included, so Electron is the wrapper (19 Dec). App icon picked (needle-02) and built in. GitHub Release "Bloomdrawn 0.1.0" published by the owner 19 Dec. The owner is named "the project owner", never by personal name (19 Dec), and the tag v0.1.0 was moved to 938c3b3 (20 Dec) so the release's source archives carry the licence and no personal name. Licensed CC BY-NC-SA 4.0 with a donations permission (owner, 19 Dec), and both builds on the release replaced the same day with ones carrying LICENSE, THIRD_PARTY.md and licenses/ (the game itself unchanged). Next: the owner chooses
+**Current task:** none; the owner chooses what comes next. Done since M6: survival kits round 1 (`docs/notes/survival-kits.md`), one healer per Domain, joined 13 Dec; the Flesh battery kit (`docs/notes/battery-kit.md`), Naftita, the Twice-Given, joined 19 Dec, so Flesh has four characters and the other Domains three; the desktop build (`desktop/`, `docs/notes/desktop-wrapper.md`): Electron, a portable Windows `.exe` and a Linux AppImage; release 0.1.0 published on GitHub 19 Dec under CC BY-NC-SA 4.0 with a donations permission (tag v0.1.0 on 938c3b3). Decisions behind each are in DECISIONS.md.
 
 ## Milestones
 
@@ -16,7 +16,7 @@ Each milestone ends with the owner playing the build. **Bold** milestones are ga
 | **M4** | **First winnable run** | Rewards, Boss, banking, save and resume. Owner wins, quits and resumes a full run |
 | M5 | Collection | Profile, levels, EXP bank, ascension, gacha and dupes; the four banner characters |
 | M6 | Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
-| Later | | Gear, desktop packaging, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov); once each Domain has a fourth character, the lab measures pure Domain teams (owner, 12 Dec) |
+| Later | | Gear, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov); once each Domain has a fourth character, the lab measures pure Domain teams (owner, 12 Dec) |
 
 ## M0 tasks
 
@@ -356,7 +356,7 @@ Party select chooses a depth. A new profile's first run is at Depth 1, then 1–
 
 _Built 31 Oct. Party select has a Depth stepper showing the enemies' level and the Memories and Ducats multiplier, both the game's, and how to open more (`src/game/depth.ts`): a new profile has only Depth 1, any run opens 1–10, and winning Depth 10, 20, 30 or 40 opens the next ten. The profile keeps the depth chosen and the deepest won (save v8), and the run in progress's depth, so a run whose save is lost banks its share at that depth. A run's fights, the Boss included, field enemies at its depth's level; the map and the fight label show the depth. Banking multiplies a won run's Memories and Ducats, or a lost run's share, by 1 + 0.25 × (depth − 1), each rounded down, with a line saying so; Blooms and the material are unchanged (placeholder, from the model). Tests: `src/game/depth.test.ts`, the multiplier and enemy level in `src/app/expedition.test.ts`, `src/app/saves.test.ts`, the v8 save in `src/save/profile.test.ts`, `e2e/party.spec.ts`._
 
-### M6.5 The bestiary
+### M6.5 The bestiary ✅ (bands 2 and 5 signed off by the owner 1 Nov; bands 3 and 4 built from his picks; all of it signed off with M6, 6 Dec)
 More normal enemies, elites and bosses, more of them opening deeper, drafted in `docs/notes/bestiary.md` for the owner's approval, with art he picks.
 **Done when:** every new enemy has a scenario test, the encounter pools by depth are validated, and the owner has approved the roster and art.
 
@@ -386,7 +386,7 @@ Profile EXP from fights, elites, bosses, Trials, first Trial clears and SSR pull
 
 _Built 1 Nov: `src/game/profileLevel.ts` (sources, curve, claims), the gates on `ASCENSIONS` in `src/game/levels.ts`, the SSR Selector in `src/game/gacha.ts` (`useSelector`), banking's `play` record for EXP and stats, the badge in `MainMenu.tsx`, the page in `src/app/Profile.tsx` (help behind a "?") and the Selector in the inventory, marked "!" (owner, 1 Nov). The numbers are placeholders (docs/notes/m6-depth.md). Tests: `src/game/profileLevel.test.ts`, `src/game/levels.test.ts`, `src/app/saves.test.ts`, `src/save/profile.test.ts`, `e2e/profile.spec.ts`. Next: the owner reviews the numbers and the page; then M6.7._
 
-### M6.7 Trials
+### M6.7 Trials ✅ (signed off by the owner 6 Nov)
 A new boss per Domain, with art. Five tiers at levels 10–50, each paying its Domain's material (1, 2, 3, 3, 6) and first clears 1 Purified Bloom (3 for Tier 5). Winning a tier opens the next.
 **Done when:** each boss has scenario tests, tests prove pay, first clears and unlocking, and the owner has approved the bosses and their art.
 
