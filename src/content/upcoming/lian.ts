@@ -19,7 +19,7 @@ export const defense = card({
 const steleFallOf = (cost: number): Pick<CardDef, 'cost' | 'effects' | 'text'> => ({
   cost,
   effects: [damage(mul(stat('defense'), add(0.5, resource('essence'))), { target: 'allEnemies' })],
-  text: 'Deal Defense × (0.5 + Essence) damage to all enemies.',
+  text: 'Deal {effects.0.amount} damage to all enemies.',
 });
 
 export const steleFall = card({
@@ -53,7 +53,7 @@ export const fallingSlab = card({
   id: 'lian.falling-slab', name: 'Falling Slab', owner: 'lian', reward: true, cost: 2, target: 'chosenEnemy',
   keywords: ['ritual'],
   effects: [damage(mul(stat('defense'), add(1, resource('essence'))))],
-  text: 'Deal Defense × (1 + Essence) damage to an enemy.',
+  text: 'Deal {effects.0.amount} damage to an enemy.',
 });
 
 // Potential: P3 Stele Fall costs 3.
@@ -75,7 +75,7 @@ const foundation = (share: number, essence = false) => ({
 // The Mountain Answers: Defense × (1 + 0.5 × Essence) to all enemies and Shield, spending no Essence;
 // Transcended 0.75 per Essence and twice the Shield. P4 adds 0.25 per Essence to both.
 const mountainOf = (each: number, shield: number) => ({
-  text: `Deal Defense × (1 + ${each} × Essence) damage to all enemies. Gain {effects.1.amount} Shield. Consumes nothing.`,
+  text: 'Deal {effects.0.amount} damage to all enemies. Gain {effects.1.amount} Shield. Consumes nothing.',
   effects: [damage(mul(stat('defense'), add(1, mul(each, resource('essence')))), { target: 'allEnemies' }), gainShield(mul(shield, stat('defense')))],
 });
 const mountain = (bonus: number) => ({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, describeCard, describeKit, startCombat, type CombatState, type Command, type EngineEvent } from '../../engine/index.ts';
+import { apply, describeCard, describeCardLive, describeKit, showStats, startCombat, type CombatState, type Command, type EngineEvent } from '../../engine/index.ts';
 import { registry as gameRegistry } from '../registry.ts';
 import { withoutCrit } from '../testing/scenario.ts';
 import { upcomingRegistry } from '../testing/upcoming.ts';
@@ -149,6 +149,20 @@ describe('Lian', () => {
     const strong = play(state, 'lian.stele-fall');
     expect(dealt(strong.events)).toEqual([189]);
     expect(strong.state.resources['essence']).toBe(10);
+  });
+
+  // The owner saw Stele Fall's formula written out with no number (20 Dec): its texts take amount slots.
+  it('her damage texts show numbers: hers outside a fight, one live number in it', () => {
+    const outside = (card: string) => describeCard(registry.cards[card]!, registry, showStats(registry.characters['lian']!.stats), { keywords: false, charge: false });
+    expect(outside('lian.stele-fall')).toBe('Deal 9 + 18 × Essence damage to all enemies.');
+    expect(outside('lian.falling-slab')).toBe('Deal 18 + 18 × Essence damage to an enemy.');
+    const state = begin(['lian', 'kibane']);
+    state.resources['essence'] = 2;
+    const live = (card: string) => describeCardLive({ uid: 'x', card, owner: member(state, 'lian').id }, state, registry, { keywords: false, charge: false });
+    expect(live('lian.stele-fall')).toBe('Deal 45 damage to all enemies.');
+    expect(live('lian.stele-fall-c3')).toBe('Deal 45 damage to all enemies.');
+    expect(live('lian.falling-slab')).toBe('Deal 54 damage to an enemy.');
+    expect(describeKit(state, member(state, 'lian').id, registry).ultimate).toContain('Deal 36 damage to all enemies.');
   });
 
   it('Foundation answers only her own Rituals; P1 gives 1 × Defense, P5 also 1 Essence', () => {

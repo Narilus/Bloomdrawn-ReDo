@@ -1,0 +1,11 @@
+Background: scene
+Reference (likeness): art/raw/last-word/last-word-01.png
+Codex thread: 01a291f1-c3eb-7f31-9b6a-32a582544ce5
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+Painterly gothic fantasy card illustration, fine linework and crisp edges, a wide landscape picture. One clear subject shown large and close: an object, a material or a burst of force caught mid-motion, set right of centre, with the left third of the picture darker and quieter. Deep plum and charcoal background with soft vignette. The glow is soft and comes from flesh, petals, pods, wax or flame, with no glints or points of light; everything is solid and opaque. Antique gold filigree accents where they fit. No people, no faces, no figures, no text, no letters, no logos, no border, no frame.
+
+A dark leather-bound ledger lying open on a heavy table, its pages covered in rows of small tally marks; across both pages lies the sword from the reference image, whole and in plain view with nothing in front of it, perfectly straight from pommel to tip in one line: a thin, flat, double-edged steel blade with sharp bevelled edges, a shallow groove down its middle and a squared, angled tip, a gold crossguard set square across it, a dark leather-wrapped grip continuing straight from the blade, a round brass pommel, with a cinnabar-red ribbon tied around the grip.
+
+Colours: charcoal black, bone ivory, cinnabar red, worn brass, cold steel, with antique gold. No letters on any seal, paper or blade, no vines or extra flowers, nothing from the night sky, no people, no hands.
