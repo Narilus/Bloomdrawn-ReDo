@@ -3361,6 +3361,20 @@ kbd {
   align-self: start;
 }
 
+/* A preview from the banner: Make Focus above Back. */
+.character-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.character-actions .end-turn {
+  position: static;
+  font-size: 28px;
+  padding: 14px 28px;
+}
+
 /* A vertical list like the main menu's: the chosen one lit, with a gold rule beside it. */
 .side-list {
   display: flex;
@@ -4113,6 +4127,40 @@ kbd {
 
 .banner-switch.urgent {
   box-shadow: 0 0 0 3px var(--antique-gold), 0 0 22px rgba(184, 149, 90, 0.55);
+}
+
+/* A tile in the Focus menu, with Inspect in its top right corner to open the character's page. */
+.focus-choice {
+  position: relative;
+  display: grid;
+}
+
+.focus-inspect {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 12px;
+  border: 1px solid var(--antique-gold);
+  border-radius: 999px;
+  background: rgba(30, 21, 25, 0.85);
+  color: var(--petal-ivory);
+  font-family: var(--sans);
+  font-size: 15px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.focus-inspect:hover,
+.focus-inspect:focus-visible {
+  border-color: var(--blush);
+  opacity: 1;
+}
+
+.team-picker-grid .weapon-tile + .focus-inspect {
+  top: 6px;
+  right: 6px;
+  font-size: 13px;
+  padding: 1px 9px;
 }
 
 /* The containers over the banner, above its Focus and bottom bar. */

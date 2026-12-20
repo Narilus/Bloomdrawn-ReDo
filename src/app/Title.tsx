@@ -212,6 +212,7 @@ export function Game() {
         key={screen.banner}
         banner={screen.banner === 'weapon' ? WEAPON_BANNER : CHARACTER_BANNER}
         profile={screen.profile}
+        growth={growthOf(screen.profile)}
         onPull={(banner, count) => saves.pull(banner, count, Math.floor(Math.random() * 2 ** 31))}
         onFocus={saves.focus}
         onSettings={async (settings) => {

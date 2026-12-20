@@ -128,7 +128,7 @@ test('the weapon banner: its own Focus among the signatures, the two tickboxes, 
   // Every signature, the survival kits' four (13 Dec), the Flesh battery's (19 Dec) and the quartet kits' three (20 Dec) included.
   await expect(pool.locator('.weapon-tile')).toHaveCount(16);
   await page.screenshot({ path: 'test-results/screenshots/weapon-banner-pool.png' });
-  await pool.getByRole('button', { name: "Kibane's Foxfire Gauntlet" }).click();
+  await pool.getByRole('button', { name: "Kibane's Foxfire Gauntlet", exact: true }).click();
   await expect(page.locator('.banner-focus-info .weapon-card h3')).toContainText("Kibane's Foxfire Gauntlet");
   // The tickboxes save at once and show on both banners.
   const ticks = page.getByRole('group', { name: 'Weapon duplicates' });

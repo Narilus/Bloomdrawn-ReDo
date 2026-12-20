@@ -361,7 +361,7 @@ Pulls are earned only, spent one-for-one on banners with fully visible odds, pit
 
 There is no Standard banner to pull on (owner, 28 Oct). With nothing rotating, a Standard banner would offer less than a featured one, and a second currency to prop it up would only add hoarding anxiety.
 
-- **Character banner, with a Focus:** the player picks a Focus from the banner pool and can change it at any time. Each SSR is a 50/50: the Focus, or a random other pool character. Pity and the loss count belong to the profile and survive a change of Focus. The pool only grows: a new character joins it for good and can be focused at once (a release can still be showcased on the banner screen). The starters never enter it.
+- **Character banner, with a Focus:** the player picks a Focus from the banner pool and can change it at any time. The pool narrows by Domain, and any character in it can be inspected first (her stats, kit, cards and Potential; on the weapon banner, the signature weapon and its wielder's kit) (owner, 20 Dec). Each SSR is a 50/50: the Focus, or a random other pool character. Pity and the loss count belong to the profile and survive a change of Focus. The pool only grows: a new character joins it for good and can be focused at once (a release can still be showcased on the banner screen). The starters never enter it.
 - **Weapon banner:** on the same Purified Blooms, with its own pity and the same Focus rule; its pool is all eight signature weapons, the starters' included (owner, 14 Nov).
 - **One currency:** a Purified Bloom is one pull on either banner.
 

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { itemCount } from '../content/items.ts';
 import { registry } from '../content/registry.ts';
-import { critOf, describeCharacter, type CardDef, type Stats } from '../engine/index.ts';
+import { critOf, describeCharacter, type CardDef, type Stats, type WeaponDef } from '../engine/index.ts';
 import { fieldedCharacter, runCardText, type Growth } from '../game/expedition.ts';
 import { affordableLevels, ascend, ascensionCost, ASCENSIONS, ASCENSION_PULLS, ascensionsOf, levelCap, levelCost, levelOf, MAX_LEVEL, MEMORIES, type GrowthResult } from '../game/levels.ts';
 import { DEPTH_BAND, DEPTH_MAX, rewardMultiplier } from '../game/depth.ts';
@@ -471,7 +471,7 @@ interface RosterProps {
 /** Every owned character, with her level and dupe level; one opens her page. */
 export function Roster({ owned, profile, growth, onBack, ...actions }: RosterProps) {
   const [open, setOpen] = useState<string | null>(null);
-  if (open) return <CharacterPage id={open} ids={owned} profile={profile} growth={growth} {...actions} onStep={setOpen} onBack={() => setOpen(null)} />;
+  if (open) return <CharacterPage id={open} ids={owned} growth={growth} growing={{ profile, ...actions }} onStep={setOpen} onBack={() => setOpen(null)} />;
   return (
     <div className="roster-screen">
       <h2 className="panel-title">Roster</h2>
@@ -580,35 +580,62 @@ function Growing({
   );
 }
 
-type Tab = 'attributes' | 'kit' | 'potential';
-// Weapons are equipped in team presets, not here (owner, 15 Nov).
+type Tab = 'weapon' | 'attributes' | 'kit' | 'potential';
+// Weapons are equipped in team presets, not here (owner, 15 Nov); a preview from the weapon banner shows the signature weapon first.
 const TABS: [Tab, string][] = [
   ['attributes', 'Attributes'],
   ['kit', 'Kit'],
   ['potential', 'Potential'],
 ];
+const WEAPON_TAB: [Tab, string] = ['weapon', 'Weapon'];
 const ROLE_LABEL: Record<string, string> = { attacker: 'Attacker', sentinel: 'Sentinel', support: 'Support', hybrid: 'Hybrid' };
+
+interface PageProps {
+  id: string;
+  /** The characters the arrows step through. */
+  ids: readonly string[];
+  growth: Growth;
+  onStep: (id: string) => void;
+  onBack: () => void;
+}
+
+/** A character seen from the banner's Focus menu, before she is pulled: her page with nothing to spend, and the banner's own button. */
+export interface PreviewProps extends PageProps {
+  /** Shown in place of her level and Potential, such as "Not owned". */
+  status: string;
+  /** On the weapon banner: her signature weapon, shown first. */
+  weapon?: WeaponDef | undefined;
+  /** Set above Back, such as Make Focus. */
+  action: ReactNode;
+}
+
+export function CharacterPreview(props: PreviewProps) {
+  return <CharacterPage {...props} />;
+}
 
 /**
  * A character's page (docs/notes/weapons.md, "The character page"): the tabs down the left, the art
  * large in the middle, and the chosen tab beside it under her name, which stays whichever tab is
- * open. Arrows step to the previous or next character.
+ * open. Arrows step to the previous or next character. The Roster's lets her level and ascend; a
+ * preview from the banner only shows (owner, 20 Dec: inspect the kit before pulling).
  */
 function CharacterPage({
   id,
   ids,
-  profile,
   growth,
-  onLevelUp,
-  onAscend,
+  growing,
+  status,
+  weapon,
+  action,
   onStep,
   onBack,
-}: Omit<RosterProps, 'owned' | 'onBack'> & { id: string; ids: readonly string[]; onStep: (id: string) => void; onBack: () => void }) {
+}: PageProps & { growing?: Pick<RosterProps, 'profile' | 'onLevelUp' | 'onAscend'>; status?: string; weapon?: WeaponDef | undefined; action?: ReactNode }) {
   const base = registry.characters[id];
   const def = fieldedCharacter(id, registry, growth);
   const [gained, setGained] = useState(0);
-  const [tab, setTab] = useState<Tab>('attributes');
+  const [tab, setTab] = useState<Tab>(weapon ? 'weapon' : 'attributes');
   if (!base || !def) return null;
+  const tabs = weapon ? [WEAPON_TAB, ...TABS] : TABS;
   const potential = growth.dupes?.[id] ?? 0;
   const at = ids.indexOf(id);
   const step = (by: number) => onStep(ids[(at + by + ids.length) % ids.length]!);
@@ -624,10 +651,13 @@ function CharacterPage({
             ›
           </button>
         </div>
-        <SideList label="Character page" items={TABS} chosen={tab} onChoose={setTab} />
-        <button className="ghost side-back" onClick={onBack}>
-          Back
-        </button>
+        <SideList label="Character page" items={tabs} chosen={tab} onChoose={setTab} />
+        <div className="side-back character-actions">
+          {action}
+          <button className="ghost" onClick={onBack}>
+            Back
+          </button>
+        </div>
       </nav>
       <Art id={id} className="character-art" />
       <div className="character-info">
@@ -636,15 +666,15 @@ function CharacterPage({
           <p className="character-domain">
             {DOMAIN_LABEL[def.domain] ?? def.domain}
             {def.role ? ` · ${ROLE_LABEL[def.role]}` : ''}
-            {` · Level ${growth.levels?.[id] ?? 1}`}
-            {base.dupes?.length ? ` · P${potential}` : ''}
+            {status !== undefined ? ` · ${status}` : `${` · Level ${growth.levels?.[id] ?? 1}`}${base.dupes?.length ? ` · P${potential}` : ''}`}
           </p>
         </header>
-        <div className="character-panel" role="tabpanel" aria-label={TABS.find(([t]) => t === tab)?.[1]}>
+        <div className="character-panel" role="tabpanel" aria-label={tabs.find(([t]) => t === tab)?.[1]}>
+          {tab === 'weapon' && weapon && <WeaponCard def={weapon} />}
           {tab === 'attributes' && (
             <>
               <Attributes id={id} growth={growth} />
-              <Growing id={id} profile={profile} onLevelUp={onLevelUp} onAscend={onAscend} onGained={setGained} />
+              {growing && <Growing id={id} {...growing} onGained={setGained} />}
             </>
           )}
           {tab === 'kit' && <Kit id={id} growth={growth} />}
@@ -667,16 +697,16 @@ function CharacterPage({
             ))}
         </div>
       </div>
-      {gained > 0 && (
+      {gained > 0 && growing && (
         <div className="result reward ascension-reward" role="dialog" aria-label="Ascension reward">
           <h2 className="panel-title">Ascended</h2>
           <p className="result-line">
-            {def.name} can now reach level {levelCap(ascensionsOf(profile, id))}.
+            {def.name} can now reach level {levelCap(ascensionsOf(growing.profile, id))}.
           </p>
           <div className="banking">
             <p className="banked-total">+{plural(gained, BLOOM)}</p>
             <p className="banked-profile">
-              {BLOOM}s banked in all: {profile.pulls}
+              {BLOOM}s banked in all: {growing.profile.pulls}
             </p>
           </div>
           <button className="end-turn" autoFocus onClick={() => setGained(0)}>

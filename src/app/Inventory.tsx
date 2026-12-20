@@ -6,6 +6,7 @@ import type { SelectResult } from '../game/gacha.ts';
 import { BLOOM, type Profile } from '../game/profile.ts';
 import { SSR_SELECTOR } from '../game/profileLevel.ts';
 import { MAX_STEP, presetsWith, SALVAGE, type WeaponResult } from '../game/weapons.ts';
+import { DOMAINS, domainOf, Filter } from './Filter.tsx';
 import { ItemIcon } from './ItemIcon.tsx';
 import { Currencies } from './MainMenu.tsx';
 import { selectedText, SelectorPicker } from './Profile.tsx';
@@ -239,23 +240,3 @@ function WeaponsPanel({ profile, onChange, onReinforce, onSalvage }: { profile: 
 
 type Rarity = WeaponDef['rarity'];
 const RARITIES: [Rarity | 'all', string][] = [['all', 'All'], ['ssr', 'SSR'], ['sr', 'SR'], ['r', 'R']];
-const DOMAINS: [string, string][] = [['all', 'All'], ...Object.entries(registry.domains).map(([id, d]): [string, string] => [id, d.name])];
-/** A signature weapon's Domain is its character's. */
-const domainOf = (weapon: string) => {
-  const def = registry.weapons[weapon];
-  return def?.domain ?? (def?.signature ? registry.characters[def.signature]?.domain : undefined);
-};
-
-/** Weapons narrowed by rarity and by Domain (owner, 15 Nov: filters where a category has enough to sort). */
-function Filter<T extends string>({ label, options, chosen, onChoose }: { label: string; options: readonly [T, string][]; chosen: T; onChoose: (key: T) => void }) {
-  return (
-    <div className="inventory-filter" role="group" aria-label={label}>
-      <span>{label}</span>
-      {options.map(([key, text]) => (
-        <button key={key} className="filter-chip" aria-pressed={chosen === key} onClick={() => onChoose(key)}>
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}

@@ -19,11 +19,13 @@ import {
   type PullRecord,
   type PullResult,
 } from '../game/gacha.ts';
+import type { Growth } from '../game/expedition.ts';
 import { BLOOM, plural, type Profile } from '../game/profile.ts';
 import { MAX_STEP, SALVAGE, type WeaponSettings } from '../game/weapons.ts';
 import { Icon } from './icons.tsx';
+import { DOMAINS, domainOf, Filter } from './Filter.tsx';
 import { Currencies } from './MainMenu.tsx';
-import { Art } from './Roster.tsx';
+import { Art, CharacterPreview } from './Roster.tsx';
 import { playCue } from './sound.ts';
 import { WeaponCard, WeaponGlyph } from './Weapons.tsx';
 
@@ -33,6 +35,9 @@ import { WeaponCard, WeaponGlyph } from './Weapons.tsx';
 // The pity counter stays on screen. No gendered words here: the roster may not stay all women.
 // The weapon banner is the same screen on signature weapons, with its own pity and Focus; both
 // carry the two weapon tickboxes, since SR and R weapons come from both (docs/notes/weapons.md).
+// Switch's pool narrows by Domain, and Inspect (or a right-click on a tile) opens a character's page
+// to read her kit before pulling, with Make Focus on it; on the weapon banner, the wielder's page
+// with the signature weapon first (owner, 20 Dec).
 
 const RARITY: Record<PullRecord['rarity'], string> = { ssr: 'SSR', sr: 'SR', r: 'R' };
 const FIFTY_FIFTY: Record<NonNullable<PullRecord['fiftyFifty']>, string> = { won: '50/50 won', lost: '50/50 lost', guaranteed: 'Focus guaranteed' };
@@ -81,6 +86,8 @@ function ownedText(profile: Profile, id: string): string {
 interface BannerProps {
   banner: BannerDef;
   profile: Profile;
+  /** Levels and Potential as the character pages show them: the profile's, or a dev build's. */
+  growth: Growth;
   onPull: (banner: BannerDef, count: 1 | typeof TEN_PULL) => Promise<PullResult>;
   /** Saves a new Focus and gives back the profile. */
   onFocus: (banner: BannerDef, id: string) => Promise<Profile>;
@@ -92,10 +99,16 @@ interface BannerProps {
 /** Which container is open over the banner. */
 type Open = 'switch' | 'history' | 'rules' | 'results' | null;
 
-export function Banner({ banner, profile: initial, onPull, onFocus, onSettings, onBack }: BannerProps) {
+/** The character a pool entry stands for: herself, or a signature weapon's wielder. */
+const subjectOf = (id: string) => registry.weapons[id]?.signature ?? (registry.characters[id] ? id : undefined);
+
+export function Banner({ banner, profile: initial, growth, onPull, onFocus, onSettings, onBack }: BannerProps) {
   const [profile, setProfile] = useState(initial);
   const [last, setLast] = useState<PullRecord[]>([]);
   const [open, setOpen] = useState<Open>(null);
+  const [domain, setDomain] = useState('all');
+  // The pool entry whose character's page is open over the Focus menu.
+  const [inspecting, setInspecting] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pity = pityOf(profile, banner);
@@ -141,6 +154,37 @@ export function Banner({ banner, profile: initial, onPull, onFocus, onSettings, 
       if (id !== focus) setProfile(await onFocus(banner, id));
       setOpen(null);
     });
+
+  const pool = banner.pool.filter((id) => domain === 'all' || domainOf(id) === domain);
+
+  if (inspecting) {
+    const subject = subjectOf(inspecting);
+    const entries = pool.filter((id) => subjectOf(id));
+    if (subject)
+      return (
+        <CharacterPreview
+          id={subject}
+          ids={entries.map((id) => subjectOf(id)!)}
+          growth={growth}
+          status={`${ownedText(profile, subject)}${profile.owned.includes(subject) ? ` · Level ${growth.levels?.[subject] ?? 1}` : ''}`}
+          weapon={registry.weapons[inspecting]}
+          action={
+            <button
+              className="end-turn"
+              disabled={busy || inspecting === focus}
+              onClick={() => {
+                focusOn(inspecting);
+                setInspecting(null);
+              }}
+            >
+              {inspecting === focus ? 'Your Focus' : 'Make Focus'}
+            </button>
+          }
+          onStep={(next) => setInspecting(entries.find((id) => subjectOf(id) === next) ?? null)}
+          onBack={() => setInspecting(null)}
+        />
+      );
+  }
 
   const close = (
     <div className="panel-buttons">
@@ -247,35 +291,45 @@ export function Banner({ banner, profile: initial, onPull, onFocus, onSettings, 
 
       {open === 'switch' && (
         <div className="team-picker banner-dialog" role="dialog" aria-label="Choose a Focus">
-          <h3>Choose a Focus</h3>
+          <header className="banner-dialog-header">
+            <h3>Choose a Focus</h3>
+            <Filter label="Domain" options={DOMAINS} chosen={domain} onChoose={setDomain} />
+          </header>
           <div className="team-picker-grid">
-            {banner.pool.map((id) => {
+            {pool.map((id) => {
               const tile = registry.characters[id];
               const arm = registry.weapons[id];
-              if (arm)
-                return (
-                  <button
-                    key={id}
-                    className={`weapon-tile rarity-${arm.rarity}`}
-                    aria-label={arm.name}
-                    aria-pressed={id === focus}
-                    disabled={busy}
-                    onClick={() => focusOn(id)}
-                  >
-                    <WeaponGlyph def={arm} />
-                    <span className="weapon-tile-name">{arm.name}</span>
-                    <span className="weapon-tile-wielder">{ownedText(profile, id)}</span>
-                    {id === focus && <em className="banner-focus-tag">Focus</em>}
-                  </button>
-                );
-              return (
+              const subject = subjectOf(id);
+              const inspect = subject
+                ? {
+                    onContextMenu: (e: React.MouseEvent) => {
+                      e.preventDefault();
+                      setInspecting(id);
+                    },
+                  }
+                : {};
+              const choice = arm ? (
                 <button
-                  key={id}
+                  className={`weapon-tile rarity-${arm.rarity}`}
+                  aria-label={arm.name}
+                  aria-pressed={id === focus}
+                  disabled={busy}
+                  onClick={() => focusOn(id)}
+                  {...inspect}
+                >
+                  <WeaponGlyph def={arm} />
+                  <span className="weapon-tile-name">{arm.name}</span>
+                  <span className="weapon-tile-wielder">{ownedText(profile, id)}</span>
+                  {id === focus && <em className="banner-focus-tag">Focus</em>}
+                </button>
+              ) : (
+                <button
                   className={`roster-tile domain-${tile?.domain ?? ''}${id === focus ? ' chosen' : ''}`}
                   aria-label={nameOf(id)}
                   aria-pressed={id === focus}
                   disabled={busy}
                   onClick={() => focusOn(id)}
+                  {...inspect}
                 >
                   <Art id={id} className="roster-art" />
                   <strong>{nameOf(id)}</strong>
@@ -283,9 +337,20 @@ export function Banner({ banner, profile: initial, onPull, onFocus, onSettings, 
                   {id === focus && <em className="banner-focus-tag">Focus</em>}
                 </button>
               );
+              return (
+                <div key={id} className="focus-choice">
+                  {choice}
+                  {subject && (
+                    <button className="focus-inspect" aria-label={`Inspect ${arm ? `${arm.name} and ${nameOf(subject)}` : nameOf(id)}`} onClick={() => setInspecting(id)}>
+                      Inspect
+                    </button>
+                  )}
+                </div>
+              );
             })}
+            {pool.length === 0 && <p className="banner-empty">Nothing in the pool from this Domain.</p>}
           </div>
-          <p className="banner-dialog-note">Pity and 50/50 losses carry over when you change your Focus.</p>
+          <p className="banner-dialog-note">Inspect, or right-click, to read a kit before choosing. Pity and 50/50 losses carry over when you change your Focus.</p>
           {close}
         </div>
       )}
