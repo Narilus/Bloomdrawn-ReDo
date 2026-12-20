@@ -44,7 +44,7 @@ const { values } = parseArgs({
     teams: { type: 'string', default: '' },
     // In place of the usual teams, the quartet kits' (tools/lab/builds.ts, quartets).
     quartet: { type: 'boolean', default: false },
-    // In place of the usual teams, Sabina's, with the staged kits loaded (tools/lab/builds.ts, sabina).
+    // In place of the usual teams, Sabina's (tools/lab/builds.ts, sabina).
     sabina: { type: 'boolean', default: false },
   },
 });
@@ -66,7 +66,7 @@ const STRONG = STRONG_BUILD.parties;
 const TIERS = { normal: { window: 3 }, elite: { window: 6 }, boss: { window: 12 } } as const;
 const TIER_LIST = Object.keys(TIERS) as Tier[];
 
-const content = withScale(await loadRegistry({ upcoming: values.sabina }), values.scale);
+const content = withScale(await loadRegistry(), values.scale);
 // A dummy nothing can kill, so long windows at high levels count every hit.
 const registry: Registry = { ...content, enemies: { ...content.enemies, 'enemy.practice-dummy': { ...content.enemies['enemy.practice-dummy']!, hp: 1e9 } } };
 

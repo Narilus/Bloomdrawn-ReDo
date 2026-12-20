@@ -1,7 +1,8 @@
-import { add, applyStatus, cardHeld, chargeUltimate, damage, draw, eventAmount, eventHpLost, gainMana, gainResource, gainShield, gte, heal, ifConsume, manaDebtOwed, min, mul, percentOf, resource, stacks, stat, when } from '../../engine/index.ts';
+import { add, applyStatus, cardHeld, chargeUltimate, damage, draw, eventAmount, eventHpLost, gainMana, gainResource, gainShield, gte, heal, ifConsume, manaDebtOwed, min, mul, percentOf, repeat, resource, stacks, stat, when } from '../../engine/index.ts';
 import { pct, REINFORCE_PER_STEP, weapon } from '../define.ts';
 import { bleed } from '../statuses/bleed.ts';
 import { danceOfBells } from '../statuses/dance.ts';
+import { RITE_BONUS, sacrifice } from '../statuses/sacrifice.ts';
 import { vulnerable } from '../statuses/vulnerable.ts';
 import { weak } from '../statuses/weak.ts';
 
@@ -186,5 +187,22 @@ export const lastWord = weapon({
     text: `The wielder's cards deal ${pct(15 * p)}% more damage to enemies with Weak or Vulnerable. The first time each turn the wielder defeats an enemy, gain 1 Mana.`,
     modifiers: [{ value: 'damage', step: 'outgoingMul', fromCard: true, targetHas: [weak.id, vulnerable.id], amount: 1 + 0.15 * p }],
     triggers: [{ on: 'enemyDefeated', filter: { source: 'self' }, once: 'turn', do: [gainMana(1)] }],
+  }),
+});
+
+// Sabina's (owner-approved 20 Dec; docs/notes/sabina-kit.md).
+// Offering Rite converts 25% more a stack (+0; 37.5% at +5) while the wielder is in the party. The
+// seeding stays 0.25 × Attack at every step; only the Rite bonus scales (the note's numbers).
+export const votiveHeart = weapon({
+  id: 'weapon.votive-heart', name: "Sabina's Votive Heart", rarity: 'ssr', signature: 'sabina',
+  main: { stat: 'attack', amount: 30 },
+  effect: (p) => ({
+    text:
+      `Offering Rite turns ${pct(25 * p)}% more damage into Sacrifice. At the end of your turn, inflict Sacrifice equal to 25% of the wielder's Attack ` +
+      'on the enemy with the least Sacrifice, 3 times, choosing again each time.',
+    triggers: [
+      { on: 'combatStart', do: [gainResource(RITE_BONUS, Math.round(250 * p))] },
+      { on: 'turnEnd', do: [repeat(3, [applyStatus(sacrifice, mul(0.25, stat('attack')), 'fewestStacks')])] },
+    ],
   }),
 });

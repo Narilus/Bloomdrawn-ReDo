@@ -362,6 +362,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Sabina's portrait (owner, 20 Dec): option 04.
 - Sabina's triggers (owner, 20 Dec): Offering Rite counts any damage the party deals to its bearer (cards, passives, weapons, volleys) but never status ticks; Votive Debt counts only Sabina's own direct card and ultimate hits, not volleys. Her weapon icon and card art are the builder's to choose, as for the quartet.
 - Sabina's art chosen by the builder (20 Dec, at the owner's say): Votive Heart icon 02; card art Rite of Offering 01, Hymn of Debt 01, The Heart's Vow 02, Penitent Scourge 02, Sin Eater 01.
+- Sabina joins the game (owner, 20 Dec): feel check passed; she is on the character banner and her Votive Heart on the weapon banner.
 
 ## Open
 - None. New questions are added here as they come up.

@@ -31,7 +31,7 @@ test('chooses a Focus, pulls once and ten times, and sees the results and the hi
 
   await page.getByRole('button', { name: 'Switch' }).click();
   // The banner four, the survival kits (13 Dec), the Flesh battery (19 Dec) and the quartet kits (20 Dec).
-  await expect(dialog(page, 'Choose a Focus').locator('.roster-tile')).toHaveCount(12);
+  await expect(dialog(page, 'Choose a Focus').locator('.roster-tile')).toHaveCount(13);
   await page.screenshot({ path: 'test-results/screenshots/banner-switch.png' });
   await page.getByRole('button', { name: 'Kibane', exact: true }).click();
   await expect(dialog(page, 'Choose a Focus')).toHaveCount(0);

@@ -66,7 +66,7 @@ const { values } = parseArgs({
     battery: { type: 'boolean', default: false },
     // In place of the usual teams, the quartet kits' (tools/lab/builds.ts, quartets).
     quartet: { type: 'boolean', default: false },
-    // In place of the usual teams, Sabina's, with the staged kits loaded (tools/lab/builds.ts, sabina).
+    // In place of the usual teams, Sabina's (tools/lab/builds.ts, sabina).
     sabina: { type: 'boolean', default: false },
   },
 });
@@ -76,7 +76,7 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry({ upcoming: values.sabina }), values.scale);
+const registry: Registry = withScale(await loadRegistry(), values.scale);
 const BUILDS = [AVERAGE, STRONG].map((b) =>
   values.sabina
     ? { ...b, parties: sabina() }

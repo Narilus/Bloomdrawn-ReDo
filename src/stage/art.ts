@@ -14,7 +14,6 @@ import yueBattle from '../assets/battle/yue.png';
 import lianBattle from '../assets/battle/lian.png';
 import beatrixBattle from '../assets/battle/beatrix.png';
 import faustinaBattle from '../assets/battle/faustina.png';
-// Staged kits (content/upcoming/) whose sprites are picked; they show on a VITE_UPCOMING dev server.
 import sabinaBattle from '../assets/battle/sabina.png';
 import houndBattle from '../assets/battle/bloom-rib-hound.png';
 import whelpBattle from '../assets/battle/bloom-rib-whelp.png';

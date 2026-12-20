@@ -140,7 +140,7 @@ export function quartets(): Party[] {
 }
 
 /**
- * Sabina measured (owner, 20 Dec; docs/notes/sabina-kit.md; staged, so the lab loads content/upcoming/):
+ * Sabina measured (owner, 20 Dec; docs/notes/sabina-kit.md):
  * Pure Rapture with Faustina and with Sabina as the fourth, then Rapture's pair with each of the other
  * Domains' six as the fourth, first with the Domain's healer as the third and then with Sabina.
  */

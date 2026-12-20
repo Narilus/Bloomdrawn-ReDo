@@ -3,13 +3,12 @@ import { apply, characterOf, startCombat, type CombatState, type Command, type E
 import { CHARACTER_BANNER, WEAPON_BANNER } from '../banners.ts';
 import { registry as gameRegistry } from '../registry.ts';
 import { withoutCrit } from '../testing/scenario.ts';
-import { upcomingRegistry } from '../testing/upcoming.ts';
 
-// Sabina, the Offering Saint (owner-approved 20 Dec; docs/notes/sabina-kit.md), staged in
-// content/upcoming/ until her art is picked. Numbers below are the note's placeholders and its
+// Sabina, the Offering Saint (owner-approved 20 Dec; docs/notes/sabina-kit.md), joined 20 Dec after
+// her art picks and the owner's feel check. Numbers below are the note's placeholders and its
 // worked examples. Level 1: 50 HP, 12 Attack, 12 Defense.
 
-const registry = withoutCrit(upcomingRegistry);
+const registry = withoutCrit(gameRegistry);
 const DUMMY = 'enemy.training-dummy';
 const BIG = 'enemy.practice-dummy';
 const HEART = 'weapon.votive-heart';
@@ -64,14 +63,12 @@ const stacksOn = (state: CombatState, enemy: number, status: string) => state.en
 const owed = (state: CombatState) => state.party.statuses.find((s) => s.status === OWED)?.stacks ?? 0;
 const applied = (events: EngineEvent[], status: string) => events.filter((e) => e.type === 'statusApplied' && e.status === status);
 
-describe('Sabina is staged, not in the game', () => {
-  it('with her stats and signature in the staging registry only', () => {
-    expect(upcomingRegistry.characters['sabina']).toMatchObject({ domain: 'rapture', role: 'hybrid', stats: { hp: 50, attack: 12, defense: 12 } });
-    expect(upcomingRegistry.weapons[HEART]).toMatchObject({ signature: 'sabina', rarity: 'ssr', main: { stat: 'attack', amount: 30 } });
-    expect(gameRegistry.characters['sabina']).toBeUndefined();
-    expect(gameRegistry.weapons[HEART]).toBeUndefined();
-    expect(CHARACTER_BANNER.pool).not.toContain('sabina');
-    expect(WEAPON_BANNER.pool).not.toContain(HEART);
+describe('Sabina is in the game', () => {
+  it('with her stats, on the character banner, and her signature on the weapon banner', () => {
+    expect(gameRegistry.characters['sabina']).toMatchObject({ domain: 'rapture', role: 'hybrid', stats: { hp: 50, attack: 12, defense: 12 } });
+    expect(gameRegistry.weapons[HEART]).toMatchObject({ signature: 'sabina', rarity: 'ssr', main: { stat: 'attack', amount: 30 } });
+    expect(CHARACTER_BANNER.pool).toContain('sabina');
+    expect(WEAPON_BANNER.pool).toContain(HEART);
   });
 });
 

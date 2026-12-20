@@ -1,7 +1,7 @@
 import { add, applyStatus, damage, draw, eventAmount, gainMana, gainResource, gainShield, gte, mul, reduceStacks, repeat, resource, stacks, stat, transcend, when, type UltimateDef } from '../../engine/index.ts';
 import { card, character, p2, variant } from '../define.ts';
 import { tentacleVolley } from '../domains/rapture.ts';
-import { offeringRite, sacrifice, SACRIFICE_KEEP, selfSacrifice } from './sacrifice.ts';
+import { offeringRite, sacrifice, SACRIFICE_KEEP, selfSacrifice } from '../statuses/sacrifice.ts';
 
 // Rapture's Sacrifice Hybrid (owner-approved 20 Dec; docs/notes/sabina-kit.md): Offering Rite turns
 // the party's hits into Sacrifice, Votive Debt taxes her own, and her hymns are paid for next turn
