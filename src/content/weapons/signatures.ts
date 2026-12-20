@@ -2,9 +2,12 @@ import { add, applyStatus, cardHeld, chargeUltimate, damage, draw, eventAmount, 
 import { pct, REINFORCE_PER_STEP, weapon } from '../define.ts';
 import { bleed } from '../statuses/bleed.ts';
 import { danceOfBells } from '../statuses/dance.ts';
+import { vulnerable } from '../statuses/vulnerable.ts';
+import { weak } from '../statuses/weak.ts';
 
 // The signature weapons (docs/notes/weapons.md; owner, 14 Nov; the survival kits' four, 12 Dec, in
-// docs/notes/survival-kits.md; the Flesh battery's, 17 Dec, in docs/notes/battery-kit.md). Each is best on its character
+// docs/notes/survival-kits.md; the Flesh battery's, 17 Dec, in docs/notes/battery-kit.md; the quartet kits' three, 20 Dec, in
+// docs/notes/quartet-kits.md). Each is best on its character
 // but names a mechanic, not a card, so a later character who shares it can use it. Effects say "the
 // wielder". `p` is the reinforcement power, 1 at +0 to 1.5 at +5. Main stats are placeholders for the lab.
 
@@ -153,4 +156,35 @@ export const hornOfPlenty = weapon({
       ],
     };
   },
+});
+
+// The quartet kits' signatures (owner-approved 20 Dec; docs/notes/quartet-kits.md).
+
+export const sealedDoor = weapon({
+  id: 'weapon.sealed-door', name: "Faustina's Sealed Door", rarity: 'ssr', signature: 'faustina',
+  main: { stat: 'defense', amount: 30 },
+  effect: (p) => ({
+    text: `When the wielder consumes Tentacles, the party gains Shield equal to ${pct(50 * p)}% of the wielder's Defense for each Tentacle consumed.`,
+    triggers: [{ on: 'resourceConsumed', filter: { source: 'self', resource: 'tentacles' }, do: [gainShield(mul(0.5 * p, stat('defense'), eventAmount()))] }],
+  }),
+});
+
+export const foundationStele = weapon({
+  id: 'weapon.foundation-stele', name: "Lian's Foundation Stele", rarity: 'ssr', signature: 'lian',
+  main: { stat: 'defense', amount: 30 },
+  effect: (p) => ({
+    text: `The first time each turn the wielder gains Shield, all enemies take damage equal to ${pct(50 * p)}% of the wielder's Defense.`,
+    triggers: [{ on: 'shieldGained', filter: { source: 'self' }, once: 'turn', do: [damage(mul(0.5 * p, stat('defense')), { target: 'allEnemies' })] }],
+  }),
+});
+
+// The kill's Mana stays 1 at every step; only the damage share scales (owner, 20 Dec).
+export const lastWord = weapon({
+  id: 'weapon.last-word', name: "Beatrix's Last Word", rarity: 'ssr', signature: 'beatrix',
+  main: { stat: 'attack', amount: 30 },
+  effect: (p) => ({
+    text: `The wielder's cards deal ${pct(15 * p)}% more damage to enemies with Weak or Vulnerable. The first time each turn the wielder defeats an enemy, gain 1 Mana.`,
+    modifiers: [{ value: 'damage', step: 'outgoingMul', fromCard: true, targetHas: [weak.id, vulnerable.id], amount: 1 + 0.15 * p }],
+    triggers: [{ on: 'enemyDefeated', filter: { source: 'self' }, once: 'turn', do: [gainMana(1)] }],
+  }),
 });

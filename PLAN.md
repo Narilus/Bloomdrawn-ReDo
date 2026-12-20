@@ -1,7 +1,7 @@
 # PLAN
 
 **Current milestone:** none: M6 Depth and polish signed off 6 Dec, the last milestone in this table
-**Current task:** the quartet kits (`docs/notes/quartet-kits.md`, owner-approved 20 Dec): Faustina (Rapture), Lian (Spirit, the first Sentinel) and Beatrix (Unbound), so every Domain has four. Built and staged in `src/content/upcoming/` with scenario tests; lab results are in the note (report only). Sprites picked: Faustina 06, Lian 01, Beatrix 02; Last Word's aiming accepted. Portraits picked (Faustina 01, Lian 04, Beatrix 04); weapon icons chosen by the builder at his say (Sealed Door 02, Foundation Stele 01, Last Word 01). Card art assigned by the builder at his say (sheets in `art/cut/card-<character>-<card>.png`). Next: his feel check (`VITE_UPCOMING=1 npm run dev`), then the join. Done when all three join after his art picks and feel check. Done since M6: survival kits round 1 (`docs/notes/survival-kits.md`), one healer per Domain, joined 13 Dec; the Flesh battery kit (`docs/notes/battery-kit.md`), Naftita, the Twice-Given, joined 19 Dec, so Flesh has four characters and the other Domains three; the desktop build (`desktop/`, `docs/notes/desktop-wrapper.md`): Electron, a portable Windows `.exe` and a Linux AppImage; release 0.1.0 published on GitHub 19 Dec under CC BY-NC-SA 4.0 with a donations permission (tag v0.1.0 on 938c3b3). Decisions behind each are in DECISIONS.md.
+**Current task:** the quartet kits (`docs/notes/quartet-kits.md`, owner-approved 20 Dec): Faustina (Rapture), Lian (Spirit, the first Sentinel) and Beatrix (Unbound), so every Domain has four. Built with scenario tests; lab results are in the note (report only), pure Domain teams included. Art picked (sprites and portraits by the owner; weapon icons and card art by the builder at his say), feel check passed and joined the game 20 Dec: in the character banner pool, their signatures in the weapon pool. Every Domain now has four characters. Next: the owner chooses. Done since M6: survival kits round 1 (`docs/notes/survival-kits.md`), one healer per Domain, joined 13 Dec; the Flesh battery kit (`docs/notes/battery-kit.md`), Naftita, the Twice-Given, joined 19 Dec, so Flesh has four characters and the other Domains three; the desktop build (`desktop/`, `docs/notes/desktop-wrapper.md`): Electron, a portable Windows `.exe` and a Linux AppImage; release 0.1.0 published on GitHub 19 Dec under CC BY-NC-SA 4.0 with a donations permission (tag v0.1.0 on 938c3b3). Decisions behind each are in DECISIONS.md.
 
 ## Milestones
 
@@ -16,7 +16,7 @@ Each milestone ends with the owner playing the build. **Bold** milestones are ga
 | **M4** | **First winnable run** | Rewards, Boss, banking, save and resume. Owner wins, quits and resumes a full run |
 | M5 | Collection | Profile, levels, EXP bank, ascension, gacha and dupes; the four banner characters |
 | M6 | Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
-| Later | | Gear, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov); once each Domain has a fourth character, the lab measures pure Domain teams (owner, 12 Dec) |
+| Later | | Gear, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov) |
 
 ## M0 tasks
 

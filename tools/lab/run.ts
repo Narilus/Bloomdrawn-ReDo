@@ -64,7 +64,7 @@ const { values } = parseArgs({
     trios: { type: 'string', default: '' },
     // In place of the usual teams, the Flesh battery's (tools/lab/builds.ts, battery).
     battery: { type: 'boolean', default: false },
-    // In place of the usual teams, the quartet kits' (tools/lab/builds.ts, quartets), with the staged kits loaded.
+    // In place of the usual teams, the quartet kits' (tools/lab/builds.ts, quartets).
     quartet: { type: 'boolean', default: false },
   },
 });
@@ -74,7 +74,7 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry({ upcoming: values.quartet }), values.scale);
+const registry: Registry = withScale(await loadRegistry(), values.scale);
 const BUILDS = [AVERAGE, STRONG].map((b) =>
   values.quartet
     ? { ...b, parties: quartets() }

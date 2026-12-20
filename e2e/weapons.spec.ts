@@ -125,8 +125,8 @@ test('the weapon banner: its own Focus among the signatures, the two tickboxes, 
   await expect(page.locator('.banner-header h2')).toHaveText('Weapon banner');
   await page.getByRole('button', { name: 'Switch' }).click();
   const pool = page.getByRole('dialog', { name: 'Choose a Focus' });
-  // Every signature, the survival kits' four (13 Dec) and the Flesh battery's (19 Dec) included.
-  await expect(pool.locator('.weapon-tile')).toHaveCount(13);
+  // Every signature, the survival kits' four (13 Dec), the Flesh battery's (19 Dec) and the quartet kits' three (20 Dec) included.
+  await expect(pool.locator('.weapon-tile')).toHaveCount(16);
   await page.screenshot({ path: 'test-results/screenshots/weapon-banner-pool.png' });
   await pool.getByRole('button', { name: "Kibane's Foxfire Gauntlet" }).click();
   await expect(page.locator('.banner-focus-info .weapon-card h3')).toContainText("Kibane's Foxfire Gauntlet");

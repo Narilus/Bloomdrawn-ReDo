@@ -119,7 +119,7 @@ const FOURTHS: Partial<Record<keyof typeof PAIRS, string>> = { rapture: 'faustin
  * The quartet kits measured (owner, 20 Dec; docs/notes/quartet-kits.md): every Domain's pure four,
  * Pure Rapture again with a player that never spends Tentacles, then for each new character her
  * Domain's pair with each of the other Domains' six as the fourth, first with the Domain's healer as
- * the third and then with her. Needs the staged kits (`loadRegistry({ upcoming: true })`).
+ * the third and then with her.
  */
 export function quartets(): Party[] {
   const domains = Object.keys(PAIRS) as (keyof typeof PAIRS)[];

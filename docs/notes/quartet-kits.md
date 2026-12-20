@@ -1,6 +1,6 @@
 # Quartet kits: Rapture, Spirit and Unbound
 
-Status: **approved by the owner, 20 Dec, with the art direction reset to conventionally attractive characters in their early 20s to mid 30s and Faustina's P5 changed from a cleanse to card draw.** Lian's and Beatrix's kits are approved as drafted. Faustina's redefined kit is approved around consuming Tentacles for Shield and Ultimate charge. Numbers are placeholders for the lab, and names marked (w) are working names. This note is ready for implementation in the live project and asks for no engine changes.
+Status: **joined the game 20 Dec** (art picked, feel check passed). **Approved by the owner, 20 Dec, with the art direction reset to conventionally attractive characters in their early 20s to mid 30s and Faustina's P5 changed from a cleanse to card draw.** Lian's and Beatrix's kits are approved as drafted. Faustina's redefined kit is approved around consuming Tentacles for Shield and Ultimate charge. Numbers are placeholders for the lab, and names marked (w) are working names. This note is ready for implementation in the live project and asks for no engine changes.
 
 Flesh has its fourth (Naftita, 19 Dec). Rapture, Spirit and Unbound still have three, so none of their pure teams can be measured yet (`PLAN.md`, Later; owner, 12 Dec). This round closes the other three quartets, debuts the Sentinel, and gives Unbound its first dedicated damage dealer:
 
@@ -230,7 +230,7 @@ Left for the owner's playtest and the lab: the numbers, the working names and ti
 
 ## Built (builder, 20 Dec)
 
-All three kits, their Potential levels and signatures are in `src/content/upcoming/`, with scenario tests in `src/content/scenarios/quartet.test.ts`. Two things the note didn't foresee:
+All three kits and their Potential levels were built in `src/content/upcoming/` and moved at the join (20 Dec) into `src/content/characters/`, their signatures into `src/content/weapons/signatures.ts`, with scenario tests in `src/content/scenarios/quartet.test.ts`. Two things the note didn't foresee:
 
 - **Last Word needed an aimed ultimate.** Ultimates had no target, so "the Weak and Vulnerable on the enemy" had nothing to read. An ultimate can now aim at an enemy (`target: 'chosenEnemy'`); its panel lists the living enemies; the arrows, or a click on an enemy or its nameplate (owner, 20 Dec), choose one, and the chosen enemy's plate shows the damage. The lab aims it at the first living enemy, as it aims cards. Its feel is the owner's to judge.
 - **Verdict covers Last Word too.** The note's Last Word sums are "before Verdict", so Verdict is written as her damage, not only her cards' ("She deals 30% more damage…"). Her signature's 15% stays on her cards, as written.

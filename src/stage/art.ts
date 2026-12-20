@@ -11,7 +11,6 @@ import ottilieBattle from '../assets/battle/ottilie.png';
 import naftitaBattle from '../assets/battle/naftita.png';
 import perpetuaBattle from '../assets/battle/perpetua.png';
 import yueBattle from '../assets/battle/yue.png';
-// Staged kits (content/upcoming/) whose sprites are picked; they show on a VITE_UPCOMING dev server.
 import lianBattle from '../assets/battle/lian.png';
 import beatrixBattle from '../assets/battle/beatrix.png';
 import faustinaBattle from '../assets/battle/faustina.png';

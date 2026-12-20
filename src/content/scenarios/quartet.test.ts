@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { apply, describeCard, describeCardLive, describeKit, showStats, startCombat, type CombatState, type Command, type EngineEvent } from '../../engine/index.ts';
+import { CHARACTER_BANNER, WEAPON_BANNER } from '../banners.ts';
 import { registry as gameRegistry } from '../registry.ts';
 import { withoutCrit } from '../testing/scenario.ts';
-import { upcomingRegistry } from '../testing/upcoming.ts';
 
 // The quartet kits (owner-approved 20 Dec; docs/notes/quartet-kits.md): Faustina, Lian and Beatrix,
-// staged in `content/upcoming/` until they have art. Numbers below are the note's placeholders.
+// joined 20 Dec after the owner's art picks and feel check. Numbers below are the note's placeholders.
 
-const registry = withoutCrit(upcomingRegistry);
+const registry = withoutCrit(gameRegistry);
 const DUMMY = 'enemy.training-dummy';
 const NEW = ['faustina', 'lian', 'beatrix'];
 const SIGNATURES = { faustina: 'weapon.sealed-door', lian: 'weapon.foundation-stele', beatrix: 'weapon.last-word' };
@@ -56,17 +56,17 @@ const mark = (state: CombatState, enemy: number, marks: Record<string, number>) 
   for (const [status, stacks] of Object.entries(marks)) state.enemies[enemy]!.statuses.push({ status: `status.${status}`, stacks });
 };
 
-describe('the quartet kits are staged, not in the game', () => {
-  it('are valid content in the staging registry, with their roles, stats and signatures, and not yet playable', () => {
-    expect(upcomingRegistry.characters['faustina']).toMatchObject({ domain: 'rapture', role: 'support', stats: { hp: 55, attack: 9, defense: 15 } });
-    expect(upcomingRegistry.characters['lian']).toMatchObject({ domain: 'spirit', role: 'sentinel', stats: { hp: 65, attack: 6, defense: 18 } });
-    expect(upcomingRegistry.characters['beatrix']).toMatchObject({ domain: 'unbound', role: 'attacker', stats: { hp: 50, attack: 15, defense: 9 } });
+describe('the quartet kits are in the game', () => {
+  it('with their roles, stats and signatures, on the character banner, their signatures on the weapon banner', () => {
+    expect(gameRegistry.characters['faustina']).toMatchObject({ domain: 'rapture', role: 'support', stats: { hp: 55, attack: 9, defense: 15 } });
+    expect(gameRegistry.characters['lian']).toMatchObject({ domain: 'spirit', role: 'sentinel', stats: { hp: 65, attack: 6, defense: 18 } });
+    expect(gameRegistry.characters['beatrix']).toMatchObject({ domain: 'unbound', role: 'attacker', stats: { hp: 50, attack: 15, defense: 9 } });
     for (const [character, weapon] of Object.entries(SIGNATURES)) {
-      expect(upcomingRegistry.weapons[weapon]).toMatchObject({ signature: character, rarity: 'ssr' });
-      expect(gameRegistry.characters[character]).toBeUndefined();
-      expect(gameRegistry.weapons[weapon]).toBeUndefined();
+      expect(gameRegistry.weapons[weapon]).toMatchObject({ signature: character, rarity: 'ssr' });
+      expect(CHARACTER_BANNER.pool).toContain(character);
+      expect(WEAPON_BANNER.pool).toContain(weapon);
     }
-    expect(upcomingRegistry.weapons[SIGNATURES.beatrix]!.main.stat).toBe('attack');
+    expect(gameRegistry.weapons[SIGNATURES.beatrix]!.main.stat).toBe('attack');
   });
 
   it('every card, passive and ultimate reads without a leftover slot, at every Potential level', () => {
