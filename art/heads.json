@@ -268,5 +268,80 @@
     392,
     112,
     200
+  ],
+  "src/assets/battle/faustina.png": [
+    430,
+    185,
+    190
+  ],
+  "src/assets/battle/lian.png": [
+    330,
+    140,
+    190
+  ],
+  "src/assets/battle/beatrix.png": [
+    440,
+    105,
+    190
+  ],
+  "art/raw/portrait-faustina/portrait-faustina-01.png": [
+    690,
+    345,
+    600
+  ],
+  "art/raw/portrait-faustina/portrait-faustina-02.png": [
+    770,
+    335,
+    600
+  ],
+  "art/raw/portrait-faustina/portrait-faustina-03.png": [
+    760,
+    345,
+    600
+  ],
+  "art/raw/portrait-faustina/portrait-faustina-04.png": [
+    785,
+    330,
+    600
+  ],
+  "art/raw/portrait-lian/portrait-lian-01.png": [
+    737,
+    329,
+    600
+  ],
+  "art/raw/portrait-lian/portrait-lian-02.png": [
+    768,
+    360,
+    600
+  ],
+  "art/raw/portrait-lian/portrait-lian-03.png": [
+    752,
+    376,
+    600
+  ],
+  "art/raw/portrait-lian/portrait-lian-04.png": [
+    752,
+    360,
+    600
+  ],
+  "art/raw/portrait-beatrix/portrait-beatrix-01.png": [
+    770,
+    335,
+    600
+  ],
+  "art/raw/portrait-beatrix/portrait-beatrix-02.png": [
+    785,
+    340,
+    600
+  ],
+  "art/raw/portrait-beatrix/portrait-beatrix-03.png": [
+    775,
+    340,
+    600
+  ],
+  "art/raw/portrait-beatrix/portrait-beatrix-04.png": [
+    785,
+    335,
+    600
   ]
 }
