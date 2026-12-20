@@ -30,7 +30,8 @@ import {
 /** `choice`: the card picked for a card or ultimate that asks for one (`choicesOf`). */
 export type Command =
   | { type: 'playCard'; card: EntityId; target?: EntityId; choice?: EntityId }
-  | { type: 'fireUltimate'; member: EntityId; choice?: EntityId }
+  /** `target`: the enemy an ultimate that aims at one hits (`UltimateDef.target`). */
+  | { type: 'fireUltimate'; member: EntityId; target?: EntityId; choice?: EntityId }
   | { type: 'endTurn' };
 
 export type ApplyResult =
@@ -227,7 +228,7 @@ export function apply(state: CombatState, command: Command, registry: Registry):
 
   const rc = createResolution(structuredClone(state), registry);
   if (command.type === 'playCard') playCard(rc, command);
-  else if (command.type === 'fireUltimate') fireUltimate(rc, command.member, command.choice);
+  else if (command.type === 'fireUltimate') fireUltimate(rc, command.member, command.choice, command.target);
   else endTurn(rc);
   return { ok: true, state: rc.state, events: rc.events, vitals: rc.vitals };
 }
@@ -239,7 +240,7 @@ export function apply(state: CombatState, command: Command, registry: Registry):
 export function validate(state: CombatState, command: Command, registry: Registry, options: { pickLater?: boolean } = {}): string | undefined {
   if (state.phase !== 'player') return 'It is not the player phase.';
   if (command.type === 'endTurn') return undefined;
-  if (command.type === 'fireUltimate') return validateUltimate(state, command.member, registry, command.choice, options.pickLater);
+  if (command.type === 'fireUltimate') return validateUltimate(state, command, registry, options.pickLater);
 
   const card = state.piles.hand.find((c) => c.uid === command.card);
   if (!card) return 'That card is not in hand.';
@@ -261,12 +262,18 @@ export function validate(state: CombatState, command: Command, registry: Registr
   return validateChoice(state, def.effects, ctx, registry) ?? validateCalls(state, def.effects, ctx, registry);
 }
 
-function validateUltimate(state: CombatState, memberId: EntityId, registry: Registry, choice?: EntityId, pickLater = false): string | undefined {
-  const member = state.members.find((m) => m.id === memberId);
+function validateUltimate(state: CombatState, command: Extract<Command, { type: 'fireUltimate' }>, registry: Registry, pickLater = false): string | undefined {
+  const member = state.members.find((m) => m.id === command.member);
   const ultimate = member && characterOf(member, registry)?.ultimate;
   if (!member || !ultimate) return 'No such ultimate.';
   if (member.gauge < GAUGE_MAX) return 'That ultimate is not charged.';
-  const ctx = ultimateContext(member.id, state, choice);
+  if (ultimate.target === 'chosenEnemy') {
+    const target = state.enemies.find((e) => e.id === command.target);
+    if (!target || !isAlive(target)) return 'Choose a living enemy.';
+  } else if (command.target !== undefined) {
+    return 'This ultimate does not take a target.';
+  }
+  const ctx = ultimateContext(member.id, state, command.choice, command.target);
   const effects = ultimateEffects(member, registry);
   if (pickLater) return validateCalls(state, effects, ctx, registry, true);
   return validateChoice(state, effects, ctx, registry) ?? validateCalls(state, effects, ctx, registry);
@@ -299,7 +306,7 @@ function choicesIn(state: CombatState, calls: readonly OpCall[], ctx: OpContext,
 export function choicesOf(state: CombatState, command: Exclude<Command, { type: 'endTurn' }>, registry: Registry): EntityId[] | undefined {
   if (command.type === 'fireUltimate') {
     const member = state.members.find((m) => m.id === command.member);
-    return member ? choicesIn(state, ultimateEffects(member, registry), ultimateContext(member.id, state), registry) : undefined;
+    return member ? choicesIn(state, ultimateEffects(member, registry), ultimateContext(member.id, state, undefined, command.target), registry) : undefined;
   }
   const card = state.piles.hand.find((c) => c.uid === command.card);
   const def = card && registry.cards[card.card];
@@ -326,11 +333,12 @@ export function playContext(card: CardInstance, target: EntityId | undefined, st
   return ctx;
 }
 
-/** A member's ultimate resolves as her own action. */
-export const ultimateContext = (member: EntityId, state: CombatState, choice?: EntityId): OpContext => ({
+/** A member's ultimate resolves as her own action; `target` is the enemy an aimed ultimate hits. */
+export const ultimateContext = (member: EntityId, state: CombatState, choice?: EntityId, target?: EntityId): OpContext => ({
   source: member,
   owner: member,
   dead: fallen(state),
+  ...(target !== undefined ? { target } : {}),
   ...(choice !== undefined ? { choice } : {}),
 });
 
@@ -373,12 +381,12 @@ function playCard(rc: Resolution, command: { card: EntityId; target?: EntityId; 
 }
 
 /** Empties the gauge and resolves the ultimate. Costs no Mana. */
-function fireUltimate(rc: Resolution, memberId: EntityId, choice?: EntityId): void {
+function fireUltimate(rc: Resolution, memberId: EntityId, choice?: EntityId, target?: EntityId): void {
   const member = rc.state.members.find((m) => m.id === memberId);
   const ultimate = member && characterOf(member, rc.registry)?.ultimate;
   if (!member || !ultimate) throw new Error(`No ultimate for "${memberId}"`);
   member.gauge = 0;
-  enqueue(rc, ultimateEffects(member, rc.registry), ultimateContext(member.id, rc.state, choice), ROOT);
+  enqueue(rc, ultimateEffects(member, rc.registry), ultimateContext(member.id, rc.state, choice, target), ROOT);
   emit(rc, { type: 'ultimateFired', source: member.id, owner: member.id }, ROOT);
   drain(rc);
 }

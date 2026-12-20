@@ -62,6 +62,7 @@ const passive = z.strictObject({ name: z.string().min(1), scope: z.enum(['combat
 const ultimate = z.strictObject({
   name: z.string().min(1),
   text: z.string().min(1),
+  target: z.literal('chosenEnemy').optional(),
   effects: z.array(opCall).min(1),
   transcended: z.strictObject({ text: z.string().min(1), effects: z.array(opCall).min(1) }).optional(),
 });

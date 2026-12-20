@@ -46,8 +46,8 @@ export interface ScenarioSpec {
     gauges?: Record<string, number>;
     partyHp?: number;
   };
-  /** In order: play a card (`target` is an enemy slot index), fire a character's ultimate, or end the turn. */
-  play: ({ card: string; target?: number } | { ultimate: string } | { endTurn: true })[];
+  /** In order: play a card or fire a character's ultimate (`target` is an enemy slot index), or end the turn. */
+  play: ({ card: string; target?: number } | { ultimate: string; target?: number } | { endTurn: true })[];
   expect?: {
     resources?: Record<string, number>;
     gauges?: Record<string, number>;
@@ -122,8 +122,9 @@ export function runScenario(spec: ScenarioSpec, content: Registry = gameRegistry
     if ('endTurn' in step) {
       command = { type: 'endTurn' };
     } else if ('ultimate' in step) {
-      command = { type: 'fireUltimate', member: memberOf(state, step.ultimate).id };
-      preview = previewUltimate(state, command.member, registry);
+      const target = step.target === undefined ? undefined : state.enemies[step.target]?.id;
+      command = { type: 'fireUltimate', member: memberOf(state, step.ultimate).id, ...(target ? { target } : {}) };
+      preview = previewUltimate(state, command.member, registry, undefined, target);
     } else {
       const instance = state.piles.hand.find((c) => c.card === step.card);
       if (!instance) throw new Error(`Scenario: ${step.card} is not in hand`);

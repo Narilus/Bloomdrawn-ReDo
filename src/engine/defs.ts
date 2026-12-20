@@ -141,6 +141,8 @@ export interface PassiveDef extends Hooks {
 export interface UltimateDef {
   name: string;
   text: string;
+  /** `chosenEnemy`: the player aims it at an enemy, as with a card; its `chosen` damage and `targetStacks` read that enemy. */
+  target?: 'chosenEnemy';
   effects: OpCall[];
   transcended?: { text: string; effects: OpCall[] };
 }

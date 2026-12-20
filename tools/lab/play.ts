@@ -1,6 +1,7 @@
 import {
   apply,
   cardCost,
+  characterOf,
   choicesOf,
   GAUGE_MAX,
   previewIntent,
@@ -107,10 +108,13 @@ const allyTarget = (state: CombatState) =>
 
 /** The simple player: a ready ultimate, a Shield card while shown damage is unblocked, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. A play that only heals waits until the party is missing what it heals. */
 export function choose(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
+  const target = state.enemies.find((e) => e.hp > 0)?.id;
   if (setup.ultimates) {
     for (const m of state.members) {
-      const fire = withPick<Extract<Command, { type: 'fireUltimate' }>>(state, { type: 'fireUltimate', member: m.id }, registry);
-      if (fire && validate(state, fire, registry) === undefined && !wastedHeal(state, (s) => previewUltimate(s, m.id, registry, fire.choice))) return fire;
+      // An ultimate aimed at an enemy goes where cards go: the first living one.
+      const aimed = target && characterOf(m, registry)?.ultimate?.target === 'chosenEnemy' ? { target } : {};
+      const fire = withPick<Extract<Command, { type: 'fireUltimate' }>>(state, { type: 'fireUltimate', member: m.id, ...aimed }, registry);
+      if (fire && validate(state, fire, registry) === undefined && !wastedHeal(state, (s) => previewUltimate(s, m.id, registry, fire.choice, fire.target))) return fire;
     }
   }
   if (setup.blocks !== false) {
@@ -125,7 +129,6 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
       }
     }
   }
-  const target = state.enemies.find((e) => e.hp > 0)?.id;
   let best: { command: Command; score: number } | undefined;
   for (const card of state.piles.hand) {
     const def = registry.cards[card.card];
