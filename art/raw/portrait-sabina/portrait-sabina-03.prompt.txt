@@ -1,0 +1,17 @@
+Background: scene
+Reference (likeness): src/assets/battle/sabina.png
+Codex thread: 01a292ab-ef92-7143-9c9b-92fbba6f617e
+
+Image 1 is this exact character, drawn as a small pixel-art battle sprite. Paint the same person: keep her face, age, hair colour and style, skin tone, eye colour, costume, every colour and every prop and ornament exactly as Image 1 shows them, and add nothing to her design. Only the medium and framing change: a painted portrait, not pixel art.
+
+Painterly gothic fantasy illustration, fine linework, anime-influenced faces. Deep plum and charcoal background with soft vignette. Flesh-coloured vines with visible muscle striation, flowers whose petals are skin with fine veins, blush and ivory petals glowing pink and lilac as the main light source. Antique gold filigree accents. No text, no letters, no logos.
+
+A square character portrait, head and shoulders, of the woman in Image 1: a soft, alluring offering saint of 23, turned three-quarters toward the right edge of the image, her eyes lifted in a sweet, slightly unsettling worshipping smile.
+
+Her face, exactly as Image 1: candle-wax ivory skin with rosy cheeks, large luminous green-gold eyes with dark lashes, full pink lips. Very long wavy pale lilac hair fading to ivory, falling loose behind her shoulders, with two thin braids at her temples hanging down over her chest, each tied with a crimson cord bow and a small crimson tassel. A thorned antique-gold circlet across her brow with a small green-gold teardrop gem at its centre; her head otherwise bare, no hood.
+
+Her costume, exactly as Image 1: bare shoulders and collarbones; fine gold chains crossing her collarbones in a knotted pattern; the top of an off-shoulder bruise-violet velvet bodice edged in gold, with small crimson bows at its straps; a gold band on her upper arm. At the lower right, the top of her heart-shaped gold reliquary with a small gold cross finial and a soft green-gold flame behind its gold ribs, cradled in her hand.
+
+Framing: her face is the centre of the image, both left to right and top to bottom, so a small circle cut from the middle holds her whole head; the circlet near the top edge, her shoulders at the bottom edge. Plain soft background of deep plum fading to charcoal at the edges, with a faint green-gold glow behind her head. No tentacles, flowers, vines or growths on her. No other figures and no scenery.
+
+Palette: bruise violet, candle-wax ivory, pale lilac, sickly green-gold, antique gold and wine-red cords, on deep plum.

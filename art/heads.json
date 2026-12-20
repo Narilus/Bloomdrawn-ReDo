@@ -343,5 +343,30 @@
     785,
     335,
     600
+  ],
+  "src/assets/battle/sabina.png": [
+    380,
+    118,
+    230
+  ],
+  "art/raw/portrait-sabina/portrait-sabina-01.png": [
+    740,
+    430,
+    780
+  ],
+  "art/raw/portrait-sabina/portrait-sabina-02.png": [
+    740,
+    430,
+    780
+  ],
+  "art/raw/portrait-sabina/portrait-sabina-03.png": [
+    740,
+    430,
+    780
+  ],
+  "art/raw/portrait-sabina/portrait-sabina-04.png": [
+    740,
+    430,
+    780
   ]
 }
