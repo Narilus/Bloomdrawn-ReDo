@@ -15,6 +15,7 @@ import lianBattle from '../assets/battle/lian.png';
 import beatrixBattle from '../assets/battle/beatrix.png';
 import faustinaBattle from '../assets/battle/faustina.png';
 import sabinaBattle from '../assets/battle/sabina.png';
+import araneaBattle from '../assets/battle/aranea.png';
 import houndBattle from '../assets/battle/bloom-rib-hound.png';
 import whelpBattle from '../assets/battle/bloom-rib-whelp.png';
 import acolyteBattle from '../assets/battle/censer-acolyte.png';
@@ -86,6 +87,7 @@ export const battleArt: Readonly<Record<string, string>> = {
   beatrix: beatrixBattle,
   faustina: faustinaBattle,
   sabina: sabinaBattle,
+  aranea: araneaBattle,
   'enemy.bloom-rib-hound': houndBattle,
   'enemy.bloom-rib-whelp': whelpBattle,
   'enemy.censer-acolyte': acolyteBattle,
