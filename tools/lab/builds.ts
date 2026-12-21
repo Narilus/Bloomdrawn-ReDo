@@ -155,6 +155,26 @@ export function sabina(): Party[] {
 }
 
 /**
+ * Aranea measured (docs/notes/aranea-kit.md, staged in src/content/upcoming/): Pure Spirit with Lian
+ * and with Aranea as the fourth, then Spirit's pair with each of the other Domains' six as the fourth,
+ * first with the Domain's healer as the third and then with Aranea. Her teams are played twice, by the
+ * simple player and by the sequence-aware one (tools/lab/play.ts, lookahead), as her note asks.
+ */
+export function aranea(): Party[] {
+  const flex = Object.entries(PAIRS).flatMap(([other, pair]) => (other === 'spirit' ? [] : pair));
+  const hers = [
+    { name: 'Pure Spirit (Aranea)', party: [...PAIRS.spirit, HEALERS.spirit, 'aranea'] },
+    ...flex.map((f) => ({ name: `Spirit ×3 + ${titled(f)} (Aranea)`, party: [...PAIRS.spirit, 'aranea', f] })),
+  ];
+  return [
+    { name: 'Pure Spirit (Lian)', party: [...PAIRS.spirit, HEALERS.spirit, 'lian'] },
+    ...flex.map((f) => ({ name: `Spirit ×3 + ${titled(f)} (${titled(HEALERS.spirit)})`, party: [...PAIRS.spirit, HEALERS.spirit, f] })),
+    ...hers,
+    ...hers.map((t) => ({ ...t, name: t.name.replace('(Aranea)', '(Aranea, sequence-aware)'), lookahead: true })),
+  ];
+}
+
+/**
  * A build with characters swapped into its teams, `new=old` pairs separated by commas
  * (`ottilie=maelia`): the survival kits measured in place of a teammate (9 Dec). A team without
  * the one swapped out is left as it was; a team that changed is named with who joined.

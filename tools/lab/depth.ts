@@ -16,13 +16,14 @@
 //   the worst turn before Shield and the HP lost after it, marked ▲ or ▼ outside the agreed ranges.
 //   At the ascension gates (10, 20, 30) the Average build is also played before that ascension.
 // Parts: `--only fit`, `--only encounters` or `--only rewards`; `--depths 1,10,41` picks the depths.
-// `--quartet` measures the quartet kits' teams in place of the usual ones (with `--only encounters`), and `--sabina` Sabina's.
+// `--quartet` measures the quartet kits' teams in place of the usual ones (with `--only encounters`), `--sabina` Sabina's, and `--aranea`
+// Aranea's (staged; the upcoming kits join the registry).
 import { parseArgs } from 'node:util';
 import { ENEMY_STEPS, statsAt, withDupes, type EnemyDef, type Registry } from '../../src/engine/index.ts';
 import { M3_EXPEDITION } from '../../src/game/expedition.ts';
 import { poolsAt } from '../../src/game/labyrinth.ts';
 import { ASCENSIONS, expToNext, MAX_LEVEL, moneyToNext } from '../../src/game/levels.ts';
-import { AVERAGE as AVERAGE_BASE, ascensionsAt, isGate, marked, PARTIES, partyLevel, pct, quartets, sabina, STRONG as STRONG_BASE, TARGETS, weaponsOf, onlyTeams, withSwaps, type Build, type Party, type Tier } from './builds.ts';
+import { AVERAGE as AVERAGE_BASE, aranea, ascensionsAt, isGate, marked, PARTIES, partyLevel, pct, quartets, sabina, STRONG as STRONG_BASE, TARGETS, weaponsOf, onlyTeams, withSwaps, type Build, type Party, type Tier } from './builds.ts';
 import { encounterFight, fight, mean } from './play.ts';
 import { loadRegistry } from './registry.ts';
 import { withScale } from './variants.ts';
@@ -46,11 +47,12 @@ const { values } = parseArgs({
     quartet: { type: 'boolean', default: false },
     // In place of the usual teams, Sabina's (tools/lab/builds.ts, sabina).
     sabina: { type: 'boolean', default: false },
+    aranea: { type: 'boolean', default: false },
   },
 });
 const ONLY = values.only;
 const part = (name: string) => ONLY === '' || ONLY === name;
-const teamsOf = (b: Build) => (values.sabina ? { ...b, parties: sabina() } : values.quartet ? { ...b, parties: quartets() } : withSwaps(b, values.swap));
+const teamsOf = (b: Build) => (values.aranea ? { ...b, parties: aranea() } : values.sabina ? { ...b, parties: sabina() } : values.quartet ? { ...b, parties: quartets() } : withSwaps(b, values.swap));
 const AVERAGE = onlyTeams(teamsOf(AVERAGE_BASE), values.teams);
 const STRONG_BUILD = onlyTeams(teamsOf(STRONG_BASE), values.teams);
 const SEEDS = Number(values.seeds);
@@ -66,7 +68,7 @@ const STRONG = STRONG_BUILD.parties;
 const TIERS = { normal: { window: 3 }, elite: { window: 6 }, boss: { window: 12 } } as const;
 const TIER_LIST = Object.keys(TIERS) as Tier[];
 
-const content = withScale(await loadRegistry(), values.scale);
+const content = withScale(await loadRegistry({ upcoming: values.aranea }), values.scale);
 // A dummy nothing can kill, so long windows at high levels count every hit.
 const registry: Registry = { ...content, enemies: { ...content.enemies, 'enemy.practice-dummy': { ...content.enemies['enemy.practice-dummy']!, hp: 1e9 } } };
 

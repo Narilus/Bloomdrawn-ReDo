@@ -39,6 +39,13 @@ export interface Setup {
   blocks?: boolean;
   /** Never play a card while it would consume this resource (Faustina's Tentacles kept, 20 Dec). */
   spare?: string;
+  /**
+   * The sequence-aware player (Aranea's kit note, 22 Dec): after blocking first, it tries each play and
+   * ultimate it could make, follows each with the simple player to the end of the turn, and makes the one
+   * that leaves the enemies furthest down (bars broken, then HP, executing stacks and Shield) and the party
+   * furthest up (HP and Shield, counted the same as the enemies'). Ties go to the simple player.
+   */
+  lookahead?: boolean;
 }
 
 export interface FightOptions {
@@ -114,7 +121,8 @@ const allyTarget = (state: CombatState) =>
 /** The simple player: a ready ultimate, a Shield card while shown damage is unblocked, the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. A play that only heals waits until the party is missing what it heals. */
 export function choose(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
   const target = state.enemies.find((e) => e.hp > 0)?.id;
-  if (setup.ultimates) {
+  // The sequence-aware player weighs ultimates with its other plays, after blocking.
+  if (setup.ultimates && !setup.lookahead) {
     for (const m of state.members) {
       // An ultimate aimed at an enemy goes where cards go: the first living one.
       const aimed = target && characterOf(m, registry)?.ultimate?.target === 'chosenEnemy' ? { target } : {};
@@ -134,6 +142,72 @@ export function choose(state: CombatState, registry: Registry, setup: Setup): Co
       }
     }
   }
+  return setup.lookahead ? lookahead(state, registry, setup) : simplePlay(state, registry, setup);
+}
+
+/**
+ * How far down the enemies are: bars broken count above any HP, and stacks of a status that executes
+ * (Final Verdict) count as HP already taken, up to what the enemy has left.
+ */
+const enemyProgress = (state: CombatState, registry: Registry) =>
+  state.enemies.reduce((n, e) => {
+    const hp = Math.max(0, e.hp);
+    const doomed = e.statuses.filter((x) => registry.statuses[x.status]?.executes).reduce((m, x) => m + x.stacks - (x.pending ?? 0), 0);
+    return n + (e.phase ?? 0) * 1e6 - hp + Math.min(hp, doomed) - e.shield;
+  }, 0);
+
+/** The rest of a turn played by the simple player, without ending it. */
+function rollout(state: CombatState, registry: Registry, plain: Setup): CombatState {
+  for (let i = 0; i < 40 && state.phase === 'player'; i++) {
+    const command = choose(state, registry, plain);
+    if (!command) break;
+    const result = apply(state, command, registry);
+    if (!result.ok) break;
+    state = result.state;
+  }
+  return state;
+}
+
+function lookahead(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
+  const plain = { ...setup, lookahead: false };
+  const simple = choose(state, registry, plain);
+  const target = state.enemies.find((e) => e.hp > 0)?.id;
+  const options: Command[] = [];
+  if (setup.ultimates) {
+    for (const m of state.members) {
+      const aimed = target && characterOf(m, registry)?.ultimate?.target === 'chosenEnemy' ? { target } : {};
+      const fire = withPick<Extract<Command, { type: 'fireUltimate' }>>(state, { type: 'fireUltimate', member: m.id, ...aimed }, registry);
+      if (fire && validate(state, fire, registry) === undefined) options.push(fire);
+    }
+  }
+  for (const card of state.piles.hand) {
+    const def = registry.cards[card.card];
+    if (!def) continue;
+    const aimed = def.target === 'chosenEnemy' && target ? { target } : def.target === 'chosenAlly' ? { target: allyTarget(state) } : {};
+    const command = withPick(state, { type: 'playCard', card: card.uid, ...aimed }, registry);
+    if (!command || validate(state, command, registry) !== undefined) continue;
+    const preview = previewCard(state, command, registry);
+    if (!preview || spends(preview, setup.spare) || wastedHeal(state, (s) => previewCard(s, command, registry))) continue;
+    options.push(command);
+  }
+  const score = (command: Command) => {
+    const result = apply(state, command, registry);
+    if (!result.ok) return -Infinity;
+    const end = rollout(result.state, registry, plain);
+    // The party's HP and Shield count as much as the enemies', so heals and blocks keep their worth.
+    return enemyProgress(end, registry) + end.party.hp + end.party.shield;
+  };
+  let best = simple ? { command: simple, score: score(simple) } : undefined;
+  for (const command of options) {
+    const value = score(command);
+    if (!best || value > best.score) best = { command, score: value };
+  }
+  return best?.command;
+}
+
+/** The simple player's choice once it has no ultimate to fire and nothing to block: the Transcend, cards that deal no damage, damage cards by damage shown, Defense last. */
+function simplePlay(state: CombatState, registry: Registry, setup: Setup): Command | undefined {
+  const target = state.enemies.find((e) => e.hp > 0)?.id;
   let best: { command: Command; score: number } | undefined;
   for (const card of state.piles.hand) {
     const def = registry.cards[card.card];
