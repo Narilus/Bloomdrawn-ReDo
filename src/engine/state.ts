@@ -28,6 +28,8 @@ export interface StatusStack {
   pending?: number;
   /** A fraction of a stack of another status, carried toward its next whole stack (`applyStatus`'s `carryOn`). Gone with this status. */
   carry?: number;
+  /** Who last applied an executing status (`StatusDef.executes`): the execution is theirs. */
+  by?: EntityId;
 }
 
 export interface Member {

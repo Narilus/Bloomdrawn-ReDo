@@ -300,7 +300,8 @@ export class Battlefield {
   }
 }
 
-const statusName = (id: string | undefined) => (id ?? '').replace(/^status\./, '').replace(/^./, (c) => c.toUpperCase());
+// A status's name from its ID, each word capitalised: `status.final-verdict` is "Final Verdict".
+const statusName = (id: string | undefined) => (id ?? '').replace(/^status\./, '').replace(/(^|-)(.)/g, (_, dash: string, c: string) => (dash ? ' ' : '') + c.toUpperCase());
 
 interface SizedSprite {
   sprite: Sprite;

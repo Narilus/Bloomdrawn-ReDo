@@ -93,6 +93,19 @@ describe('applyStatus', () => {
     expect(applyStatusOp.describe(seed, formulaText, registry)).toBe('Apply 2 Test.add to the enemy with the least Test.add');
   });
 
+  it('goes to the living enemy with the lowest current HP, ties to the earlier slot (a Pursuit)', () => {
+    const draft = fixtureCombat(['test.dummy', 'test.dummy', 'test.dummy']);
+    const [a, b, c] = [draft.enemies[0]!, draft.enemies[1]!, draft.enemies[2]!];
+    [a.hp, b.hp, c.hp] = [12, 9, 9];
+    const pursue = applyStatus({ id: 'test.add' }, 3, 'lowestHp');
+    const from = { source: 'm0', owner: 'm0' };
+    applyStatusOp.resolve(draft, pursue, from, registry);
+    expect(draft.enemies.map((e) => e.statuses[0]?.stacks)).toEqual([undefined, 3, undefined]);
+    b.hp = 0;
+    expect(applyStatusOp.preview(draft, pursue, from, registry)).toEqual([{ op: 'applyStatus', target: c.id, status: 'test.add', amount: 3 }]);
+    expect(applyStatusOp.describe(pursue, formulaText, registry)).toBe('Apply 3 Test.add to the enemy with the lowest HP');
+  });
+
   it("carried stacks land exact and keep the fraction on another status's stack until that status goes", () => {
     const draft = fixtureCombat();
     const enemy = draft.enemies[0]!;

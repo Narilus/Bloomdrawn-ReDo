@@ -344,6 +344,11 @@ export interface StatusDef extends Hooks {
   /** Its bearer takes no damage. Statuses still land, and damage over time still ticks (Cocoon). */
   wardsDamage?: true;
   /**
+   * An enemy whose stacks reach its current HP is executed at once (Final Verdict): checked after
+   * every operation, never while it rouses. It deals no damage; a Boss loses only its current bar.
+   */
+  executes?: true;
+  /**
    * Stacks are turns, counted on the turns where the status matters: the bearer's own (Weak) or
    * the other side's (Vulnerable). One comes off at the end of each such turn, except the turn
    * the stacks landed in.

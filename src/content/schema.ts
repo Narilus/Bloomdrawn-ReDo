@@ -131,6 +131,7 @@ export const schemas = {
     resistedAs: id.optional(),
     endsAfterAction: z.boolean().optional(),
     wardsDamage: z.literal(true).optional(),
+    executes: z.literal(true).optional(),
     lasts: z.enum(['ownTurns', 'opposingTurns']).optional(),
     endsWithTurn: z.literal(true).optional(),
     ...hooks,

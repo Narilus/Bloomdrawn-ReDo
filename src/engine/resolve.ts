@@ -4,6 +4,7 @@ import type { EngineEvent } from './events.ts';
 import { hasKeyword } from './formula.ts';
 import type { OpContext } from './operation.ts';
 import { getOp } from './ops/index.ts';
+import { fall } from './phases.ts';
 import { isAlive, MAX_CHAIN_DEPTH, PARTY, vitalsOf, type CardInstance, type CombatState, type EntityId, type Vitals } from './state.ts';
 
 /** Where an operation sits in a trigger chain: its depth and the triggers that led to it. */
@@ -115,6 +116,27 @@ export function drain(rc: Resolution): void {
     }
     const recorded = result.events.map((event, i): Recorded => ({ event, vitals: result.vitals?.[i] }));
     recorded.forEach(({ event, vitals }, i) => emit(rc, event, item.origin, vitals, recorded.slice(i + 1)));
+    carryOutExecutions(rc, item.origin);
+  }
+}
+
+/**
+ * Executing statuses (`StatusDef.executes`, Final Verdict): after every operation, each enemy whose
+ * stacks have reached its current HP falls at once, in slot order, credited to whoever last applied
+ * them. It is not damage, so nothing that watches damage wakes. A rousing enemy is passed by. A Boss
+ * with a bar to come loses only this one and keeps the stacks, which its Rouse clears.
+ */
+export function carryOutExecutions(rc: Resolution, origin: Origin): void {
+  for (const enemy of [...rc.state.enemies].sort((a, b) => a.slot - b.slot)) {
+    if (isOver(rc)) return;
+    if (!isAlive(enemy) || enemy.rousing) continue;
+    const due = enemy.statuses.find((s) => rc.registry.statuses[s.status]?.executes && s.stacks - (s.pending ?? 0) >= enemy.hp);
+    if (!due) continue;
+    enemy.hp = 0;
+    const event = fall(rc.state, enemy, due.by, rc.registry);
+    event.status = due.status;
+    if (event.type === 'enemyDefeated') enemy.statuses.splice(enemy.statuses.indexOf(due), 1);
+    emit(rc, event, origin);
   }
 }
 

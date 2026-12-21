@@ -17,9 +17,10 @@ export interface ApplyStatusArgs extends OpCall {
    * `allEnemies`: every living enemy. `eventTarget`: whoever the triggering event happened to (a
    * passive's reaction). `leader`: for an enemy, the ally that leads it, a Boss or a summoner (else
    * itself). `fewestStacks`: the living enemy with the fewest stacks of this status (ties: the
-   * earlier slot). Statuses on any party member land on the whole party.
+   * earlier slot). `lowestHp`: the living enemy with the lowest current HP (ties: the earlier slot).
+   * Statuses on any party member land on the whole party.
    */
-  target?: 'chosen' | 'self' | 'allEnemies' | 'eventTarget' | 'leader' | 'fewestStacks';
+  target?: 'chosen' | 'self' | 'allEnemies' | 'eventTarget' | 'leader' | 'fewestStacks' | 'lowestHp';
   /**
    * Stacks land exact, skipping the modifier pipeline: the fraction of a stack left over is kept on
    * the bearer's stack of this other status and added to its next landing (Offering Rite turning
@@ -46,6 +47,10 @@ function fewest(state: CombatState, status: string) {
     }, undefined);
 }
 
+/** The living enemy with the lowest current HP; ties go to the earlier slot. */
+const lowest = (state: CombatState) =>
+  state.enemies.filter(isAlive).reduce<CombatState['enemies'][number] | undefined>((best, e) => (!best || e.hp < best.hp || (e.hp === best.hp && e.slot < best.slot) ? e : best), undefined);
+
 function bearers(state: CombatState, args: ApplyStatusArgs, ctx: OpContext, registry: Registry): Bearer[] {
   const self = state.enemies.find((e) => e.id === ctx.source);
   const ids =
@@ -53,6 +58,8 @@ function bearers(state: CombatState, args: ApplyStatusArgs, ctx: OpContext, regi
       ? [self && leaderOf(state, self, registry).id]
       : args.target === 'fewestStacks'
       ? [fewest(state, args.status)?.id]
+      : args.target === 'lowestHp'
+      ? [lowest(state)?.id]
       : args.target === 'allEnemies'
       ? state.enemies.filter(isAlive).map((e) => e.id)
       : [args.target === 'self' ? ctx.source : args.target === 'eventTarget' ? ctx.event?.target : ctx.target];
@@ -64,7 +71,7 @@ export const applyStatusOp: Operation<ApplyStatusArgs> = {
     op: z.literal('applyStatus'),
     status: z.string().min(1),
     stacks: formulaSchema,
-    target: z.enum(['chosen', 'self', 'allEnemies', 'eventTarget', 'leader', 'fewestStacks']).optional(),
+    target: z.enum(['chosen', 'self', 'allEnemies', 'eventTarget', 'leader', 'fewestStacks', 'lowestHp']).optional(),
     carryOn: z.string().min(1).optional(),
   }),
   validate: (state, args, ctx, registry) => (bearers(state, args, ctx, registry).length > 0 ? undefined : 'No one can bear this status.'),
@@ -81,6 +88,8 @@ export const applyStatusOp: Operation<ApplyStatusArgs> = {
         const landing = args.carryOn === undefined ? stacks : carried(who, args, evaluate(args.stacks, draft, ctx, registry));
         if (landing <= 0) return [];
         addStacks(who.statuses, def, landing, pending);
+        const landed = who.statuses.find((s) => s.status === status);
+        if (def.executes && landed && ctx.source !== undefined) landed.by = ctx.source;
         return [{ type: 'statusApplied' as const, source: ctx.source, target: who.id, status, amount: landing }];
       }),
     };
@@ -97,6 +106,7 @@ export const applyStatusOp: Operation<ApplyStatusArgs> = {
   describe(args, show) {
     const text = `Apply ${show(args.stacks, 'stacks', args.status)} ${titleCase(args.status.replace(/^status\./, ''))}`;
     if (args.target === 'fewestStacks') return `${text} to the enemy with the least ${titleCase(args.status.replace(/^status\./, ''))}`;
+    if (args.target === 'lowestHp') return `${text} to the enemy with the lowest HP`;
     return args.target === 'allEnemies' ? `${text} to all enemies` : args.target === 'leader' ? `${text} to its leader` : text;
   },
 };

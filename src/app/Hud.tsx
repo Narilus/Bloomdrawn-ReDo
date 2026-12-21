@@ -20,7 +20,8 @@ import { hasIcon, Icon } from './icons.tsx';
 // The combat HUD (docs/DESIGN.md, "Combat screen"). Every number shown comes from engine state
 // or engine previews; nothing here calculates a rule.
 
-const statusName = (id: string) => id.replace(/^status\./, '').replace(/^./, (c) => c.toUpperCase());
+// A status's name from its ID, each word capitalised: `status.final-verdict` is "Final Verdict".
+const statusName = (id: string) => id.replace(/^status\./, '').replace(/(^|-)(.)/g, (_, dash: string, c: string) => (dash ? ' ' : '') + c.toUpperCase());
 
 /** Previews with the branches that would resolve (a repeat's passes, a consume that can pay) laid out in order. */
 const flatten = (previews: Preview[]): Preview[] => previews.flatMap((p) => [p, ...(p.resolves === false ? [] : flatten(p.branch ?? []))]);

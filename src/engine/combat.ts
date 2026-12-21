@@ -5,7 +5,7 @@ import { cardKeywords, evaluate, fallen, hasKeyword } from './formula.ts';
 import type { OpContext } from './operation.ts';
 import { drawCards } from './piles.ts';
 import { getOp } from './ops/index.ts';
-import { createResolution, drain, emit, enqueue, isOver, queueDiscarded, ROOT, type Resolution } from './resolve.ts';
+import { carryOutExecutions, createResolution, drain, emit, enqueue, isOver, queueDiscarded, ROOT, type Resolution } from './resolve.ts';
 import { allIntents, enemyMaxHp, intentOf, intentsOf } from './phases.ts';
 import { addStacks, landingStatus, takeStacks } from './statuses.ts';
 import { createStreams, shuffleInPlace } from './rng.ts';
@@ -521,6 +521,9 @@ function actIntent(rc: Resolution, enemy: Enemy): void {
     if (rousing) {
       delete enemy.rousing;
       enemy.intent = 0;
+      // Stacks its Rouse didn't clear can execute it now (Final Verdict).
+      carryOutExecutions(rc, ROOT);
+      drain(rc);
     } else if (!enemy.rousing) enemy.intent = ((enemy.intent ?? 0) + 1) % Math.max(1, intentsOf(enemy, rc.registry).length);
   };
   const control = enemy.statuses.find((s) => rc.registry.statuses[s.status]?.skipsAction);
