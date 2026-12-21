@@ -368,5 +368,30 @@
     740,
     430,
     780
+  ],
+  "src/assets/battle/aranea.png": [
+    350,
+    135,
+    270
+  ],
+  "art/raw/portrait-aranea/portrait-aranea-01.png": [
+    650,
+    320,
+    700
+  ],
+  "art/raw/portrait-aranea/portrait-aranea-02.png": [
+    650,
+    320,
+    700
+  ],
+  "art/raw/portrait-aranea/portrait-aranea-03.png": [
+    650,
+    320,
+    700
+  ],
+  "art/raw/portrait-aranea/portrait-aranea-04.png": [
+    650,
+    320,
+    700
   ]
 }
