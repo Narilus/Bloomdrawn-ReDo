@@ -366,6 +366,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Sabina's card art and icon kept as chosen (owner, 21 Dec), though they depart from the subjects in his kit note.
 - Aranea's battle sprite is option 16 (owner, 22 Dec): eight spider limbs rather than the kit note's four (his trial, 21 Dec), a larger bust, 09's high bun and fringe on 12's figure. The feet rule is stance-based: the nearer foot shows its outer edge, never a fixed left/right (21 Dec).
 - Aranea's portrait (owner, 22 Dec): option 02. The sequence-aware lab player is enough for now (no stronger planner); her Spindle icon and card art are the builder's to choose, as for Sabina.
+- Aranea's art chosen by the builder (22 Dec, at the owner's say): Spindle icon 03, its brief rewritten from sprite 16 (a domed gold cap with a zigzag band over a cone of cream thread, not the note's spider whorl); card art Weave the Verdict 01, Bind the Loom 02, Guiding Strand 02, The Loom Is Set 02 (eight limbs, as the sprite, rather than the note's four), Measure the Thread 01, Cut the Thread 03. The Loom Closes is her ultimate and gets no card art.
 
 ## Open
 - None. New questions are added here as they come up.
