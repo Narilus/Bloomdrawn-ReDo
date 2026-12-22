@@ -134,6 +134,8 @@ export const schemas = {
     executes: z.literal(true).optional(),
     lasts: z.enum(['ownTurns', 'opposingTurns']).optional(),
     endsWithTurn: z.literal(true).optional(),
+    cap: z.string().min(1).optional(),
+    seeks: z.strictObject({ name: z.string().min(1), help: z.string().min(1) }).optional(),
     ...hooks,
   }),
   relic: z.strictObject({

@@ -137,9 +137,15 @@ export interface CombatState {
   enemyScale?: number;
   /** Every enemy's level (a depth's, or a Trial's); absent is level 1. */
   enemyLevel?: number;
+  /** Set only on a forecast's copy (`forecast.ts`): no hit crits, so nothing about the next roll shows. */
+  noCrit?: true;
 }
 
 export const isAlive = (enemy: Enemy): boolean => enemy.hp > 0;
+
+/** The living enemy with the lowest current HP; ties go to the earlier slot. */
+export const lowestHpEnemy = <E extends { hp: number; slot: number }>(enemies: readonly E[]): E | undefined =>
+  enemies.filter((e) => e.hp > 0).reduce<E | undefined>((best, e) => (!best || e.hp < best.hp || (e.hp === best.hp && e.slot < best.slot) ? e : best), undefined);
 
 /** HP and Shield right after an event, so presentation can move bars as each hit lands. */
 export interface Vitals {

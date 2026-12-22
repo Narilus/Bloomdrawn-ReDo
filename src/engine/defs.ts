@@ -356,6 +356,13 @@ export interface StatusDef extends Hooks {
   lasts?: 'ownTurns' | 'opposingTurns';
   /** Gone when the party's turn ends, after its end-of-turn effects and damage over time ("this turn"). */
   endsWithTurn?: true;
+  /**
+   * The resource holding the most the party can have this combat (Threads' cap, 3 or 5). While it is
+   * above 0 the HUD always shows the status as "stacks / cap", even when empty.
+   */
+  cap?: string;
+  /** For stacks that seek the enemy with the lowest HP (a Pursuit's): the mark on that enemy's plate, its name and rule. */
+  seeks?: { name: string; help: string };
   /** A HUD icon key, and the badge tooltip's plain-language rule. */
   icon?: string;
   help?: string;

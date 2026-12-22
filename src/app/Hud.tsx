@@ -7,10 +7,13 @@ import {
   intentOf,
   previewIntent,
   previewPartyTicks,
+  statusGauges,
   validate,
   type CombatState,
   type EntityId,
+  type Forecast,
   type Preview,
+  type StatusGauge,
   type Vitals,
 } from '../engine/index.ts';
 import { portraitArt } from '../stage/art.ts';
@@ -210,7 +213,9 @@ export function UltimatePanel({ state, member, targets, target, onTarget, onFire
 }
 
 /** `vitals`: HP and Shield as the battlefield currently shows them, while a sequence plays out. */
-export function PartyBar({ state, vitals, previews }: { state: CombatState; vitals: Vitals | null; previews: Preview[] }) {
+export function PartyBar({ state, vitals, previews, coming }: { state: CombatState; vitals: Vitals | null; previews: Preview[]; coming: Forecast | undefined }) {
+  const gauges = statusGauges(state, registry);
+  const statuses = state.party.statuses.filter((s) => !gauges.some((g) => g.status === s.status));
   const { maxHp } = state.party;
   const { hp, shield } = vitals?.party ?? state.party;
   const shieldGain = previews.filter((p) => p.op === 'gainShield' && p.target === 'party').reduce((n, p) => n + (p.amount ?? 0), 0);
@@ -234,9 +239,12 @@ export function PartyBar({ state, vitals, previews }: { state: CombatState; vita
         <div className="bar-fill" style={{ width: `${(hp / maxHp) * 100}%` }} />
         {loss > 0 && <div className="bar-ghost" style={{ left: `${(after / maxHp) * 100}%`, width: `${((hp - after) / maxHp) * 100}%` }} />}
       </div>
-      {state.party.statuses.length > 0 && (
+      {gauges.length + statuses.length > 0 && (
         <div className="plate-tags">
-          <StatusBadges statuses={state.party.statuses} />
+          {gauges.map((g) => (
+            <GaugeBadge key={g.status} gauge={g} after={coming && (coming.party.find((s) => s.status === g.status)?.stacks ?? 0)} />
+          ))}
+          <StatusBadges statuses={statuses} />
         </div>
       )}
       {incoming > 0 && (
@@ -254,11 +262,15 @@ interface PlateProps {
   vitals: Vitals | null;
   aimed: boolean;
   previews: Preview[];
+  /** What the readied card or open ultimate will set off (its Pursuits, executions). */
+  coming: Forecast | undefined;
+  /** The status that would seek this enemy right now, for having the lowest HP. */
+  sought: string | undefined;
   /** An ultimate aimed at an enemy is choosing: a click on the plate picks this enemy (`Combat.tsx`). */
   targetable?: boolean;
 }
 
-export function EnemyPlate({ id, state, vitals, aimed, previews, targetable = false }: PlateProps) {
+export function EnemyPlate({ id, state, vitals, aimed, previews, coming, sought, targetable = false }: PlateProps) {
   const live = state.enemies.find((e) => e.id === id);
   const home = live ? enemyHome(live.slot, state.enemySlots) : undefined;
   const shown = vitals?.enemies.find((e) => e.id === id);
@@ -275,6 +287,8 @@ export function EnemyPlate({ id, state, vitals, aimed, previews, targetable = fa
   const after = Math.max(0, enemy.hp - loss);
   const intent = enemy.hp > 0 ? intentOf(enemy, registry) : undefined;
   const bars = def?.phases?.length ?? 0;
+  const seek = coming?.seeks.find((s) => s.target === id);
+  const execution = coming?.executions.find((x) => x.target === id);
   return (
     <div
       data-enemy={id}
@@ -282,6 +296,7 @@ export function EnemyPlate({ id, state, vitals, aimed, previews, targetable = fa
       style={{ left: home.x - width / 2, top: home.y + 22, width }}
     >
       {intent && <Intent name={intent.name} previews={previewIntent(state, id, registry)} skips={skipping(enemy.statuses)} source={id} state={state} />}
+      {(seek || sought) && <SeekMark status={seek?.status ?? sought!} seek={seek} />}
       <span className="enemy-level">Lv {state.enemyLevel ?? 1}</span>
       <div className="bar-label">
         <span>{def?.name}</span>
@@ -294,7 +309,16 @@ export function EnemyPlate({ id, state, vitals, aimed, previews, targetable = fa
         {loss > 0 && <div className="bar-ghost" style={{ left: `${(after / enemy.maxHp) * 100}%`, width: `${((enemy.hp - after) / enemy.maxHp) * 100}%` }} />}
       </div>
       {bars > 0 && <BarBlips bars={bars} spent={enemy.phase ?? 0} />}
-      {loss > 0 && <div className="plate-preview">−{loss}</div>}
+      {(loss > 0 || execution) && (
+        <div
+          className={`plate-preview${execution ? ' executed' : ''}`}
+          aria-label={execution && `${loss > 0 ? `−${loss}, then ` : ''}${execution.bar ? 'this HP bar is executed' : 'executed'}`}
+        >
+          {/* Short beside a loss, so it clears the crosshair on a narrow plate. */}
+          {loss > 0 && `−${loss}`}
+          {execution && (execution.bar ? ' ☠ Bar' : loss > 0 ? ' ☠' : '☠ Executed')}
+        </div>
+      )}
       <div className="plate-tags">
         {enemy.rousing && (
           <span className="status-badge immune" tabIndex={0} aria-label="Immune. Takes no damage until it has acted.">
@@ -330,8 +354,8 @@ function StatusBadges({ statuses }: { statuses: readonly { status: string; stack
       {statuses.map((s) => {
         const def = registry.statuses[s.status];
         const name = statusName(s.status);
-        // Control statuses are one-shot: no count.
-        const count = def?.skipsAction || def?.endsAfterAction ? '' : ` ${s.stacks}`;
+        // Control statuses are one-shot, and one that holds a single stack is on or off: no count.
+        const count = def?.skipsAction || def?.endsAfterAction || def?.max === 1 ? '' : ` ${s.stacks}`;
         return (
           <span key={s.status} className={`status-badge ${s.status.replace(/\./g, '-')}`} tabIndex={0} aria-label={`${name}${count}. ${def?.help ?? ''}`}>
             {hasIcon(def?.icon) ? <Icon name={def.icon} /> : name}
@@ -341,6 +365,56 @@ function StatusBadges({ statuses }: { statuses: readonly { status: string; stack
         );
       })}
     </>
+  );
+}
+
+/** A capped party status (Threads): stacks over cap, shown even when empty, and what the readied play leaves of it. */
+function GaugeBadge({ gauge, after }: { gauge: StatusGauge; after: number | undefined }) {
+  const { status, stacks, cap, boosts } = gauge;
+  const def = registry.statuses[status];
+  const name = statusName(status);
+  const change = after !== undefined && after !== stacks ? after : undefined;
+  const bonus = boosts && `${statusName(boosts.status)} +${boosts.percent}%`;
+  const state = stacks === 0 ? ' empty' : stacks >= cap ? ' full' : '';
+  return (
+    <span
+      className={`status-badge gauge${state}`}
+      tabIndex={0}
+      aria-label={`${name} ${stacks} of ${cap}${change !== undefined ? `, ${change} after this` : ''}. ${bonus ? `${bonus}. ` : ''}${def?.help ?? ''}`}
+    >
+      {hasIcon(def?.icon) ? <Icon name={def.icon} /> : name} {stacks}
+      {change !== undefined && <em className={change < stacks ? 'down' : ''}>→ {change}</em>}
+      <small>/ {cap}</small>
+      <Tip title={`${name} ${stacks} / ${cap}`}>
+        {bonus && (
+          <p>
+            Now: <b>{bonus}</b>.
+          </p>
+        )}
+        {def?.help && <p>{def.help}</p>}
+      </Tip>
+    </span>
+  );
+}
+
+/**
+ * The crosshair on the enemy that Pursuits seek. Quiet while nothing is readied; lit, with the stacks
+ * it will bring, on each enemy the readied play's Pursuits will reach.
+ */
+function SeekMark({ status, seek }: { status: string; seek: Forecast['seeks'][number] | undefined }) {
+  const def = registry.statuses[status]?.seeks;
+  const name = def?.name ?? 'Target';
+  const lands = seek && `+${seek.amount} ${statusName(status)}${seek.times > 1 ? ` in ${seek.times} hits` : ''}`;
+  return (
+    <span className={`status-badge seek-mark${seek ? ' lit' : ''}`} tabIndex={0} aria-label={`${name}${lands ? `: ${lands}` : ''}. ${def?.help ?? ''}`}>
+      <Icon name="crosshair" />
+      {seek && `+${seek.amount}`}
+      {seek && seek.times > 1 && <small>×{seek.times}</small>}
+      <Tip title={name}>
+        {lands && <p>{lands} from this play.</p>}
+        {def && <p>{def.help}</p>}
+      </Tip>
+    </span>
   );
 }
 

@@ -34,6 +34,22 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M12 20a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.6 2.4-4.1 1 1.5 2.4 2.5 2.4 4.1A2.4 2.4 0 0 1 12 20z" stroke="none" />
     </>
   ),
+  // A spool of thread, its loose end trailing.
+  thread: (
+    <>
+      <path d="M6 3h10v3H6zM6 18h10v3H6z" stroke="none" />
+      <path d="M7.5 8.5l7-1M7.5 11.5l7-1M7.5 14.5l7-1M7.5 17l7-1" fill="none" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M14.5 13.5c4 0 5.5 1.5 5.5 4s-1.5 3-1 4.5" fill="none" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
+  // A crosshair: a ring, four ticks and a point.
+  crosshair: (
+    <>
+      <circle cx="12" cy="12" r="7" fill="none" strokeWidth="2" />
+      <path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6" fill="none" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="1.5" stroke="none" />
+    </>
+  ),
   shield: <path d="M12 2.8l7.5 3v5.6c0 4.8-3.1 8.2-7.5 10-4.4-1.8-7.5-5.2-7.5-10V5.8z" fill="none" strokeWidth="2.2" strokeLinejoin="round" />,
   // A cluster of pollen grains.
   poison: (

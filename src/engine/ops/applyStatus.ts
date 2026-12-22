@@ -3,7 +3,7 @@ import type { OpCall } from '../defs.ts';
 import { evaluate, formulaSchema, titleCase, type Formula } from '../formula.ts';
 import { floorAmount, pipeline } from '../modifiers.ts';
 import type { Operation, OpContext } from '../operation.ts';
-import { isAlive, type CombatState } from '../state.ts';
+import { isAlive, lowestHpEnemy, type CombatState } from '../state.ts';
 import { addStacks, bearerOf, landingStatus, stacksOf, type Bearer } from '../statuses.ts';
 import type { Registry } from '../defs.ts';
 import { leaderOf } from '../allies.ts';
@@ -47,10 +47,6 @@ function fewest(state: CombatState, status: string) {
     }, undefined);
 }
 
-/** The living enemy with the lowest current HP; ties go to the earlier slot. */
-const lowest = (state: CombatState) =>
-  state.enemies.filter(isAlive).reduce<CombatState['enemies'][number] | undefined>((best, e) => (!best || e.hp < best.hp || (e.hp === best.hp && e.slot < best.slot) ? e : best), undefined);
-
 function bearers(state: CombatState, args: ApplyStatusArgs, ctx: OpContext, registry: Registry): Bearer[] {
   const self = state.enemies.find((e) => e.id === ctx.source);
   const ids =
@@ -59,7 +55,7 @@ function bearers(state: CombatState, args: ApplyStatusArgs, ctx: OpContext, regi
       : args.target === 'fewestStacks'
       ? [fewest(state, args.status)?.id]
       : args.target === 'lowestHp'
-      ? [lowest(state)?.id]
+      ? [lowestHpEnemy(state.enemies)?.id]
       : args.target === 'allEnemies'
       ? state.enemies.filter(isAlive).map((e) => e.id)
       : [args.target === 'self' ? ctx.source : args.target === 'eventTarget' ? ctx.event?.target : ctx.target];
@@ -90,7 +86,8 @@ export const applyStatusOp: Operation<ApplyStatusArgs> = {
         addStacks(who.statuses, def, landing, pending);
         const landed = who.statuses.find((s) => s.status === status);
         if (def.executes && landed && ctx.source !== undefined) landed.by = ctx.source;
-        return [{ type: 'statusApplied' as const, source: ctx.source, target: who.id, status, amount: landing }];
+        // It found its own target: the forecast marks where it will land.
+        return [{ type: 'statusApplied' as const, source: ctx.source, target: who.id, status, amount: landing, ...(args.target === 'lowestHp' && { via: 'lowestHp' }) }];
       }),
     };
   },

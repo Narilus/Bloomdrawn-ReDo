@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, characterOf, startCombat, type CombatState, type Command, type EngineEvent } from '../../engine/index.ts';
+import { apply, characterOf, forecast, seekTarget, startCombat, statusGauges, type CombatState, type Command, type EngineEvent } from '../../engine/index.ts';
 import { CHARACTER_BANNER, WEAPON_BANNER } from '../banners.ts';
 import { registry as gameRegistry } from '../registry.ts';
 import { withoutCrit } from '../testing/scenario.ts';
@@ -239,5 +239,85 @@ describe("Aranea's Spindle", () => {
     const anthe = state.members.find((m) => m.character === 'anthe')!;
     const attack = characterOf(anthe, registry)!.stats.attack;
     expect(verdicts(play(state, ANTHE_DEFENSE).events)).toEqual([Math.floor(6 * attack * 1.2 + 1e-9)]);
+  });
+});
+
+describe('What the HUD shows of Threads and Pursuits', () => {
+  const ids = (state: CombatState) => state.enemies.map((e) => e.id);
+  const strike = (state: CombatState, target: number) => ({ type: 'playCard' as const, card: hold(state, 'aranea.strike'), target: ids(state)[target]! });
+
+  it('Threads show over their cap, empty included, with what they add to Final Verdict now', () => {
+    expect(statusGauges(begin(), registry)).toEqual([{ status: THREADS, stacks: 0, cap: 3, boosts: { status: FV, percent: 0 } }]);
+    expect(statusGauges(begin({ threads: 2 }), registry)).toMatchObject([{ stacks: 2, cap: 3, boosts: { percent: 20 } }]);
+    expect(statusGauges(begin({ threads: 3, dupes: 5 }), registry)).toMatchObject([{ stacks: 3, cap: 5, boosts: { percent: 45 } }]);
+    expect(statusGauges(begin({ party: ['anthe'] }), registry)).toEqual([]);
+  });
+
+  it('the mark is on the living enemy with the lowest HP, the earlier slot on a tie, for a party with a Pursuit', () => {
+    const state = begin();
+    expect(seekTarget(state, registry)).toEqual({ target: ids(state)[0], status: FV });
+    state.enemies[1]!.hp -= 1;
+    expect(seekTarget(state, registry)?.target).toBe(ids(state)[1]);
+    state.enemies[1]!.hp = 0;
+    expect(seekTarget(state, registry)?.target).toBe(ids(state)[0]);
+    expect(seekTarget(begin({ party: ['anthe'] }), registry)).toBeUndefined();
+    expect(seekTarget(begin({ party: ['anthe'], wielder: 'anthe', weapon: { weapon: SPINDLE } }), registry)?.status).toBe(FV);
+  });
+
+  it('a readied Strike with the Spindle shows its Pursuit where the Strike will leave the lowest HP, not where it is now', () => {
+    const state = begin({ weapon: { weapon: SPINDLE }, threads: 1 });
+    state.enemies[0]!.hp = 300;
+    state.enemies[1]!.hp = 301;
+    const command = strike(state, 1);
+    const coming = forecast(state, command, registry)!;
+    const landed = run(state, command).events.filter((e) => e.type === 'statusApplied' && e.status === FV);
+    expect(landed).toHaveLength(1);
+    expect(coming.seeks).toEqual([{ target: ids(state)[1], status: FV, amount: landed[0]!.amount, times: 1 }]);
+    expect(coming.executions).toEqual([]);
+  });
+
+  it('a card that wakes no Pursuit shows none', () => {
+    const state = begin();
+    expect(forecast(state, strike(state, 0), registry)?.seeks).toEqual([]);
+  });
+
+  it('The Loom Closes: the ultimate, then each other card, shows its Pursuit and the Thread it spends', () => {
+    const state = begin({ threads: 2 });
+    aranea(state).gauge = 100;
+    const ultimate = forecast(state, { type: 'fireUltimate', member: aranea(state).id }, registry)!;
+    expect(ultimate.seeks).toMatchObject([{ target: ids(state)[0], amount: 79, times: 1 }]); // 72 × 1.1, a Thread spent first
+    expect(ultimate.party.find((s) => s.status === THREADS)?.stacks).toBe(1);
+    const closed = fire(state).state;
+    const next = forecast(closed, { type: 'playCard', card: hold(closed, ANTHE_DEFENSE) }, registry)!;
+    expect(next.seeks).toMatchObject([{ amount: 72 }]);
+    expect(next.party.some((s) => s.status === THREADS)).toBe(false);
+  });
+
+  it('marks an execution however it comes about: by the Pursuit, or by damage meeting the stacks already there', () => {
+    const state = begin();
+    state.enemies[1]!.hp = 72;
+    const cut = forecast(state, { type: 'playCard', card: hold(state, 'aranea.cut-the-thread') }, registry)!;
+    expect(cut.executions).toEqual([{ target: ids(state)[1], bar: false }]);
+    const held = play(begin(), 'aranea.measure-the-thread', 0).state; // 18 stacks
+    held.enemies[0]!.hp = 40; // Strike deals 30
+    expect(forecast(held, strike(held, 0), registry)?.executions).toEqual([{ target: ids(held)[0], bar: false }]);
+  });
+
+  it('gives no crit away and changes nothing: with crits certain, it still shows the plain hit', () => {
+    const state = begin({ weapon: { weapon: SPINDLE } });
+    const { characters } = registry;
+    const certain = { ...registry, characters: { ...characters, aranea: { ...characters['aranea']!, stats: { ...characters['aranea']!.stats, critRate: 100 } } } };
+    state.enemies[0]!.hp = 300;
+    state.enemies[1]!.hp = 400;
+    const command = strike(state, 1); // a crit would leave enemy 1 lower; the plain hit doesn't
+    const hit = apply({ ...structuredClone(state), noCrit: true }, command, certain);
+    const plain = hit.ok ? 400 - hit.state.enemies[1]!.hp : 0;
+    state.enemies[1]!.hp = 300 + plain + 1;
+    const before = structuredClone(state);
+    expect(forecast(state, command, certain)?.seeks[0]?.target).toBe(ids(state)[0]);
+    expect(state).toEqual(before);
+    expect(run(state, command).state.noCrit).toBeUndefined();
+    const real = apply(state, command, certain);
+    expect(real.ok && real.events.find((e) => e.via === 'lowestHp')?.target).toBe(ids(state)[1]);
   });
 });

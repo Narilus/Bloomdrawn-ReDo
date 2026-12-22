@@ -556,6 +556,9 @@ The layout is fixed, so every card reads the same way (owner, 28 Nov; the mockup
 
 - **Rituals:** the Ritual keyword at the foot of the card's rules; a held Ritual's cost gem turns gold at its current cost, with the printed cost struck in a badge (see Cards).
 - **Previews:** card numbers, target highlights and the incoming-damage bar come from the same rules code that resolves the play.
+- **Threads:** a badge at the left of the party's status row, "2 / 3", shown even at 0 while Aranea is fielded and filled at the cap; its tooltip gives what they add to Final Verdict now. A readied play that changes them shows the result ("2 → 1").
+- **Pursuit target:** a crosshair on the plate of the enemy with the lowest HP, quiet until something is readied, and hidden when only one enemy is left. A readied card or open ultimate lights it on the enemy each Pursuit will really reach once the play has resolved, with the Final Verdict it brings. A crit is never shown in advance, and can change who that is.
+- **Executions:** a readied play that will execute an enemy shows ☠ on its plate, whatever brings it about.
 - **Enemy actions:** play one at a time and may be sped up, but never merged.
 
 ### Battlefield animation

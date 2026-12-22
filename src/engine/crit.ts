@@ -29,7 +29,7 @@ function baseCrit(state: CombatState, ctx: OpContext, registry: Registry): { rat
 
 /** Rolls one hit's crit on the draft's `crit` stream: the multiplier for the hit (1 if not a crit), and whether it crit. */
 export function rollCrit(draft: CombatState, ctx: OpContext, registry: Registry): { mul: number; crit: boolean } {
-  const chance = critChance(draft, ctx, registry);
+  const chance = draft.noCrit ? undefined : critChance(draft, ctx, registry);
   if (!chance || chance.rate <= 0) return { mul: 1, crit: false };
   // A combat saved before crit existed starts its stream from the shuffle's, so it stays deterministic.
   draft.rng.crit ??= (draft.rng.shuffle ^ 0x9e3779b9) >>> 0;

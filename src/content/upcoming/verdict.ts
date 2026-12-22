@@ -12,12 +12,13 @@ export const THREAD_CAP = 'thread-cap';
 export const finalVerdict = status({
   id: 'status.final-verdict', stacking: 'add', executes: true,
   help: 'Deals no damage and never fades. When its stacks reach the bearer\'s current HP, it is executed at once. A Boss loses only its current bar.',
+  seeks: { name: 'Pursuit target', help: 'Pursuits land here: the enemy with the lowest HP. Ready a card to see where its Pursuits will go.' },
 });
 
 // Aranea's Final Verdict grows with each Thread she holds; Pursuits spend them.
 export const threads = status({
-  id: 'status.threads', stacking: 'add', max: 5,
-  help: "Aranea's Final Verdict is 10% higher for each Thread (15% from P1). Pursuits spend them. Up to 3 (5 at P5).",
+  id: 'status.threads', stacking: 'add', max: 5, cap: THREAD_CAP, icon: 'thread',
+  help: "Each Thread raises Aranea's Final Verdict. Guiding Strand gains one; a Pursuit spends one unless it says otherwise.",
 });
 
 // Bind the Loom, waiting for the next Weave the Verdict.

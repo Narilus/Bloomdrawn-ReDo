@@ -245,6 +245,7 @@ Each event type maps to a default animation: `cardPlayed` lunges the owner, `dam
 - React owns all input. The hand is a fan recomputed from the current hand order on every change, so repeated hovers and drags can never accumulate offsets.
 - Drag, click and keyboard all build the same complete command. Nothing reaches the engine until the command is complete, so a cancelled drag spends nothing.
 - The UI shows the engine's preview for the hovered card and target, never its own maths.
+- `previewCard` leaves triggers out. What a play sets off (Pursuits, executions, the party's statuses after it) comes from `forecast` (`src/engine/forecast.ts`): the real command on a copy with `noCrit` set, so it can't differ from the rules or give a crit roll away. If an effect ever picks an enemy at random, the forecast must say so rather than show the pick. A status with `cap` shows as a gauge (`statusGauges`), and one with `seeks` marks the enemy its `lowestHp` stacks will reach (`seekTarget`).
 
 ### Performance budget
 

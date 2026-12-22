@@ -70,6 +70,6 @@ export interface EngineEvent {
   outcome?: 'victory' | 'defeat';
   /** For `cardPlayed`: the card's personal slot, if it has one. */
   slot?: CardSlot;
-  /** How it came about, where presentation needs to know: `volley` hits, a control status's `skip`. */
+  /** How it came about, where presentation needs to know: `volley` hits, a control status's `skip`, stacks that sought the `lowestHp` enemy. */
   via?: string;
 }

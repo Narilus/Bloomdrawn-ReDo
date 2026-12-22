@@ -15,4 +15,5 @@ export * from './ops/index.ts';
 export * from './phases.ts';
 export { formulaReads, stacksAreDamage } from './statuses.ts';
 export * from './preview.ts';
+export * from './forecast.ts';
 export * from './text.ts';

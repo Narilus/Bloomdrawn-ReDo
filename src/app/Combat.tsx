@@ -4,9 +4,11 @@ import {
   apply,
   characterOf,
   choicesOf,
+  forecast,
   GAUGE_MAX,
   previewCard,
   previewUltimate,
+  seekTarget,
   startCombat,
   type CombatSetup,
   type CombatState,
@@ -236,6 +238,18 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
     return previewCard(state, command, registry) ?? [];
   }, [readied, state, ultimateFor, aimedAt]);
 
+  // What the readied card, or the ultimate whose panel is open, will set off: Pursuits, executions, Threads spent.
+  const coming = useMemo(() => {
+    if (ultimateFor) return forecast(state, { type: 'fireUltimate', member: ultimateFor, ...(aimedAt ? { target: aimedAt } : {}) }, registry);
+    return readied ? forecast(state, { type: 'playCard', card: readied.card, ...(readied.target ? { target: readied.target } : {}) }, registry) : undefined;
+  }, [readied, state, ultimateFor, aimedAt]);
+  // Where a Pursuit would land as things stand, following the bars as hits land. With one enemy left there is nothing to tell apart,
+  // and a play that has Pursuits of its own marks where those go instead.
+  const sought = useMemo(() => {
+    const living = state.enemies.filter((e) => (shown ? (shown.enemies.find((v) => v.id === e.id)?.hp ?? 0) : e.hp) > 0);
+    return living.length > 1 && !coming?.seeks.length ? seekTarget(state, registry, shown) : undefined;
+  }, [state, shown, coming]);
+
   // Combat start's own events (a Choir Bell volley) play once, when the field is first up, after a short lead-in.
   const openingPending = useRef(true);
   const onReady = useCallback(
@@ -256,9 +270,9 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
       <Portraits state={state} choosing={ultimateFor !== null} onUltimate={(m) => !busy && !picking && setUltimateFor(m)} />
       <DomainCounters state={state} />
       <RelicBar relics={state.relics.map((r) => r.relic)} />
-      <PartyBar state={state} vitals={shown} previews={previews} />
+      <PartyBar state={state} vitals={shown} previews={previews} coming={coming} />
       {state.enemies.map((enemy) => (
-        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id || aimedAt === enemy.id} targetable={ultimateTargets.includes(enemy.id)} previews={previews} />
+        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id || aimedAt === enemy.id} targetable={ultimateTargets.includes(enemy.id)} previews={previews} coming={coming} sought={sought?.target === enemy.id ? sought.status : undefined} />
       ))}
       <div className="mana" aria-label="Mana">
         <strong>{state.mana}</strong>
