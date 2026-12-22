@@ -365,6 +365,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Sabina joins the game (owner, 20 Dec): feel check passed; she is on the character banner and her Votive Heart on the weapon banner.
 - Sabina's card art and icon kept as chosen (owner, 21 Dec), though they depart from the subjects in his kit note.
 - Aranea's battle sprite is option 16 (owner, 22 Dec): eight spider limbs rather than the kit note's four (his trial, 21 Dec), a larger bust, 09's high bun and fringe on 12's figure. The feet rule is stance-based: the nearer foot shows its outer edge, never a fixed left/right (21 Dec).
+- Aranea's portrait (owner, 22 Dec): option 02. The sequence-aware lab player is enough for now (no stronger planner); her Spindle icon and card art are the builder's to choose, as for Sabina.
 
 ## Open
 - None. New questions are added here as they come up.
