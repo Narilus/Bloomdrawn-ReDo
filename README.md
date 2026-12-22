@@ -42,7 +42,7 @@ Bloomdrawn has no real-money purchases of any kind, and nothing in it exists to 
 
 ## Download and play
 
-Builds for Windows and Linux are on the [Releases](https://github.com/Narilus/Bloomdrawn-ReDo/releases) page.
+Builds for Windows and Linux are on the [Releases](https://github.com/Narilus/Bloomdrawn-ReDo/releases) page. The [changelog](CHANGELOG.md) lists what each version adds and fixes.
 
 - **Windows:** a portable `.exe` with no installer. It isn't code-signed, so SmartScreen will warn you: choose **More info**, then **Run anyway**.
 - **Linux:** an AppImage. Make it executable (`chmod +x`) and run it.
