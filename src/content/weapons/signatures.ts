@@ -3,6 +3,7 @@ import { pct, REINFORCE_PER_STEP, weapon } from '../define.ts';
 import { bleed } from '../statuses/bleed.ts';
 import { danceOfBells } from '../statuses/dance.ts';
 import { RITE_BONUS, sacrifice } from '../statuses/sacrifice.ts';
+import { freePursuit } from '../statuses/verdict.ts';
 import { vulnerable } from '../statuses/vulnerable.ts';
 import { weak } from '../statuses/weak.ts';
 
@@ -204,5 +205,24 @@ export const votiveHeart = weapon({
       { on: 'combatStart', do: [gainResource(RITE_BONUS, Math.round(250 * p))] },
       { on: 'turnEnd', do: [repeat(3, [applyStatus(sacrifice, mul(0.25, stat('attack')), 'fewestStacks')])] },
     ],
+  }),
+});
+
+// Aranea's (owner-approved 20 Dec; docs/notes/aranea-kit.md).
+// The wielder's first Strike and first Defense each turn perform a Pursuit without spending a Thread,
+// with 20% more Final Verdict (+0; 30% at +5). With Aranea wielding it her Thread bonus applies too;
+// another wielder's Pursuits use her own Attack and only this bonus.
+const spindlePursuit = (slot: 'strike' | 'defense', p: number) => ({
+  on: 'cardPlayed' as const, filter: { source: 'self' as const, slots: [slot] }, once: 'turn' as const, do: freePursuit(1 + 0.2 * p),
+});
+
+export const spindle = weapon({
+  id: 'weapon.spindle', name: "Aranea's Spindle", rarity: 'ssr', signature: 'aranea',
+  main: { stat: 'attack', amount: 30 },
+  effect: (p) => ({
+    text:
+      'The first time each turn the wielder plays Strike, and the first time she plays Defense, perform Pursuit: Sever the Thread without spending a Thread, ' +
+      `inflicting ${pct(20 * p)}% more Final Verdict.`,
+    triggers: [spindlePursuit('strike', p), spindlePursuit('defense', p)],
   }),
 });

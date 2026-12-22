@@ -155,7 +155,7 @@ export function sabina(): Party[] {
 }
 
 /**
- * Aranea measured (docs/notes/aranea-kit.md, staged in src/content/upcoming/): Pure Spirit with Lian
+ * Aranea measured (docs/notes/aranea-kit.md): Pure Spirit with Lian
  * and with Aranea as the fourth, then Spirit's pair with each of the other Domains' six as the fourth,
  * first with the Domain's healer as the third and then with Aranea. Her teams are played twice, by the
  * simple player and by the sequence-aware one (tools/lab/play.ts, lookahead), as her note asks.

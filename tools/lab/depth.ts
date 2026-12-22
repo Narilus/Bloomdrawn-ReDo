@@ -17,7 +17,7 @@
 //   At the ascension gates (10, 20, 30) the Average build is also played before that ascension.
 // Parts: `--only fit`, `--only encounters` or `--only rewards`; `--depths 1,10,41` picks the depths.
 // `--quartet` measures the quartet kits' teams in place of the usual ones (with `--only encounters`), `--sabina` Sabina's, and `--aranea`
-// Aranea's (staged; the upcoming kits join the registry).
+// Aranea's.
 import { parseArgs } from 'node:util';
 import { ENEMY_STEPS, statsAt, withDupes, type EnemyDef, type Registry } from '../../src/engine/index.ts';
 import { M3_EXPEDITION } from '../../src/game/expedition.ts';
@@ -68,7 +68,7 @@ const STRONG = STRONG_BUILD.parties;
 const TIERS = { normal: { window: 3 }, elite: { window: 6 }, boss: { window: 12 } } as const;
 const TIER_LIST = Object.keys(TIERS) as Tier[];
 
-const content = withScale(await loadRegistry({ upcoming: values.aranea }), values.scale);
+const content = withScale(await loadRegistry(), values.scale);
 // A dummy nothing can kill, so long windows at high levels count every hit.
 const registry: Registry = { ...content, enemies: { ...content.enemies, 'enemy.practice-dummy': { ...content.enemies['enemy.practice-dummy']!, hp: 1e9 } } };
 

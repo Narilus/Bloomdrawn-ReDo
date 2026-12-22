@@ -3,13 +3,12 @@ import { apply, characterOf, forecast, seekTarget, startCombat, statusGauges, ty
 import { CHARACTER_BANNER, WEAPON_BANNER } from '../banners.ts';
 import { registry as gameRegistry } from '../registry.ts';
 import { withoutCrit } from '../testing/scenario.ts';
-import { upcomingRegistry } from '../testing/upcoming.ts';
 
-// Aranea, the Last Thread (owner-approved 20 Dec; docs/notes/aranea-kit.md), staged in
-// content/upcoming/ until her art is picked. Numbers below are the note's placeholders and its worked
+// Aranea, the Last Thread (owner-approved 20 Dec; docs/notes/aranea-kit.md), joined 22 Dec
+// after her art picks and the owner's feel check. Numbers below are the note's placeholders and its worked
 // examples. Level 1: 50 HP, 12 Attack, 12 Defense. A Pursuit is 6 × 12 = 72 Final Verdict before Threads.
 
-const registry = withoutCrit(upcomingRegistry);
+const registry = withoutCrit(gameRegistry);
 const DUMMY = 'enemy.training-dummy';
 const SPINDLE = 'weapon.spindle';
 const FV = 'status.final-verdict';
@@ -71,14 +70,12 @@ const has = (state: CombatState, status: string) => state.party.statuses.some((s
 const verdicts = (events: EngineEvent[]) => events.filter((e) => e.type === 'statusApplied' && e.status === FV).map((e) => e.amount);
 const strands = (state: CombatState) => state.piles.hand.filter((c) => c.card === 'aranea.guiding-strand').length;
 
-describe('Aranea is staged, not in the game', () => {
-  it('with her stats and signature in the staging registry only', () => {
-    expect(upcomingRegistry.characters['aranea']).toMatchObject({ domain: 'spirit', role: 'hybrid', stats: { hp: 50, attack: 12, defense: 12 } });
-    expect(upcomingRegistry.weapons[SPINDLE]).toMatchObject({ signature: 'aranea', rarity: 'ssr', main: { stat: 'attack', amount: 30 } });
-    expect(gameRegistry.characters['aranea']).toBeUndefined();
-    expect(gameRegistry.weapons[SPINDLE]).toBeUndefined();
-    expect(CHARACTER_BANNER.pool).not.toContain('aranea');
-    expect(WEAPON_BANNER.pool).not.toContain(SPINDLE);
+describe('Aranea is in the game', () => {
+  it('with her stats, on the character banner, and her signature on the weapon banner', () => {
+    expect(gameRegistry.characters['aranea']).toMatchObject({ domain: 'spirit', role: 'hybrid', stats: { hp: 50, attack: 12, defense: 12 } });
+    expect(gameRegistry.weapons[SPINDLE]).toMatchObject({ signature: 'aranea', rarity: 'ssr', main: { stat: 'attack', amount: 30 } });
+    expect(CHARACTER_BANNER.pool).toContain('aranea');
+    expect(WEAPON_BANNER.pool).toContain(SPINDLE);
   });
 });
 

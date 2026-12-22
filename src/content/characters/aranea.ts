@@ -1,6 +1,6 @@
 import { add, applyStatus, createCard, damage, draw, gainResource, gainShield, gte, loseHp, min, mul, percentOf, reduceStacks, repeat, resource, stacks, stat, transcend, when, type CardDef, type UltimateDef } from '../../engine/index.ts';
 import { card, character, p2, variant } from '../define.ts';
-import { finalVerdict, freePursuit, loomBound, loomClosed, loomSet, pursuit, THREAD_CAP, threads, threadsSpared } from './verdict.ts';
+import { finalVerdict, freePursuit, loomBound, loomClosed, loomSet, pursuit, THREAD_CAP, threads, threadsSpared } from '../statuses/verdict.ts';
 
 // Spirit's Final Verdict Hybrid (owner-approved 20 Dec; docs/notes/aranea-kit.md): her Ritual writes
 // Final Verdict onto every enemy, Guiding Strands buy Threads with the party's HP, and her Pursuits

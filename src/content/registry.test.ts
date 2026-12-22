@@ -19,14 +19,14 @@ const errorsFor = (extra: Record<string, unknown>) =>
 
 describe('content registry', () => {
   it('the shipped content validates', () => {
-    // The starter four, the banner four (M5.2), the survival kits (13 Dec), the Flesh battery (19 Dec), the quartet kits and Sabina (20 Dec).
-    expect(Object.keys(registry.characters).sort()).toEqual(['agathe', 'anthe', 'beatrix', 'faustina', 'hester', 'isadora', 'kibane', 'leonora', 'lian', 'maelia', 'marguerite', 'naftita', 'ottilie', 'perpetua', 'sabina', 'virelle', 'yue']);
+    // The starter four, the banner four (M5.2), the survival kits (13 Dec), the Flesh battery (19 Dec), the quartet kits and Sabina (20 Dec), and Aranea (22 Dec).
+    expect(Object.keys(registry.characters).sort()).toEqual(['agathe', 'anthe', 'aranea', 'beatrix', 'faustina', 'hester', 'isadora', 'kibane', 'leonora', 'lian', 'maelia', 'marguerite', 'naftita', 'ottilie', 'perpetua', 'sabina', 'virelle', 'yue']);
     expect(registry.enemies['enemy.training-dummy']).toBeDefined();
     expect(Object.keys(registry.domains).sort()).toEqual(['flesh', 'rapture', 'spirit', 'unbound']);
   });
 
   it('the character banner pools the banner four and the survival kits, never a starter, and every item it gives has a name', () => {
-    expect([...CHARACTER_BANNER.pool].sort()).toEqual(['beatrix', 'faustina', 'hester', 'isadora', 'kibane', 'lian', 'marguerite', 'naftita', 'ottilie', 'perpetua', 'sabina', 'virelle', 'yue']);
+    expect([...CHARACTER_BANNER.pool].sort()).toEqual(['aranea', 'beatrix', 'faustina', 'hester', 'isadora', 'kibane', 'lian', 'marguerite', 'naftita', 'ottilie', 'perpetua', 'sabina', 'virelle', 'yue']);
     expect(CHARACTER_BANNER.pool.filter((id) => !registry.characters[id] || STARTERS.includes(id))).toEqual([]);
     expect(Object.values(registry.domains).filter((d) => !d.material || !ITEM_NAMES[d.material])).toEqual([]);
     expect([...Object.keys(CHARACTER_BANNER.r.items), 'pollen'].filter((item) => !ITEM_NAMES[item])).toEqual([]);

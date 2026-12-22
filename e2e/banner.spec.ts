@@ -31,7 +31,7 @@ test('chooses a Focus, pulls once and ten times, and sees the results and the hi
 
   await page.getByRole('button', { name: 'Switch' }).click();
   // The banner four, the survival kits (13 Dec), the Flesh battery (19 Dec) and the quartet kits (20 Dec).
-  await expect(dialog(page, 'Choose a Focus').locator('.roster-tile')).toHaveCount(13);
+  await expect(dialog(page, 'Choose a Focus').locator('.roster-tile')).toHaveCount(14);
   await page.screenshot({ path: 'test-results/screenshots/banner-switch.png' });
   await page.getByRole('button', { name: 'Kibane', exact: true }).click();
   await expect(dialog(page, 'Choose a Focus')).toHaveCount(0);
@@ -108,8 +108,8 @@ test('the Focus menu narrows by Domain, and a character is inspected before she 
   const menu = dialog(page, 'Choose a Focus');
   const domains = menu.getByRole('group', { name: 'Domain' });
   await domains.getByRole('button', { name: 'Spirit' }).click();
-  // The pool's Spirit three: the starters never enter it.
-  await expect(menu.locator('.roster-tile')).toHaveCount(3);
+  // The pool's Spirit four (Aranea joined 22 Dec): the starters never enter it.
+  await expect(menu.locator('.roster-tile')).toHaveCount(4);
   await expect(menu.getByRole('button', { name: 'Kibane', exact: true })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Virelle', exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/screenshots/banner-switch-spirit.png' });
@@ -125,11 +125,13 @@ test('the Focus menu narrows by Domain, and a character is inspected before she 
   await page.screenshot({ path: 'test-results/screenshots/banner-inspect-kit.png' });
   await lian.getByRole('tab', { name: 'Potential' }).click();
   await expect(lian.getByRole('list', { name: 'Potential' }).locator('li')).toHaveCount(5);
-  // The arrows step through the narrowed pool only, and Back returns to the menu as it was.
+  // The arrows step through the narrowed pool only, round from its last to its first, and Back returns to the menu as it was.
+  await lian.getByRole('button', { name: 'Next character' }).click();
+  await expect(lian.locator('.character-header h2')).toContainText('Aranea');
   await lian.getByRole('button', { name: 'Next character' }).click();
   await expect(lian.locator('.character-header h2')).toContainText('Kibane');
   await lian.getByRole('button', { name: 'Back' }).click();
-  await expect(menu.locator('.roster-tile')).toHaveCount(3);
+  await expect(menu.locator('.roster-tile')).toHaveCount(4);
 
   // A right-click inspects too, and Make Focus chooses her.
   await menu.getByRole('button', { name: 'Yue', exact: true }).click({ button: 'right' });
@@ -151,7 +153,7 @@ test('on the weapon banner, Inspect shows the signature weapon first, then its w
   const menu = dialog(page, 'Choose a Focus');
   await menu.getByRole('group', { name: 'Domain' }).getByRole('button', { name: 'Spirit' }).click();
   // Every Spirit signature, the starter's included.
-  await expect(menu.locator('.weapon-tile')).toHaveCount(4);
+  await expect(menu.locator('.weapon-tile')).toHaveCount(5);
   await menu.getByRole('button', { name: "Inspect Lian's Foundation Stele and Lian" }).click();
   await expect(page.getByRole('tab', { name: 'Weapon' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.character-panel .weapon-card h3')).toContainText("Lian's Foundation Stele");

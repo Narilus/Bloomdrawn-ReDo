@@ -77,7 +77,7 @@ const LINGER = values.linger as BloomStage;
 const BLOCKS = !values.plain;
 /** A fight still going after this many turns counts as lost. */
 const MAX_TURNS = 40;
-const registry: Registry = withScale(await loadRegistry({ upcoming: values.aranea }), values.scale);
+const registry: Registry = withScale(await loadRegistry(), values.scale);
 const BUILDS = [AVERAGE, STRONG].map((b) =>
   values.aranea
     ? { ...b, parties: aranea() }
