@@ -39,7 +39,7 @@ export type ApplyResult =
   | { ok: true; state: CombatState; events: EngineEvent[]; vitals: Vitals[] }
   | { ok: false; reason: string; state: CombatState };
 
-/** A card the run has gained. `owner` is the character who plays it; without one, the front member does (Symptoms). */
+/** A card the run has gained. `owner` is the character who plays it; without one, the front member does (Symptoms and Curses). */
 export interface RunCard {
   card: string;
   owner?: string;

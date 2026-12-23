@@ -61,6 +61,7 @@ describe('generating a board', () => {
     bands: [{ fight: ['f'], elite: [], boss: ['b'] }],
     events: [],
     symptoms: [],
+    curses: [],
   };
 
   it('is the same board for the same seed, and starts at the entrance', () => {
@@ -107,7 +108,7 @@ describe('pools by depth band', () => {
       middle: { id: 'middle', place: 'route', rows: ['E F . X'] },
       end: { id: 'end', place: 'end', rows: ['E . B'] },
     };
-    const def: LabyrinthDef = { route: [['start'], ['middle'], ['end']], sides: [], bands, events: [], symptoms: [] };
+    const def: LabyrinthDef = { route: [['start'], ['middle'], ['end']], sides: [], bands, events: [], symptoms: [], curses: [] };
     const contents = (depth: number) => Object.values(generateBoard(7, def, motifs, depth).tiles).flatMap((t) => (t.content ? [t.content] : []));
     expect(contents(1).sort()).toEqual(['b1', 'f1']);
     expect(contents(25).every((id) => /[23]$/.test(id))).toBe(true);

@@ -8,7 +8,10 @@ import {
   cannotBuy,
   cannotMend,
   cannotChoose,
+  cannotPurge,
+  cannotRemove,
   cannotRest,
+  cannotVigil,
   chooseBloom,
   chooseEvent,
   chooseExpeditionCard,
@@ -17,13 +20,18 @@ import {
   EXPEDITION_STREAMS,
   runCardText,
   closeOutcome,
+  cursesInDeck,
   describeChoice,
+  eligibleDeckIndices,
   eventHere,
   onBloomNode,
+  purge,
+  removeCard,
   shopHere,
   rest,
-  symptomText,
+  ownerlessCardText,
   takeSymptom,
+  vigil,
   expeditionFight,
   expeditionMaxHp,
   finishExpeditionFight,
@@ -191,6 +199,7 @@ describe('Shops', () => {
       ['cursed', 30],
     ]);
     expect(shop.mend).toEqual({ price: 40, percent: 25 });
+    expect(shop.remove).toEqual({ price: 45 });
   });
 
   it('keeps its stock across visits, so leaving and coming back never rerolls it', () => {
@@ -203,12 +212,12 @@ describe('Shops', () => {
   it('is seeded, and never stocks a relic already owned or on sale in another Shop', () => {
     const owner = { ...on({ kind: 'entrance' }, SHOP), relics: ['relic.brass-thimble'] };
     expect(enter(owner).shops['1,0']).toEqual(enter(structuredClone(owner)).shops['1,0']);
-    expect(enter(owner).shops['1,0']!.relics.map((r) => r.relic)).toContain('relic.seed-packet');
-    const second = { ...on({ kind: 'entrance' }, SHOP), relics: owner.relics, shops: enter(owner).shops };
-    second.shops = { '9,9': second.shops['1,0']! };
+    const first = enter(owner).shops['1,0']!;
+    expect(first.relics.map((r) => r.relic)).not.toContain('relic.brass-thimble');
+    const second = { ...on({ kind: 'entrance' }, SHOP), relics: owner.relics, shops: { '9,9': first } };
     const stocked = enter(second).shops['1,0']!;
-    // The only cursed relic and the last common are on sale elsewhere: those tiers stay empty here.
-    expect(stocked.relics.map((r) => tierOf(r.relic))).toEqual(['uncommon', 'rare']);
+    expect(stocked.relics.map((r) => tierOf(r.relic))).toEqual(['common', 'uncommon', 'rare', 'cursed']);
+    expect(stocked.relics.filter((r) => owner.relics.includes(r.relic) || first.relics.some((f) => f.relic === r.relic))).toEqual([]);
   });
 
   it('buying spends Obols, adds the relic for the rest of the run, and sells it out', () => {
@@ -231,6 +240,41 @@ describe('Shops', () => {
     expect(mend({ ...hurt, hp: max - 5 }, registry).hp).toBe(max);
     expect(cannotMend({ ...hurt, obols: 39 }, registry)).toBe('Not enough Obols.');
   });
+
+  it('removes one deck card for 45 Obols once per Shop: any entry but Symptoms, no clock tick, and an old save counts it unused', () => {
+    const base = {
+      ...enter(on({ kind: 'entrance' }, SHOP)),
+      obols: 100,
+      deck: [
+        { card: 'maelia.nursing-bud', owner: 'maelia' },
+        { card: 'symptom.grafted-hand' },
+        { card: 'curse.hollow-ache' },
+        { card: 'flesh.grafting-knife', owner: 'maelia' },
+      ],
+    };
+    expect(eligibleDeckIndices(base, registry)).toEqual([0, 2, 3]);
+    expect(cannotRemove({ ...base, obols: 44 }, M3_EXPEDITION, registry)).toBe('Not enough Obols.');
+    expect(cannotRemove(leaveTile(base), M3_EXPEDITION, registry)).toBe('There is no Shop here.');
+    const removed = removeCard(base, 2, M3_EXPEDITION, registry);
+    expect(removed.deck).toEqual([
+      { card: 'maelia.nursing-bud', owner: 'maelia' },
+      { card: 'symptom.grafted-hand' },
+      { card: 'flesh.grafting-knife', owner: 'maelia' },
+    ]);
+    expect([removed.obols, removed.clock, removed.phase, removed.board.tiles['1,0']!.kind]).toEqual([55, 0, 'tile', 'shop']);
+    expect(removed.shops['1,0']!.remove).toEqual({ price: 45, used: true });
+    expect(cannotRemove(removed, M3_EXPEDITION, registry)).toBe('Already used here.');
+    expect(() => removeCard(base, 1, M3_EXPEDITION, registry)).toThrow('No card to remove there.');
+    expect(cannotRemove({ ...base, deck: [{ card: 'symptom.grafted-hand' }] }, M3_EXPEDITION, registry)).toBe('No card to remove.');
+    // An old save's stock has no remove service: it counts as unused, at the definition's price.
+    const old = structuredClone(base);
+    delete old.shops['1,0']!.remove;
+    expect(cannotRemove(old, M3_EXPEDITION, registry)).toBeUndefined();
+    const text = encodeSave(RUN_SAVE, { id: 'run', seed: 1, exp: old }, CONTENT_VERSION);
+    expect(cannotRemove(decodeSave(RUN_SAVE, text, CONTENT_VERSION).data.exp, M3_EXPEDITION, registry)).toBeUndefined();
+    const oldRemoved = removeCard(old, 0, M3_EXPEDITION, registry);
+    expect([oldRemoved.obols, oldRemoved.shops['1,0']!.remove]).toEqual([55, { price: 45, used: true }]);
+  });
 });
 
 const MAX_HP = PARTY.reduce((sum, id) => sum + registry.characters[id]!.stats.hp, 0);
@@ -249,6 +293,30 @@ describe('Camps', () => {
     expect(cannotRest(camp, M3_EXPEDITION, registry)).toBe('The party is at full HP.');
     const later = go(go(leaveTile(camp), '2,0').at(-1)!, '1,0').at(-1)!;
     expect([later.phase, later.board.tiles['1,0']]).toEqual(['tile', CAMP]);
+  });
+
+  it('Purge removes one run-scoped Curse from the deck, ticks the clock and uses the Camp up', () => {
+    const camp = enter(on({ kind: 'entrance' }, CAMP));
+    expect(cannotPurge(camp, registry)).toBe('No Curse in the deck.');
+    const cursed = { ...camp, deck: [{ card: 'curse.hollow-ache' }, { card: 'symptom.grafted-hand' }, { card: 'curse.sapping-knot' }] };
+    expect(cursesInDeck(cursed, registry)).toEqual([{ index: 0, card: 'curse.hollow-ache' }, { index: 2, card: 'curse.sapping-knot' }]);
+    expect(cannotPurge({ ...cursed, phase: 'map' }, registry)).toBe('There is no Camp here.');
+    const purged = purge(cursed, 1, M3_EXPEDITION, registry);
+    expect([purged.deck, purged.clock, purged.phase, purged.board.tiles['1,0']]).toEqual([
+      [{ card: 'curse.hollow-ache' }, { card: 'symptom.grafted-hand' }],
+      1,
+      'map',
+      { kind: 'path' },
+    ]);
+    expect(() => purge(cursed, 2, M3_EXPEDITION, registry)).toThrow('No Curse to purge there.');
+  });
+
+  it('Vigil gives every member 25 ultimate charge, capped at 100, ticks the clock and uses the Camp up', () => {
+    const camp = { ...enter(on({ kind: 'entrance' }, CAMP)), gauges: [90, 100, 0, 80] };
+    expect(cannotVigil({ ...camp, gauges: [100, 100, 100, 100] })).toBe('Every ultimate is full.');
+    expect(cannotVigil({ ...camp, phase: 'map' })).toBe('There is no Camp here.');
+    const kept = vigil(camp, M3_EXPEDITION);
+    expect([kept.gauges, kept.clock, kept.phase, kept.board.tiles['1,0']]).toEqual([[100, 100, 25, 100], 1, 'map', { kind: 'path' }]);
   });
 });
 
@@ -555,10 +623,33 @@ describe("Symptoms and the run's deck", () => {
     expect(dealt.map((c) => c.owner)).toEqual(['m0']);
   });
 
+  it('a run Curse in the deck is dealt into a fight and owned by the front member, like a Symptom', () => {
+    const exp = { ...on({ kind: 'entrance' }, HOUND), deck: [{ card: 'curse.sapping-knot' }] };
+    const fight = expeditionFight(go(exp, '1,0').at(-1)!, registry);
+    const cards = startCombat(fight, registry).state.piles;
+    expect([...cards.draw, ...cards.hand].filter((c) => c.card === 'curse.sapping-knot').map((c) => c.owner)).toEqual(['m0']);
+  });
+
   it("the tile shows the card's text with the HP cost for the party as it stands", () => {
     const exp = { ...on({ kind: 'entrance' }), hp: 150 };
-    expect(symptomText(exp, 'symptom.fevered-pulse', registry)).toBe('Exhaust. Gain 2 Mana. The party loses 6 HP (4% of current).');
-    expect(symptomText(exp, 'symptom.sweet-rot', registry)).toBe("Deal 42 damage. Every enemy and the party gain 2 Poison (1% of the party's max HP).");
+    expect(ownerlessCardText(exp, 'symptom.fevered-pulse', registry)).toBe('Exhaust. Gain 2 Mana. The party loses 6 HP (4% of current).');
+    expect(ownerlessCardText(exp, 'symptom.sweet-rot', registry)).toBe("Deal 42 damage. Every enemy and the party gain 2 Poison (1% of the party's max HP).");
+  });
+
+  it("an ownerless Curse's text shows its numbers for the party as it stands", () => {
+    const exp = { ...on({ kind: 'entrance' }), hp: 150 };
+    expect(ownerlessCardText(exp, 'curse.hollow-ache', registry)).toBe(
+      'The party loses 4 HP (3% of current). If discarded from your hand unplayed, the party loses 9 HP (6% of current) instead.',
+    );
+    expect(ownerlessCardText(exp, 'curse.trembling-hand', registry)).toBe(
+      'The party gains 1 Weak. If discarded from your hand unplayed, the party gains 2 Weak instead.',
+    );
+    expect(ownerlessCardText(exp, 'curse.blood-bloom', registry)).toBe(
+      "The party gains 2 Bleed (1% of the party's max HP). If discarded from your hand unplayed, the party gains 4 Bleed (2% of the party's max HP) instead.",
+    );
+    expect(ownerlessCardText(exp, 'curse.sapping-knot', registry)).toBe(
+      'Take 2 Mana debt. If discarded from your hand unplayed, take 3 Mana debt instead.',
+    );
   });
 });
 
@@ -566,7 +657,9 @@ describe('Events', () => {
   const at = (content: string, extra: Partial<Expedition> = {}) => ({ ...enter(on({ kind: 'entrance' }, { kind: 'event', content })), ...extra });
   const choose = (exp: Expedition, i: number) => chooseEvent(exp, i, M3_EXPEDITION, registry);
   const lines = (exp: Expedition) => registry.events[exp.board.tiles[exp.board.at]!.content!]!.choices.map((c) => describeChoice(exp, c, registry));
-  const COMMONS = ['relic.brass-thimble', 'relic.seed-packet'];
+  const COMMONS = ['relic.brass-thimble', 'relic.seed-packet', 'relic.tallow-candle', 'relic.wandering-thread'];
+  const UNCOMMONS = ['relic.cracked-reliquary', 'relic.vigil-wax', 'relic.knotted-cord', 'relic.ashen-pin'];
+  const RARES = ['relic.midwifes-shears', 'relic.choir-bell', 'relic.thorned-crown', 'relic.beaded-abacus'];
 
   it('The Abandoned Survey Pack: 30 Obols, or a random Common relic for 10% of current HP', () => {
     const pack = at('event.survey-pack', { hp: 150 });
@@ -597,14 +690,14 @@ describe('Events', () => {
     expect([healed.hp, healed.outcome]).toEqual([100 + Math.floor(MAX_HP * 0.15), { event: 'event.kneeling-gardener', hp: Math.floor(MAX_HP * 0.15), ticks: 1 }]);
     expect(choose({ ...gardener, hp: MAX_HP - 3 }, 0).hp).toBe(MAX_HP);
     const shears = choose(gardener, 1);
-    expect(['relic.cracked-reliquary', 'relic.vigil-wax']).toContain(shears.relics[0]);
+    expect(UNCOMMONS).toContain(shears.relics[0]);
     expect([shears.clock, shears.outcome!.ticks]).toEqual([2, 2]);
   });
 
   it('The Seed Vault: 40 Obols for a random Rare relic, or leave', () => {
     const vault = at('event.seed-vault', { obols: 50 });
     const paid = choose(vault, 0);
-    expect(['relic.midwifes-shears', 'relic.choir-bell']).toContain(paid.relics[0]);
+    expect(RARES).toContain(paid.relics[0]);
     expect([paid.obols, paid.outcome!.obols]).toEqual([10, -40]);
     expect(cannotChoose({ ...vault, obols: 39 }, 0, M3_EXPEDITION, registry)).toBe('Not enough Obols.');
     expect(() => choose({ ...vault, obols: 39 }, 0)).toThrow('Not enough Obols.');
@@ -616,6 +709,100 @@ describe('Events', () => {
     const censer = at('event.censer');
     expect(at('event.censer').board.tiles['1,0']!.card).toBe(censer.board.tiles['1,0']!.card);
     expect(at('event.survey-pack').board.tiles['1,0']!.card).toBeUndefined();
+  });
+
+  it('The Gilded Wound: a random Rare relic and the Curse it shows, or 45 Obols', () => {
+    const wound = at('event.gilded-wound');
+    const curse = wound.board.tiles['1,0']!.curse!;
+    expect(M3_EXPEDITION.board.curses).toContain(curse);
+    expect(registry.cards[curse]!.curse).toBe('run');
+    expect(lines(wound)).toEqual([
+      ['Gain a random Rare relic.', `Take the Curse ${registry.cards[curse]!.name}.`],
+      ['Gain 45 Obols.'],
+    ]);
+    const broke = choose(wound, 0);
+    expect(RARES).toContain(broke.relics[0]);
+    expect([broke.deck, broke.outcome]).toEqual([[{ card: curse }], { event: 'event.gilded-wound', relic: broke.relics[0], card: curse, ticks: 1 }]);
+    const dust = choose(wound, 1);
+    expect([dust.obols, dust.outcome]).toEqual([45, { event: 'event.gilded-wound', obols: 45, ticks: 1 }]);
+  });
+
+  it("The Kind Nurse: heal 30% and the Curse it shows, pay 35 Obols for an Uncommon relic, or decline", () => {
+    const nurse = at('event.kind-nurse', { hp: 100, obols: 50 });
+    const curse = nurse.board.tiles['1,0']!.curse!;
+    const healed = Math.floor(MAX_HP * 0.3);
+    expect(lines(nurse)).toEqual([
+      [`Heal ${healed} HP (30% of max).`, `Take the Curse ${registry.cards[curse]!.name}.`],
+      ['Pay 35 Obols.', 'Gain a random Uncommon relic.'],
+      ['Nothing happens.'],
+    ]);
+    const drank = choose(nurse, 0);
+    expect([drank.hp, drank.deck, drank.outcome]).toEqual([100 + healed, [{ card: curse }], { event: 'event.kind-nurse', hp: healed, card: curse, ticks: 1 }]);
+    const boxed = choose(nurse, 1);
+    expect(UNCOMMONS).toContain(boxed.relics[0]);
+    expect([boxed.obols, boxed.outcome!.obols]).toEqual([15, -35]);
+    expect(cannotChoose({ ...nurse, obols: 34 }, 1, M3_EXPEDITION, registry)).toBe('Not enough Obols.');
+    const declined = choose(nurse, 2);
+    expect([declined.hp, declined.obols, declined.relics, declined.deck, declined.clock]).toEqual([100, 50, [], [], 1]);
+  });
+
+  it("The Hound's Collar: 15 charge each, a random Common relic and 8% of current HP, or leave it", () => {
+    const collar = at('event.hounds-collar', { gauges: [0, 50, 90, 100], hp: 150 });
+    expect(lines(collar)).toEqual([
+      ['Every party member gains 15 ultimate charge.'],
+      ['Gain a random Common relic.', 'The party loses 12 HP (8% of current).'],
+      ['Nothing happens.'],
+    ]);
+    const charm = choose(collar, 0);
+    expect([charm.gauges, charm.outcome]).toEqual([[15, 65, 100, 100], { event: 'event.hounds-collar', charge: 15, ticks: 1 }]);
+    const taken = choose(collar, 1);
+    expect(COMMONS).toContain(taken.relics[0]);
+    expect([taken.hp, taken.outcome]).toEqual([138, { event: 'event.hounds-collar', relic: taken.relics[0], hp: -12, ticks: 1 }]);
+    const left = choose(collar, 2);
+    expect([left.hp, left.gauges, left.clock]).toEqual([150, [0, 50, 90, 100], 1]);
+  });
+
+  it('The Empty Shrine: 30 Obols, pay 15 Obols to heal 20%, or pass by', () => {
+    const shrine = at('event.empty-shrine', { hp: 100, obols: 20 });
+    const healed = Math.floor(MAX_HP * 0.2);
+    expect(lines(shrine)).toEqual([
+      ['Gain 30 Obols.'],
+      ['Pay 15 Obols.', `Heal ${healed} HP (20% of max).`],
+      ['Nothing happens.'],
+    ]);
+    expect(choose(shrine, 0).obols).toBe(50);
+    const coin = choose(shrine, 1);
+    expect([coin.obols, coin.hp, coin.outcome]).toEqual([5, 100 + healed, { event: 'event.empty-shrine', obols: -15, hp: healed, ticks: 1 }]);
+    expect(cannotChoose({ ...shrine, obols: 14 }, 1, M3_EXPEDITION, registry)).toBe('Not enough Obols.');
+    const passed = choose(shrine, 2);
+    expect([passed.obols, passed.hp, passed.clock]).toEqual([20, 100, 1]);
+  });
+
+  it("an Event's Curse is rolled on first entry from the seed and kept; only run-scoped Curses are rolled", () => {
+    const wound = at('event.gilded-wound');
+    expect(at('event.gilded-wound').board.tiles['1,0']!.curse).toBe(wound.board.tiles['1,0']!.curse);
+    expect(M3_EXPEDITION.board.curses).toEqual(['curse.hollow-ache', 'curse.trembling-hand', 'curse.blood-bloom', 'curse.sapping-knot']);
+    expect(M3_EXPEDITION.board.curses.every((id) => registry.cards[id]?.curse === 'run')).toBe(true);
+    expect(at('event.survey-pack').board.tiles['1,0']!.curse).toBeUndefined();
+    // A pool holding only a combat-scoped Curse rolls nothing, and the choice cannot be taken.
+    const def = { ...M3_EXPEDITION, board: { ...M3_EXPEDITION.board, curses: ['curse.gnawing-doubt'] } };
+    const fresh = { ...on({ kind: 'entrance' }, { kind: 'event', content: 'event.gilded-wound' }), rng: createStreams(1, EXPEDITION_STREAMS) };
+    const arrived = move(fresh, '1,0', def, registry)!.at(-1)!;
+    expect(arrived.board.tiles['1,0']!.curse).toBeUndefined();
+    expect(cannotChoose(arrived, 0, def, registry)).toBe('No Curse is left.');
+    expect(describeChoice(arrived, registry.events['event.gilded-wound']!.choices[0]!, registry)).toEqual(['Gain a random Rare relic.', 'Take a Curse.']);
+    // A tile whose Curse went missing, or names a card that is not a run-scoped Curse, cannot be chosen.
+    const missing = structuredClone(wound);
+    delete missing.board.tiles['1,0']!.curse;
+    expect(cannotChoose(missing, 0, M3_EXPEDITION, registry)).toBe('No Curse is left.');
+    expect(describeChoice(missing, registry.events['event.gilded-wound']!.choices[0]!, registry)).toEqual(['Gain a random Rare relic.', 'Take a Curse.']);
+    const wrongScope = structuredClone(wound);
+    wrongScope.board.tiles['1,0']!.curse = 'curse.gnawing-doubt';
+    expect(cannotChoose(wrongScope, 0, M3_EXPEDITION, registry)).toBe('No Curse is left.');
+    expect(describeChoice(wrongScope, registry.events['event.gilded-wound']!.choices[0]!, registry)).toEqual(['Gain a random Rare relic.', 'Take a Curse.']);
+    const gone = structuredClone(wound);
+    gone.board.tiles['1,0']!.curse = 'curse.gone';
+    expect(missingContent(gone, undefined, registry)).toBe('cards curse.gone');
   });
 });
 

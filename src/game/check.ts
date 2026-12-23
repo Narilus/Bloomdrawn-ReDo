@@ -16,6 +16,7 @@ export function missingContent(exp: Expedition, combat: CombatState | undefined,
   for (const tile of Object.values(exp.board.tiles)) {
     if (tile.content) wanted.push([tile.kind === 'event' ? 'events' : 'encounters', tile.content]);
     if (tile.card) wanted.push(['cards', tile.card]);
+    if (tile.curse) wanted.push(['cards', tile.curse]);
   }
   if (combat) {
     wanted.push(...combat.members.map((m) => ['characters', m.character] as [keyof Registry, string]));

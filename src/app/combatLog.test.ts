@@ -288,6 +288,26 @@ describe('combat log formatting', () => {
     expect(formatLog([], content)).toEqual([]);
   });
 
+  it('logs a combat-scoped Curse as inflicted by the enemy that added it', () => {
+    const base = withoutCrit(gameRegistry);
+    const content: Registry = {
+      ...base,
+      enemies: {
+        ...base.enemies,
+        'enemy.test-curser': {
+          id: 'enemy.test-curser', name: 'Test Curser', hp: 100,
+          intents: [{ id: 'hex', name: 'Hex', effects: [{ op: 'inflictCurse', card: 'curse.gnawing-doubt' }] }],
+        },
+      },
+    };
+    const opening = open(content, { enemies: ['enemy.test-curser'] });
+    const run = logRun(opening, content, [{ command: { type: 'endTurn' } }]);
+    const texts = textsOf(run.entries);
+    expect(texts).toContain('Test Curser uses Hex.');
+    expect(texts).toContain('Test Curser inflicts Gnawing Doubt.');
+    expect(run.state.piles.hand.some((c) => c.card === 'curse.gnawing-doubt' && c.owner === 'm0')).toBe(true);
+  });
+
   it('notes a capped trigger chain quietly', () => {
     const loop = Array.from({ length: 10 }, (_, i) => `test.loop${i}`);
     const opening = startCombat({ seed: 11, party: STARTERS, enemies: ['test.dummy'], relics: loop }, fixtureRegistry);

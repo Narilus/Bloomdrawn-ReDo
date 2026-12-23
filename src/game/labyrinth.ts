@@ -27,6 +27,8 @@ export interface LabyrinthDef {
   events: string[];
   /** Symptom cards for Symptom tiles, and for Events and Bloom nodes that offer one. */
   symptoms: string[];
+  /** Run-scoped Curse cards for Events that offer one. Only run-scoped Curses are rolled. */
+  curses: string[];
 }
 
 /** Encounters for each fight role; a pool is drawn without repeats while it lasts. */
@@ -284,6 +286,10 @@ export const M3_LABYRINTH: LabyrinthDef = {
       finale: 'encounter.open-hearted-queen',
     },
   ],
-  events: ['event.survey-pack', 'event.censer', 'event.kneeling-gardener', 'event.seed-vault'],
+  events: [
+    'event.survey-pack', 'event.censer', 'event.kneeling-gardener', 'event.seed-vault',
+    'event.gilded-wound', 'event.kind-nurse', 'event.hounds-collar', 'event.empty-shrine',
+  ],
   symptoms: ['symptom.fevered-pulse', 'symptom.sweet-rot', 'symptom.grafted-hand', 'symptom.pollen-lung'],
+  curses: ['curse.hollow-ache', 'curse.trembling-hand', 'curse.blood-bloom', 'curse.sapping-knot'],
 };

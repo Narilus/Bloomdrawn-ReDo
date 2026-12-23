@@ -48,15 +48,23 @@ function allCalls(calls: readonly unknown[]): OpCall[] {
   );
 }
 
-export type CardCategory = 'symptom' | 'transcend' | 'attack' | 'shield' | 'skill';
+/** A party card: no owner and no Domain (a Symptom or a Curse). */
+export const isOwnerlessCard = (def: CardDef): boolean => def.owner === undefined && def.domain === undefined;
+
+/** A Symptom: an ownerless party card that is not a Curse. */
+export const isSymptomCard = (def: CardDef): boolean => isOwnerlessCard(def) && def.curse === undefined;
+
+export type CardCategory = 'symptom' | 'curse' | 'transcend' | 'attack' | 'shield' | 'skill';
 
 /**
  * The card's broad category, shown under its title (DESIGN.md "Cards"; owner, 28 Nov). The party's
- * own cards are Symptoms and a Transcend card is a Transcend; otherwise a card that deals damage is
- * an Attack, one that gains Shield is a Shield, and any other is a Skill. No rule reads it.
+ * own cards are Symptoms and Curses, and a Transcend card is a Transcend; otherwise a card that
+ * deals damage is an Attack, one that gains Shield is a Shield, and any other is a Skill. No rule
+ * reads it.
  */
 export function cardCategory(def: CardDef): CardCategory {
-  if (def.owner === undefined && def.domain === undefined) return 'symptom';
+  if (def.curse !== undefined) return 'curse';
+  if (isOwnerlessCard(def)) return 'symptom';
   if (def.slot === 'transcend') return 'transcend';
   const values = allCalls(def.effects).flatMap((call) => Object.values(VALUE_OF[call.op] ?? {}));
   return values.includes('damage') ? 'attack' : values.includes('shield') ? 'shield' : 'skill';

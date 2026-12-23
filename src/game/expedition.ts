@@ -3,6 +3,7 @@ import {
   describeCard,
   formulaText,
   GAUGE_MAX,
+  isSymptomCard,
   nextInt,
   shareOf,
   showStats,
@@ -29,9 +30,10 @@ import { generateBoard, M3_LABYRINTH, poolsAt, type LabyrinthDef } from './labyr
 
 // A run through the Labyrinth (docs/notes/m3-labyrinth.md, m4-run.md): the party walks the board,
 // fights where it stops on a fight, and wins at the Boss. Party HP, ultimate gauges, relics and the
-// run's own deck (card rewards and Symptoms) carry from fight to fight. Won fights, Events and Camp rests tick the Bloom
-// clock (src/game/bloom.ts), which scales the enemies of later fights and, at Fruiting, sows Bloom
-// nodes. Won fights give Obols, spent at Shops. Pure and seeded, like the engine.
+// run's own deck (card rewards, Symptoms and run-scoped Curses) carry from fight to fight. Won
+// fights, Events and Camp services tick the Bloom clock (src/game/bloom.ts), which scales the enemies
+// of later fights and, at Fruiting, sows Bloom nodes. Won fights give Obols, spent at Shops. Pure
+// and seeded, like the engine.
 
 export const EXPEDITION_STREAMS = ['fights', 'rewards', 'bloom', 'shops', 'events', 'cards'] as const;
 type ExpeditionStream = (typeof EXPEDITION_STREAMS)[number];
@@ -68,15 +70,19 @@ export interface ExpeditionDef {
     prices: Record<RelicTier, number>;
     /** Heal a share of max HP, once per Shop. */
     mend: { price: number; percent: number };
+    /** Remove one card from the run deck, once per Shop. */
+    remove: { price: number };
   };
-  /** A Camp's Rest heals this share of max HP. */
-  camp: { percent: number };
+  /** A Camp's Rest heals this share of max HP; its Vigil charges every member's ultimate by this much. */
+  camp: { percent: number; vigilCharge: number };
 }
 
 /** One Shop's stock: rolled on first entry, then kept all run with its prices and what is sold. */
 export interface ShopStock {
   relics: { relic: string; price: number; sold?: true }[];
   mend: { price: number; percent: number; used?: true };
+  /** The card removal service; absent in saves from before it existed, which count it as unused. */
+  remove?: { price: number; used?: true };
 }
 
 /** What an Event or Bloom node choice did, for the panel shown before the map returns. */
@@ -88,7 +94,7 @@ export interface Outcome {
   /** Obols gained, or spent if negative. */
   obols?: number;
   relic?: string;
-  /** A Symptom card that joined the deck. */
+  /** A Symptom or Curse card that joined the deck. */
   card?: string;
   /** Ultimate charge each member gained. */
   charge?: number;
@@ -144,7 +150,7 @@ export interface Expedition {
   offered: string[];
   /** Cards on offer on the Victory panel, each with the member it would go to. */
   offeredCards: RunCard[];
-  /** The cards the run has gained (card rewards and Symptoms), dealt into every fight. */
+  /** The cards the run has gained (card rewards, Symptoms and run-scoped Curses), dealt into every fight. */
   deck: RunCard[];
   obols: number;
   /** Elite tiles beaten, for banking a lost or abandoned run. */
@@ -232,16 +238,27 @@ export function canMove(exp: Expedition): boolean {
   return exp.phase === 'tile' && (tile?.kind === 'shop' || tile?.kind === 'camp');
 }
 
-/** What stopping on the current tile means. A Shop entered for the first time rolls its stock, and an Event its Symptom card. */
+/** The run-scoped Curses an Event may roll: only cards marked run-scoped. */
+const runCurses = (def: ExpeditionDef, registry: Registry): string[] => def.board.curses.filter((id) => registry.cards[id]?.curse === 'run');
+
+/** What stopping on the current tile means. A Shop entered for the first time rolls its stock, and an Event its Symptom and Curse cards. */
 function arrive(exp: Expedition, def: ExpeditionDef, registry: Registry): void {
   const tile = exp.board.tiles[exp.board.at]!;
   if (!stopsOn(tile)) exp.phase = 'map';
   else if (tile.kind === 'fight' || tile.kind === 'elite' || tile.kind === 'boss') startFight(exp);
   else exp.phase = 'tile';
   if (tile.kind === 'shop') exp.shops[exp.board.at] ??= rollShop(exp, def, registry);
-  const offersCard = registry.events[tile.content ?? '']?.choices.some((c) => c.outcomes.some((o) => o.do === 'symptom'));
-  if (tile.kind === 'event' && offersCard && tile.card === undefined && def.board.symptoms.length > 0) {
-    tile.card = def.board.symptoms[nextInt(exp.rng, 'events', def.board.symptoms.length)]!;
+  if (tile.kind === 'event') {
+    const event = registry.events[tile.content ?? ''];
+    const offersSymptom = event?.choices.some((c) => c.outcomes.some((o) => o.do === 'symptom'));
+    const offersCurse = event?.choices.some((c) => c.outcomes.some((o) => o.do === 'curse'));
+    if (offersSymptom && tile.card === undefined && def.board.symptoms.length > 0) {
+      tile.card = def.board.symptoms[nextInt(exp.rng, 'events', def.board.symptoms.length)]!;
+    }
+    const curses = runCurses(def, registry);
+    if (offersCurse && tile.curse === undefined && curses.length > 0) {
+      tile.curse = curses[nextInt(exp.rng, 'events', curses.length)]!;
+    }
   }
 }
 
@@ -270,7 +287,7 @@ function rollShop(exp: Expedition, def: ExpeditionDef, registry: Registry): Shop
     if (pool.length === 0) return [];
     return [{ relic: pool[nextInt(exp.rng, 'shops', pool.length)]!, price: def.shop.prices[tier] }];
   });
-  return { relics, mend: { ...def.shop.mend } };
+  return { relics, mend: { ...def.shop.mend }, remove: { ...def.shop.remove } };
 }
 
 /**
@@ -461,6 +478,40 @@ export function mend(exp: Expedition, registry: Registry): Expedition {
   return next;
 }
 
+/** The Shop's card removal price: the stock's own, or the definition's for an old save without one. */
+const removePrice = (shop: ShopStock, def: ExpeditionDef): number => shop.remove?.price ?? def.shop.remove.price;
+
+/** The deck entries a Shop may remove: everything in the run deck except Symptoms (starter cards are not in it). */
+export function eligibleDeckIndices(exp: Expedition, registry: Registry): number[] {
+  return exp.deck.flatMap((c, index) => {
+    const card = registry.cards[c.card];
+    return card && !isSymptomCard(card) ? [index] : [];
+  });
+}
+
+/** Why a card can't be removed at this Shop now, or undefined if one can. */
+export function cannotRemove(exp: Expedition, def: ExpeditionDef, registry: Registry): string | undefined {
+  const shop = shopHere(exp);
+  if (!shop) return 'There is no Shop here.';
+  if (shop.remove?.used) return 'Already used here.';
+  if (eligibleDeckIndices(exp, registry).length === 0) return 'No card to remove.';
+  if (exp.obols < removePrice(shop, def)) return 'Not enough Obols.';
+  return undefined;
+}
+
+/** Removes one deck entry (an eligible index in `exp.deck`) for Obols, once per Shop; no clock tick and the Shop stays open. */
+export function removeCard(exp: Expedition, index: number, def: ExpeditionDef, registry: Registry): Expedition {
+  const reason = cannotRemove(exp, def, registry);
+  if (reason) throw new Error(reason);
+  if (!eligibleDeckIndices(exp, registry).includes(index)) throw new Error('No card to remove there.');
+  const next = structuredClone(exp);
+  const shop = next.shops[next.board.at]!;
+  next.deck.splice(index, 1);
+  next.obols -= removePrice(shop, def);
+  shop.remove = { price: removePrice(shop, def), used: true };
+  return next;
+}
+
 /** Steps back onto the map from a Shop or Camp, which stays for later. */
 export function leaveTile(exp: Expedition): Expedition {
   if (!canMove(exp) || exp.phase !== 'tile') throw new Error('There is nothing here to leave.');
@@ -492,6 +543,51 @@ export function rest(exp: Expedition, def: ExpeditionDef, registry: Registry): E
   return next;
 }
 
+/** The run-scoped Curses in the run's deck, with their deck indices, in deck order. */
+export function cursesInDeck(exp: Expedition, registry: Registry): { index: number; card: string }[] {
+  return exp.deck.flatMap((c, index) => (registry.cards[c.card]?.curse === 'run' ? [{ index, card: c.card }] : []));
+}
+
+/** Why the party can't Purge here now, or undefined if it can. */
+export function cannotPurge(exp: Expedition, registry: Registry): string | undefined {
+  if (exp.phase !== 'tile' || exp.board.tiles[exp.board.at]?.kind !== 'camp') return 'There is no Camp here.';
+  if (cursesInDeck(exp, registry).length === 0) return 'No Curse in the deck.';
+  return undefined;
+}
+
+/** Purges one run-scoped Curse (the given index into `cursesInDeck`) at the Camp: ticks the clock and uses the Camp up. */
+export function purge(exp: Expedition, index: number, def: ExpeditionDef, registry: Registry): Expedition {
+  const reason = cannotPurge(exp, registry);
+  if (reason) throw new Error(reason);
+  const curse = cursesInDeck(exp, registry)[index];
+  if (!curse) throw new Error('No Curse to purge there.');
+  const next = structuredClone(exp);
+  next.deck.splice(curse.index, 1);
+  next.board = resolveTile(next.board);
+  next.phase = 'map';
+  tick(next, def);
+  return next;
+}
+
+/** Why the party can't keep Vigil here now, or undefined if it can. */
+export function cannotVigil(exp: Expedition): string | undefined {
+  if (exp.phase !== 'tile' || exp.board.tiles[exp.board.at]?.kind !== 'camp') return 'There is no Camp here.';
+  if (exp.gauges.every((g) => g >= GAUGE_MAX)) return 'Every ultimate is full.';
+  return undefined;
+}
+
+/** Keeps Vigil at the Camp: every member gains ultimate charge, up to full; ticks the clock and uses the Camp up. */
+export function vigil(exp: Expedition, def: ExpeditionDef): Expedition {
+  const reason = cannotVigil(exp);
+  if (reason) throw new Error(reason);
+  const next = structuredClone(exp);
+  next.gauges = next.gauges.map((g) => Math.min(GAUGE_MAX, g + def.camp.vigilCharge));
+  next.board = resolveTile(next.board);
+  next.phase = 'map';
+  tick(next, def);
+  return next;
+}
+
 /** Takes the Symptom tile's card into the run's deck, which pays the toll: the tile is free to pass from then on. */
 export function takeSymptom(exp: Expedition): Expedition {
   const tile = exp.board.tiles[exp.board.at];
@@ -503,8 +599,8 @@ export function takeSymptom(exp: Expedition): Expedition {
   return next;
 }
 
-/** A Symptom card's text with its numbers for the party as it stands (HP costs are a share of HP). */
-export function symptomText(exp: Expedition, card: string, registry: Registry): string {
+/** An ownerless card's (Symptom's or Curse's) text with its numbers for the party as it stands (HP costs are a share of HP). */
+export function ownerlessCardText(exp: Expedition, card: string, registry: Registry): string {
   const def = registry.cards[card];
   if (!def) return card;
   const party = { hp: exp.hp ?? expeditionMaxHp(exp, registry), maxHp: expeditionMaxHp(exp, registry) };
@@ -524,12 +620,20 @@ export function eventHere(exp: Expedition, registry: Registry): EventDef | undef
 const relicsOf = (exp: Expedition, tier: RelicTier, def: ExpeditionDef, registry: Registry) =>
   def.relicPool.filter((id) => registry.relics[id]?.tier === tier && !exp.relics.includes(id));
 
+/** The run-scoped Curse the Event tile offers, if it names a valid one. */
+const eventCurse = (exp: Expedition, registry: Registry): string | undefined => {
+  const curse = exp.board.tiles[exp.board.at]?.curse;
+  return curse !== undefined && registry.cards[curse]?.curse === 'run' ? curse : undefined;
+};
+
 /** One line per outcome of an Event choice, with its numbers for the party as it stands. */
 export function describeChoice(exp: Expedition, choice: EventChoiceDef, registry: Registry): string[] {
   if (choice.outcomes.length === 0) return ['Nothing happens.'];
   const max = expeditionMaxHp(exp, registry);
   const hp = exp.hp ?? max;
-  const card = exp.board.tiles[exp.board.at]?.card;
+  const tile = exp.board.tiles[exp.board.at];
+  const card = tile?.card;
+  const curse = eventCurse(exp, registry);
   return choice.outcomes.map((o) => {
     switch (o.do) {
       case 'obols':
@@ -546,6 +650,8 @@ export function describeChoice(exp: Expedition, choice: EventChoiceDef, registry
         return `Every party member gains ${o.amount} ultimate charge.`;
       case 'symptom':
         return `Take the Symptom ${registry.cards[card ?? '']?.name ?? card}.`;
+      case 'curse':
+        return curse === undefined ? 'Take a Curse.' : `Take the Curse ${registry.cards[curse]?.name ?? curse}.`;
       case 'tick':
         return `The Bloom clock ticks ${o.count === 1 ? 'once' : `${o.count} times`} more.`;
     }
@@ -560,6 +666,7 @@ export function cannotChoose(exp: Expedition, index: number, def: ExpeditionDef,
     if (o.do === 'pay' && exp.obols < o.amount) return 'Not enough Obols.';
     if (o.do === 'relic' && relicsOf(exp, o.tier, def, registry).length === 0) return `No ${titleCase(o.tier)} relic is left.`;
     if (o.do === 'symptom' && exp.board.tiles[exp.board.at]?.card === undefined) return 'No Symptom is left.';
+    if (o.do === 'curse' && eventCurse(exp, registry) === undefined) return 'No Curse is left.';
   }
   return undefined;
 }
@@ -618,6 +725,14 @@ function applyOutcome(exp: Expedition, o: EventOutcome, out: Outcome, def: Exped
       out.card = exp.board.tiles[exp.board.at]!.card!;
       exp.deck.push({ card: out.card });
       break;
+    case 'curse': {
+      const curse = eventCurse(exp, registry);
+      if (curse !== undefined) {
+        out.card = curse;
+        exp.deck.push({ card: curse });
+      }
+      break;
+    }
     case 'tick':
       add('ticks', o.count);
       break;
@@ -699,6 +814,14 @@ export const M3_EXPEDITION: ExpeditionDef = {
     'relic.midwifes-shears',
     'relic.choir-bell',
     'relic.blooming-coin',
+    'relic.tallow-candle',
+    'relic.wandering-thread',
+    'relic.knotted-cord',
+    'relic.ashen-pin',
+    'relic.thorned-crown',
+    'relic.beaded-abacus',
+    'relic.red-thread',
+    'relic.overfilled-vial',
   ],
   offer: 3,
   // M4.1: every card reward, offered three at a time (docs/notes/m4-run.md).
@@ -736,6 +859,7 @@ export const M3_EXPEDITION: ExpeditionDef = {
   shop: {
     prices: { common: 50, uncommon: 80, rare: 120, cursed: 30 },
     mend: { price: 40, percent: 25 },
+    remove: { price: 45 },
   },
-  camp: { percent: 30 },
+  camp: { percent: 30, vigilCharge: 25 },
 };

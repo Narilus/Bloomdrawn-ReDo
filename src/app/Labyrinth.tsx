@@ -9,20 +9,27 @@ import {
   cannotBuy,
   cannotChoose,
   cannotMend,
+  cannotPurge,
+  cannotRemove,
   cannotRest,
+  cannotVigil,
   chooseBloom,
   chooseEvent,
   chooseExpeditionCard,
   chooseExpeditionRelic,
   closeOutcome,
+  cursesInDeck,
   describeChoice,
+  eligibleDeckIndices,
   eventHere,
   gambleStake,
   onBloomNode,
+  ownerlessCardText,
+  purge,
+  removeCard,
   rest,
   restHeal,
   runCardText,
-  symptomText,
   takeSymptom,
   expeditionFight,
   expeditionMaxHp,
@@ -35,6 +42,7 @@ import {
   shopHere,
   startExpedition,
   turnBack,
+  vigil,
   type Expedition,
   type ExpeditionDef,
   type Growth,
@@ -301,10 +309,23 @@ export function Banking({ banked, profile }: { banked: Banked; profile: Profile 
   );
 }
 
-/** The cards the run has gained, each listed once with its owner (or as a Symptom) and how many the deck holds. */
+/** The key a run deck groups its rows by: card and owner (ownerless cards together). */
+const deckKey = (c: RunCard) => `${c.card}|${c.owner ?? ''}`;
+
+/** A run card's owner label: the character, or Curse/Symptom from its definition. */
+function ownerLabel(c: RunCard): string | undefined {
+  if (c.owner) return registry.characters[c.owner]?.name;
+  return registry.cards[c.card]?.curse ? 'Curse' : 'Symptom';
+}
+
+/** A run card's live text for the map: its owner's numbers, or the party's for an ownerless card. */
+function mapCardText(exp: Expedition, c: RunCard): string {
+  return c.owner ? runCardText(c, registry, {}, exp) : ownerlessCardText(exp, c.card, registry);
+}
+
+/** The cards the run has gained, each listed once with its owner (or Curse/Symptom) and how many the deck holds. */
 function RunDeck({ exp }: { exp: Expedition }) {
-  const key = (c: RunCard) => `${c.card}|${c.owner ?? ''}`;
-  const rows = [...new Map(exp.deck.map((c) => [key(c), c])).values()];
+  const rows = [...new Map(exp.deck.map((c) => [deckKey(c), c])).values()];
   return (
     <div className="map-deck plaque" aria-label="Run deck">
       <div className="map-deck-head">
@@ -313,10 +334,10 @@ function RunDeck({ exp }: { exp: Expedition }) {
       </div>
       <ul>
         {rows.map((c) => (
-          <li key={key(c)} className={c.owner ? undefined : 'symptom'} title={c.owner ? runCardText(c, registry, {}, exp) : symptomText(exp, c.card, registry)}>
+          <li key={deckKey(c)} className={c.owner ? undefined : registry.cards[c.card]?.curse ? 'curse' : 'symptom'} title={mapCardText(exp, c)}>
             <span>{registry.cards[c.card]?.name ?? c.card}</span>
-            <span className="owner">{c.owner ? registry.characters[c.owner]?.name : 'Symptom'}</span>
-            <span className="count">×{exp.deck.filter((d) => key(d) === key(c)).length}</span>
+            <span className="owner">{ownerLabel(c)}</span>
+            <span className="count">×{exp.deck.filter((d) => deckKey(d) === deckKey(c)).length}</span>
           </li>
         ))}
       </ul>
@@ -427,10 +448,14 @@ function TilePanel({ exp, onChange }: { exp: Expedition; onChange: (exp: Expedit
         <div className="choices">
           {event.choices.map((choice, i) => {
             const why = cannotChoose(exp, i, DEF, registry);
+            const offersCurse = choice.outcomes.some((o) => o.do === 'curse');
+            const offersSymptom = choice.outcomes.some((o) => o.do === 'symptom');
             return (
               <button key={choice.label} className="choice" disabled={why !== undefined} title={why} onClick={() => onChange(chooseEvent(exp, i, DEF, registry))}>
                 <strong>{choice.label}</strong>
                 <span>{describeChoice(exp, choice, registry).join(' ')}</span>
+                {offersCurse && tile.curse && <OwnerlessFace exp={exp} card={tile.curse} />}
+                {offersSymptom && tile.card && <OwnerlessFace exp={exp} card={tile.card} />}
                 {why && <span className="why">{why}</span>}
               </button>
             );
@@ -461,7 +486,7 @@ function TilePanel({ exp, onChange }: { exp: Expedition; onChange: (exp: Expedit
           </button>
           <button className="choice" onClick={() => onChange(chooseBloom(exp, 'symptom', registry))}>
             <strong>Take the Symptom</strong>
-            {tile.card && <SymptomFace exp={exp} card={tile.card} />}
+            {tile.card && <OwnerlessFace exp={exp} card={tile.card} />}
           </button>
         </div>
       </div>
@@ -473,7 +498,7 @@ function TilePanel({ exp, onChange }: { exp: Expedition; onChange: (exp: Expedit
       <div className="tile-panel plaque" role="dialog" aria-label="Symptom">
         <h3>Symptom</h3>
         <p>Take its card to pass. It joins the deck for the rest of the run.</p>
-        <SymptomFace exp={exp} card={tile.card} />
+        <OwnerlessFace exp={exp} card={tile.card} />
         <div className="tile-actions">
           <button className="end-turn" onClick={() => onChange(takeSymptom(exp))}>
             Take it and pass
@@ -487,37 +512,62 @@ function TilePanel({ exp, onChange }: { exp: Expedition; onChange: (exp: Expedit
       </div>
     );
   }
-  if (tile.kind === 'camp') {
-    const why = cannotRest(exp, DEF, registry);
-    const heal = restHeal(exp, DEF, registry);
-    return (
-      <div className="tile-panel plaque" role="dialog" aria-label="Camp">
-        <h3>Camp</h3>
-        <p>
-          Rest: heal {DEF.camp.percent}% of max HP{heal > 0 ? ` (${heal} HP)` : ''}. Resting ticks the Bloom clock and uses the Camp up. Leave to keep it for later.
-        </p>
-        <div className="tile-actions">
-          <button className="end-turn" disabled={why !== undefined} title={why} onClick={() => onChange(rest(exp, DEF, registry))}>
-            Rest
-          </button>
-          <button className="ghost" onClick={() => onChange(leaveTile(exp))}>
-            Leave
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (tile.kind === 'camp') return <CampPanel exp={exp} onChange={onChange} />;
   return null;
 }
 
-/** A Symptom card as the map shows it, with its HP costs for the party as it stands. */
-function SymptomFace({ exp, card }: { exp: Expedition; card: string }) {
+/** A Camp: Rest, Purge or Vigil, one use, then path; leaving keeps it. */
+function CampPanel({ exp, onChange }: { exp: Expedition; onChange: (exp: Expedition) => void }) {
+  const [choosing, setChoosing] = useState(false);
+  const restWhy = cannotRest(exp, DEF, registry);
+  const purgeWhy = cannotPurge(exp, registry);
+  const vigilWhy = cannotVigil(exp);
+  const heal = restHeal(exp, DEF, registry);
+  const curses = cursesInDeck(exp, registry);
+  return (
+    <div className="tile-panel camp-panel plaque" role="dialog" aria-label="Camp">
+      <h3>Camp</h3>
+      <p>
+        Rest: heal {DEF.camp.percent}% of max HP{heal > 0 ? ` (${heal} HP)` : ''}. Purge: remove one Curse from the deck. Vigil: every member gains {DEF.camp.vigilCharge} ultimate charge. Any service ticks the Bloom clock and uses the Camp up. Leave to keep it for later.
+      </p>
+      <div className="tile-actions">
+        <button className="end-turn" disabled={restWhy !== undefined} title={restWhy} onClick={() => onChange(rest(exp, DEF, registry))}>
+          Rest
+        </button>
+        <button className="end-turn" disabled={purgeWhy !== undefined} title={purgeWhy} onClick={() => (curses.length > 1 ? setChoosing(true) : onChange(purge(exp, 0, DEF, registry)))}>
+          Purge
+        </button>
+        <button className="end-turn" disabled={vigilWhy !== undefined} title={vigilWhy} onClick={() => onChange(vigil(exp, DEF))}>
+          Vigil
+        </button>
+        <button className="ghost" onClick={() => onChange(leaveTile(exp))}>
+          Leave
+        </button>
+      </div>
+      {choosing && (
+        <div className="purge-list">
+          {curses.map((curse, i) => (
+            <button key={`${curse.card}|${i}`} className="choice" onClick={() => onChange(purge(exp, i, DEF, registry))}>
+              <OwnerlessFace exp={exp} card={curse.card} />
+            </button>
+          ))}
+          <button className="ghost" onClick={() => setChoosing(false)}>
+            Cancel
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A Symptom or Curse card as the map shows it, with its numbers for the party as it stands. */
+function OwnerlessFace({ exp, card }: { exp: Expedition; card: string }) {
   const def = registry.cards[card];
   return (
-    <div className="symptom-face">
+    <div className={`symptom-face${def?.curse ? ' curse' : ''}`}>
       <span className="symptom-cost">{def?.cost}</span>
       <strong>{def?.name ?? card}</strong>
-      <span>{symptomText(exp, card, registry)}</span>
+      <span>{ownerlessCardText(exp, card, registry)}</span>
     </div>
   );
 }
@@ -549,9 +599,12 @@ function OutcomePanel({ outcome, onClose }: { outcome: Outcome; onClose: () => v
   );
 }
 
-/** A Shop: one relic of each tier and Mend, at prices fixed all run. Nothing can be sold. */
+/** A Shop: one relic of each tier, Mend and card removal, at prices fixed all run. Nothing can be sold. */
 function ShopPanel({ exp, stock, onChange }: { exp: Expedition; stock: ShopStock; onChange: (exp: Expedition) => void }) {
+  const [removing, setRemoving] = useState(false);
   const mendWhy = cannotMend(exp, registry);
+  const removeWhy = cannotRemove(exp, DEF, registry);
+  const price = stock.remove?.price ?? DEF.shop.remove.price;
   return (
     <div className="tile-panel shop-panel plaque" role="dialog" aria-label="Shop">
       <h3>Shop</h3>
@@ -585,11 +638,47 @@ function ShopPanel({ exp, stock, onChange }: { exp: Expedition; stock: ShopStock
           {stock.mend.used ? 'Used' : `Mend · ${stock.mend.price}`}
         </button>
       </div>
+      <div className="shop-service">
+        <div>
+          <strong>Remove a card</strong>
+          <span className="muted"> Remove one card from the run deck. Once per Shop.</span>
+        </div>
+        <button className="buy" disabled={removeWhy !== undefined} title={removeWhy} onClick={() => setRemoving(true)}>
+          {stock.remove?.used ? 'Used' : `Remove · ${price}`}
+        </button>
+      </div>
+      {removing && <RemoveChooser exp={exp} onRemove={(index) => { onChange(removeCard(exp, index, DEF, registry)); setRemoving(false); }} onCancel={() => setRemoving(false)} />}
       <div className="tile-actions">
         <button className="end-turn" onClick={() => onChange(leaveTile(exp))}>
           Leave
         </button>
       </div>
+    </div>
+  );
+}
+
+/** The cards a Shop can remove, grouped by card and owner; picking one removes a single copy. */
+function RemoveChooser({ exp, onRemove, onCancel }: { exp: Expedition; onRemove: (index: number) => void; onCancel: () => void }) {
+  const indices = eligibleDeckIndices(exp, registry);
+  const groups = [...new Map(indices.map((i) => [deckKey(exp.deck[i]!), i])).entries()];
+  return (
+    <div className="remove-chooser" role="dialog" aria-label="Remove a card">
+      {groups.map(([key, index]) => {
+        const c = exp.deck[index]!;
+        const def = registry.cards[c.card];
+        const count = indices.filter((i) => deckKey(exp.deck[i]!) === key).length;
+        return (
+          <button key={key} className="remove-card" onClick={() => onRemove(index)}>
+            <span className="remove-name">{def?.name ?? c.card}</span>
+            <span className="owner">{ownerLabel(c)}</span>
+            <span className="count">×{count}</span>
+            <span className="remove-text">{mapCardText(exp, c)}</span>
+          </button>
+        );
+      })}
+      <button className="ghost" onClick={onCancel}>
+        Cancel
+      </button>
     </div>
   );
 }

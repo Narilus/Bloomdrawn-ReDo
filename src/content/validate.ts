@@ -3,7 +3,7 @@ import { formulaReads, getOp, slotAt, stacksAreDamage, templateSlots, type CardS
 import { KINDS, schemas, type Kind } from './schema.ts';
 
 /** The folders content lives in. registry.ts globs these; tools outside Vite (tools/lab) walk them. */
-export const CONTENT_FOLDERS = ['characters', 'symptoms', 'enemies', 'statuses', 'relics', 'domains', 'encounters', 'motifs', 'events', 'weapons'] as const;
+export const CONTENT_FOLDERS = ['characters', 'symptoms', 'curses', 'enemies', 'statuses', 'relics', 'domains', 'encounters', 'motifs', 'events', 'weapons'] as const;
 
 /** Docs/DESIGN.md cost bands by personal card slot. */
 const COST_BANDS: Record<CardSlot, [number, number]> = {
@@ -114,6 +114,9 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
       if (typeof call.card === 'string' && !reg.cards[call.card]) {
         fail(where(kind, defId), defId, `${path}: unknown card "${call.card}"`);
       }
+      if (call.op === 'inflictCurse' && typeof call.card === 'string' && reg.cards[call.card] && reg.cards[call.card]!.curse !== 'combat') {
+        fail(where(kind, defId), defId, `${path}: inflictCurse needs a combat-scoped Curse, not "${call.card}"`);
+      }
       if (call.op === 'summon' && typeof call.enemy === 'string' && !reg.enemies[call.enemy]) {
         fail(where(kind, defId), defId, `${path}: unknown enemy "${call.enemy}"`);
       }
@@ -140,8 +143,21 @@ export function validateContent(modules: Modules): { registry: Registry; errors:
   for (const card of Object.values(reg.cards)) {
     const owner = card.owner === undefined ? undefined : reg.characters[card.owner];
     const at = where('card', card.id);
-    // A Domain's generic card is a card reward that goes to a member of its Domain when gained.
-    if (card.domain !== undefined) {
+    if (card.curse !== undefined) {
+      // A Curse is a party card (owner, 24 Dec): no owner, Domain, slot or reward; run-scoped ones
+      // live in the run deck, combat-scoped ones are generated in a fight.
+      if (card.owner !== undefined || card.domain !== undefined) fail(at, card.id, 'a Curse has no owner or Domain');
+      if (card.slot) fail(at, card.id, 'a Curse has no personal slot');
+      if (card.reward) fail(at, card.id, 'a Curse is not a card reward');
+      if (card.curse === 'run' && card.generated) fail(at, card.id, 'a run-scoped Curse is not generated');
+      if (card.curse === 'combat' && !card.generated) fail(at, card.id, 'a combat-scoped Curse is generated in combat');
+      if (card.charge !== undefined) fail(at, card.id, 'a Curse has no ultimate charge');
+      if (card.keywords?.some((k) => k === 'retain' || k === 'ritual')) fail(at, card.id, 'a Curse has no Retain or Ritual');
+      if (formulaReads(card, (t) => 'stat' in t || 'partyStat' in t)) fail(at, card.id, 'a Curse uses no stat or partyStat formulas');
+    } else if (card.effects.length === 0) {
+      fail(at, card.id, 'a card needs at least one effect');
+    } else if (card.domain !== undefined) {
+      // A Domain's generic card is a card reward that goes to a member of its Domain when gained.
       if (card.owner !== undefined || card.slot || card.generated) fail(at, card.id, "a Domain's generic card has no owner or personal slot and is not generated");
       if (!card.reward) fail(at, card.id, "a Domain's generic card must be a card reward");
       if (!reg.domains[card.domain]) fail(at, card.id, `domain "${card.domain}" is not defined`);

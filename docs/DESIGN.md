@@ -124,7 +124,7 @@ A run party is exactly four unique characters. Each brings her stats, five perso
 
 ### Ownership
 
-Every card has an owner. It reads that owner's stats, charges that owner's ultimate if it is a Strike, Defense or Transcend or its text says so, and spends from the shared Domain pool. Cards gained during a run must be assigned to an eligible owner before they enter the deck. The one exception is Symptoms: they belong to the party, and the front member plays them (owner, 19 Oct).
+Every card has an owner. It reads that owner's stats, charges that owner's ultimate if it is a Strike, Defense or Transcend or its text says so, and spends from the shared Domain pool. Cards gained during a run must be assigned to an eligible owner before they enter the deck. The exception is ownerless party cards, Symptoms and Curses: they have no owner in the run deck, and in combat the front member is their play source, stat source, trigger source and lunge actor (owner, 19 Oct; Curses 24 Dec).
 
 ### Ultimates persist across the run
 
@@ -215,7 +215,7 @@ The run map is a board of hex tiles that the player roams freely, like a board g
 | Boss | The final fight | Run ends | — |
 | Event | A choice | Becomes path | Yes |
 | Shop | Stock is revealed | Stays open; keeps its stock, prices and sold-out state all run | No |
-| Camp | Use it now, or step off and keep it for later | One use; becomes path once used | Using it: yes. Passing: no |
+| Camp | Rest, Purge or Vigil now, or step off and keep it for later | One use; becomes path once used | Using it: yes. Passing: no |
 | Symptom | The exact card is shown; accept it to pass | Fires once; free to pass after | No |
 | Collapsing | Nothing | Gone once you step off; shown as a ruined, impassable tile | No |
 
@@ -306,15 +306,15 @@ Enemies stand on the right of the stage, the party on the left. Independently ta
 
 ## Run economy and rewards
 
-Inside a run the player earns Obols, cards, relics and Symptoms. All of them vanish at run end except profile rewards, which are banked.
+Inside a run the player earns Obols, cards, relics, Symptoms and Curses. All of them vanish at run end except profile rewards, which are banked.
 
 - **Obols:** run-only currency, earned from first clears of fights, Events and the Boss. It is finite, because cleared tiles never respawn.
-- **Shops:** stock and prices are fixed by the run seed when first revealed, then persist all run. A premium relic may be unaffordable on first visit by design, which is what makes the temptation loop work. No selling and no infinite loops.
+- **Shops:** stock and prices are fixed by the run seed when first revealed, then persist all run. A premium relic may be unaffordable on first visit by design, which is what makes the temptation loop work. Two services are offered once per Shop: Mend (heal a share of max HP) and Remove a card (45 Obols, any run deck entry except a Symptom; starter cards cannot be removed). No selling and no infinite loops.
 - **Card rewards:** offered from pools for the party's Domains and characters. A Domain's generic card shows only if the party has a member of that Domain; Unbound's always shows. A generic card goes to a random eligible owner (Unbound's to any member), and the preview shows its numbers with that owner's stats.
 - **Relics:** run-scoped items with clear triggers, in Common, Uncommon, Rare and Cursed tiers. They create build direction, such as more Mana, hand manipulation or ultimate feeding, more than flat stats.
 - **Symptoms:** cards with both a real benefit and a real cost, taken at Symptom tiles. The drawback must matter in ordinary play; some builds will seek them out.
-- **Curses:** purely harmful run cards, removed only by a named service.
-- **Camps:** one use each. Options include healing a share of max HP, removing a Curse, treating a Symptom, or another authored choice.
+- **Curses:** purely harmful party cards in two scopes. Run-scoped Curses live in the run deck (Events grant them for now) and leave only by a Camp's Purge or a Shop's card removal. Combat-scoped Curses are added to the party's hand by an enemy during a fight and vanish when it ends. No Curse has an owner; the front member plays it.
+- **Camps:** one use each. Rest heals 30% of max HP, Purge removes one run-scoped Curse from the deck, and Vigil charges every party member's ultimate by 25. Any service ticks the Bloom clock. Symptoms stay untreatable.
 
 ### Banking at run end
 
@@ -545,7 +545,7 @@ The layout is fixed, so every card reads the same way (owner, 28 Nov; the mockup
 - **Left column**, from the top, overlapping the art window's left edge: the cost gem; the owner's medallion, the same face crop as her ultimate ring; her name plate, the card's one owner label; the Domain sigil, so shape and not only colour says the Domain. Ownerless cards (Symptoms, Curses) carry a Bloom emblem in place of the medallion and "Party" on the plate.
 - **Art window:** wide, across the top. It shows what the card does (an effect, a material, a motif), never a playable character; a loose prop motif is allowed. Its subject sits right of centre, clear of the column. Strike and Defense share one picture per Domain (eight in all); every Transcend, Flavour, reward and generated card has its own.
 - **Title band:** the name, centred.
-- **Category and target line:** the card's broad category on the left and who it hits on the right (Party for a card that acts for the party without a target), so the line is never half empty (owner, 28 Nov). The party's own cards are Symptoms and Transcend cards are Transcends; otherwise a card that deals damage is an Attack, one that gains Shield is a Shield, and any other is a Skill. The category is a label only; no rule reads it.
+- **Category and target line:** the card's broad category on the left and who it hits on the right (Party for a card that acts for the party without a target), so the line is never half empty (owner, 28 Nov). Ownerless party cards are Symptoms and Curses, and Transcend cards are Transcends; otherwise a card that deals damage is an Attack, one that gains Shield is a Shield, and any other is a Skill. The category is a label only; no rule reads it.
 - **Keywords** (Ritual, Exhaust, Retain, Fleeting) sit in deep gold, centred, at the foot of the rules.
 - **Rules:** on solid parchment, with live numbers in colour. No text ever sits see-through over art. No rarity, no set code.
 - **Cost:** a gem. A held Ritual's gem turns gold with a soft glow at its current cost, and the printed cost sits in a round badge at the gem's lower right, in the same serif, with a thin diagonal pink strike.

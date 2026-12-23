@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { add, stat } from './formula.ts';
 import { applyStatus, damage, draw, gainResource, gainShield, ifConsume, volley } from './ops/index.ts';
 import { mul, resource } from './formula.ts';
-import { cardCategory, describeCard, describeCardLive, renderTemplate, showStats, slotAt, templateSlots } from './text.ts';
+import { cardCategory, describeCard, describeCardLive, isOwnerlessCard, isSymptomCard, renderTemplate, showStats, slotAt, templateSlots } from './text.ts';
 import { fixtureCombat, withCardInHand, withCards } from './testing/fixtures.ts';
 
 const card = {
@@ -84,5 +84,20 @@ describe('card category', () => {
     const { owner: _, ...ownerless } = base;
     expect(cardCategory({ ...ownerless, effects: [damage(6)] })).toBe('symptom');
     expect(cardCategory({ ...ownerless, domain: 'flesh', effects: [damage(6)] })).toBe('attack');
+  });
+  it('a Curse is a Curse, before the ownerless Symptom rule, whatever it does', () => {
+    const { owner: _, ...ownerless } = base;
+    expect(cardCategory({ ...ownerless, curse: 'run', effects: [] })).toBe('curse');
+    expect(cardCategory({ ...ownerless, curse: 'combat', generated: true, effects: [damage(6)] })).toBe('curse');
+  });
+  it('tells Symptoms from Curses by definition, not by category', () => {
+    const { owner: _, ...ownerless } = base;
+    const owned = { ...base, effects: [] };
+    const symptom = { ...ownerless, effects: [damage(6)] };
+    const cut = { ...ownerless, curse: 'run' as const, effects: [] };
+    expect([isOwnerlessCard(symptom), isSymptomCard(symptom)]).toEqual([true, true]);
+    expect([isOwnerlessCard(cut), isSymptomCard(cut)]).toEqual([true, false]);
+    expect([isOwnerlessCard(owned), isSymptomCard(owned)]).toEqual([false, false]);
+    expect([isOwnerlessCard({ ...owned, domain: 'flesh' }), isSymptomCard({ ...owned, domain: 'flesh' })]).toEqual([false, false]);
   });
 });

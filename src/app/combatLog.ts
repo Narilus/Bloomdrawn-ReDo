@@ -332,7 +332,11 @@ function formatBatch(batch: LogBatch, registry: Registry, write: Write): void {
         write('cards', `Drew ${cardName(event)}.`);
         break;
       case 'cardCreated':
-        write('cards', event.source ? `${NameOf(event.source)} creates ${cardName(event)}.` : `Created ${cardName(event)}.`);
+        if (event.via === 'curse') {
+          write('cards', event.source ? `${NameOf(event.source)} inflicts ${cardName(event)}.` : `Inflicted ${cardName(event)}.`);
+        } else {
+          write('cards', event.source ? `${NameOf(event.source)} creates ${cardName(event)}.` : `Created ${cardName(event)}.`);
+        }
         break;
       case 'cardExhausted':
         write('cards', `${cardName(event)} is exhausted.`);

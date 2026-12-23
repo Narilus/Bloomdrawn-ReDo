@@ -100,7 +100,7 @@ export interface CardDef {
   name: string;
   /**
    * Character ID. Absent for a Domain's generic card, which goes to a member when gained, and for
-   * the party's own cards (Symptoms), which the front member plays.
+   * the party's own cards (Symptoms and Curses), which the front member plays.
    */
   owner?: string;
   /** A Domain's generic card: any member of that Domain may own it. */
@@ -109,8 +109,13 @@ export interface CardDef {
   reward?: boolean;
   /** Personal card slot; generated cards have none. */
   slot?: CardSlot;
-  /** Made during combat by a card (createCard), not dealt into the deck. */
+  /** Made during combat (createCard, or inflictCurse for a combat-scoped Curse), not dealt into the deck. */
   generated?: boolean;
+  /**
+   * A Curse (owner, 24 Dec): a purely harmful party card. `run`: lives in the run deck, granted
+   * by Events; `combat`: generated in a fight by `inflictCurse` and gone when it ends.
+   */
+  curse?: 'run' | 'combat';
   cost: number;
   target: CardTarget;
   keywords?: Keyword[];
@@ -308,6 +313,8 @@ export type EventOutcome =
   | { do: 'charge'; amount: number }
   /** The Symptom card the Event shows joins the run's deck. */
   | { do: 'symptom' }
+  /** The run-scoped Curse the Event shows joins the run's deck. */
+  | { do: 'curse' }
   /** Extra Bloom clock ticks, on top of the Event's own. */
   | { do: 'tick'; count: number };
 

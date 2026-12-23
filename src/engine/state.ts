@@ -80,7 +80,7 @@ export interface Relic {
 export interface CardInstance {
   uid: EntityId;
   card: string;
-  /** The party member who owns this card; the front member for the party's own cards (Symptoms). */
+  /** The party member who owns this card; the front member for the party's own cards (Symptoms and Curses). */
   owner: EntityId;
   /** Cost change while in hand (Ritual discounts and the like). Cleared when it leaves the hand. */
   costDelta?: number;

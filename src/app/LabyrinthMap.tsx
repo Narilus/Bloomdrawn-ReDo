@@ -262,7 +262,7 @@ const HELP: Partial<Record<Shown, string>> = {
   ruin: 'Impassable.',
   symptom: 'Take its card to pass.',
   shop: 'Keeps its stock all run.',
-  camp: 'One use: rest now or keep it for later.',
+  camp: 'One use: rest, purge a Curse or keep vigil; leave to keep it for later.',
   bloom: 'Choose one: its fight, a gamble on 10% of current HP, or a Symptom.',
 };
 

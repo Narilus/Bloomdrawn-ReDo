@@ -26,6 +26,8 @@ export interface Tile {
   content?: string;
   /** The Symptom card it offers: a Symptom tile's toll, or an Event's or Bloom node's choice. */
   card?: string;
+  /** The run-scoped Curse an Event's choice offers, rolled on first entry. */
+  curse?: string;
   /** A Symptom whose card was taken: free to pass from then on. */
   paid?: boolean;
 }

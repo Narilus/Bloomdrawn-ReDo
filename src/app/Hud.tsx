@@ -468,6 +468,7 @@ function Intent({ name, previews, skips, source, state }: { name: string; previe
       return [{ icon, amount: p.amount, words: `${p.amount} ${statusName(p.status ?? '')}${self ? ' on itself' : ''}`, short: `${p.amount} ${statusName(p.status ?? '')}`, to: self }];
     }
     if (p.op === 'drawFewer') return [{ words: `you draw ${p.amount} fewer next turn`, short: `−${p.amount} draw` }];
+    if (p.op === 'inflictCurse') return [{ words: `adds ${p.name ?? 'a Curse'}`, short: 'Curse' }];
     if (p.op === 'foretell') return [{ words: `${p.name} next turn` }];
     if (p.op === 'wither') return [{ words: 'then withers' }];
     return [];

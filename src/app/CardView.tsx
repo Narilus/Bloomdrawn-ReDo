@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { cardCategory, cardCost, cardKeywords, describeCardLive, type CardCategory, type CardDef, type CardInstance, type CardTarget, type CharacterDef, type CombatState, type Registry } from '../engine/index.ts';
+import { cardCategory, cardCost, cardKeywords, describeCardLive, isOwnerlessCard, type CardCategory, type CardDef, type CardInstance, type CardTarget, type CharacterDef, type CombatState, type Registry } from '../engine/index.ts';
 import { portraitArt } from '../stage/art.ts';
 import { cardArt } from '../stage/cardArt.ts';
 import { frameArt, type FramePieces } from '../stage/frameArt.ts';
@@ -55,6 +55,7 @@ interface FaceProps {
 
 const CATEGORY_LABEL: Record<CardCategory, string> = {
   symptom: 'Symptom',
+  curse: 'Curse',
   transcend: 'Transcend',
   attack: 'Attack',
   shield: 'Shield',
@@ -79,8 +80,8 @@ const TARGET_LABEL: Record<CardTarget, string> = {
  * The frame is drawn around them from separate ornament pieces.
  */
 export function CardFace({ id, def, owner, text, cost, registry, playable, keyHint, highlight }: FaceProps) {
-  // The party's own cards (Symptoms) are played by the front member, but belong to no one.
-  const ownerless = def !== undefined && def.owner === undefined && def.domain === undefined;
+  // The party's own cards (Symptoms and Curses) are played by the front member, but belong to no one.
+  const ownerless = def !== undefined && isOwnerlessCard(def);
   // A Domain's generic card shows its own Domain, whoever owns it.
   const domain = ownerless ? 'bloom' : (def?.domain ?? owner?.domain ?? 'bloom');
   const portrait = owner && !ownerless ? portraitArt[owner.id] : undefined;

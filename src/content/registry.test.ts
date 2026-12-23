@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyStatus, damage, eventAmount, gainShield, heal, ifConsume, loseHp, mul, percentOf, stacks, stat } from '../engine/index.ts';
+import { applyStatus, damage, eventAmount, gainShield, heal, ifConsume, inflictCurse, loseHp, mul, percentOf, stacks, stat } from '../engine/index.ts';
 import { card, character, domain, enemy, relic, status, variant } from './define.ts';
 import { registry, validateContent } from './registry.ts';
 import { CHARACTER_BANNER, WEAPON_BANNER } from './banners.ts';
@@ -118,6 +118,52 @@ describe('content registry', () => {
       `src/content/characters/tester.ts › tester: dupes[0].cards: "test.nothing" is not one of tester's cards`,
       'src/content/characters/tester.ts › tester: dupes[0].cards: "test.flavoura-c3" is not a variant of "test.nothing"',
       'src/content/characters/tester.ts › tester: dupes[0].cards: "test.flavourb" is not a variant of "test.defense"',
+    ]);
+  });
+
+  it('Curses are ownerless party cards with a scope; only Curses may have no effects or use a stat', () => {
+    const run = card({ id: 'test.curse-run', name: 'C', curse: 'run', cost: 1, target: 'none', effects: [] });
+    const combat = card({ id: 'test.curse-combat', name: 'C', curse: 'combat', generated: true, cost: 1, target: 'none', effects: [] });
+    expect(errorsFor({ run, combat })).toEqual([]);
+    const problems = errorsFor({
+      owned: card({ id: 'test.c-owned', name: 'C', curse: 'run', owner: 'tester', cost: 1, target: 'none', effects: [] }),
+      domain: card({ id: 'test.c-domain', name: 'C', curse: 'run', domain: 'flesh', cost: 1, target: 'none', effects: [] }),
+      slotted: card({ id: 'test.c-slot', name: 'C', curse: 'run', slot: 'strike', cost: 1, target: 'none', effects: [] }),
+      rewarded: card({ id: 'test.c-reward', name: 'C', curse: 'run', reward: true, cost: 1, target: 'none', effects: [] }),
+      generatedRun: card({ id: 'test.c-gen', name: 'C', curse: 'run', generated: true, cost: 1, target: 'none', effects: [] }),
+      notGenerated: card({ id: 'test.c-combat', name: 'C', curse: 'combat', cost: 1, target: 'none', effects: [] }),
+      charged: card({ id: 'test.c-charge', name: 'C', curse: 'run', charge: 5, cost: 1, target: 'none', effects: [] }),
+      keyworded: card({ id: 'test.c-retain', name: 'C', curse: 'run', keywords: ['ritual'], cost: 1, target: 'none', effects: [] }),
+      statted: card({ id: 'test.c-stat', name: 'C', curse: 'run', cost: 1, target: 'chosenEnemy', effects: [damage(mul(1, stat('attack')))] }),
+      empty: card({ id: 'test.empty', name: 'X', owner: 'tester', generated: true, cost: 1, target: 'none', effects: [] }),
+    });
+    expect(problems).toEqual([
+      'src/content/cards/broken.ts › test.c-owned: a Curse has no owner or Domain',
+      'src/content/cards/broken.ts › test.c-domain: a Curse has no owner or Domain',
+      'src/content/cards/broken.ts › test.c-slot: a Curse has no personal slot',
+      'src/content/cards/broken.ts › test.c-reward: a Curse is not a card reward',
+      'src/content/cards/broken.ts › test.c-gen: a run-scoped Curse is not generated',
+      'src/content/cards/broken.ts › test.c-combat: a combat-scoped Curse is generated in combat',
+      'src/content/cards/broken.ts › test.c-charge: a Curse has no ultimate charge',
+      'src/content/cards/broken.ts › test.c-retain: a Curse has no Retain or Ritual',
+      'src/content/cards/broken.ts › test.c-stat: a Curse uses no stat or partyStat formulas',
+      'src/content/cards/broken.ts › test.empty: a card needs at least one effect',
+    ]);
+  });
+
+  it('inflictCurse accepts only a combat-scoped Curse', () => {
+    const run = card({ id: 'test.curse-run', name: 'C', curse: 'run', cost: 1, target: 'none', effects: [] });
+    const combat = card({ id: 'test.curse-combat', name: 'C', curse: 'combat', generated: true, cost: 1, target: 'none', effects: [] });
+    const bad = enemy({ id: 'enemy.curser', name: 'Curser', hp: 10, intents: [{ id: 'hex', name: 'Hex', effects: [inflictCurse(run)] }] });
+    const good = enemy({ id: 'enemy.good-curser', name: 'Good Curser', hp: 10, intents: [{ id: 'hex', name: 'Hex', effects: [inflictCurse(combat)] }] });
+    const { errors } = validateContent({
+      './characters/tester.ts': testerModule,
+      './domains/flesh.ts': { flesh },
+      './curses/test.ts': { run, combat },
+      './enemies/test.ts': { bad, good },
+    });
+    expect(errors).toEqual([
+      'src/content/enemies/test.ts › enemy.curser: intents[0].effects[0]: inflictCurse needs a combat-scoped Curse, not "test.curse-run"',
     ]);
   });
 

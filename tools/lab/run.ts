@@ -2,10 +2,12 @@
 // HP, gauges, relics and the run deck carried, the Bloom clock scaling fights, Camps, Shops, Events,
 // Symptoms and Bloom nodes, for the Average and Strong builds (tools/lab/builds.ts) at party level
 // equal to the depth (40 at most). The explorer is the golden replay's (src/app/expedition.test.ts):
-// it stops on every fight and choice it finds, rests when hurt, buys the cheapest relics first, takes
-// the first open Event choice and the first card offered, and cycles a Bloom node's choices; it
-// explores until the Bloom reaches `--linger` (Flowering by default), then heads for the Boss. Fights
-// are played by the lab's simple player, which blocks shown damage first (`--plain` to not).
+// it stops on every fight and choice it finds, buys the cheapest relics first, mends and removes the
+// first Curse in the deck when it can afford them, at a Camp purges a Curse, else rests when hurt,
+// else keeps Vigil, else keeps it for later, takes the first open Event choice and the first card
+// offered, and cycles a Bloom node's choices; it explores until the Bloom reaches `--linger`
+// (Flowering by default), then heads for the Boss. Fights are played by the lab's simple player,
+// which blocks shown damage first (`--plain` to not).
 // Targets at a depth equal to party level: Average wins 60–80%, Strong 90% or more; at Depths 45–50,
 // Average about 35% and Strong about 60%. A measuring tool, not a test.
 // Also reports ultimates fired per fight, by normal, elite and Boss fights (the Flesh battery, 17 Dec).
@@ -20,12 +22,16 @@ import {
   cannotBuy,
   cannotChoose,
   cannotMend,
+  cannotPurge,
+  cannotRemove,
   cannotRest,
+  cannotVigil,
   chooseBloom,
   chooseEvent,
   chooseExpeditionCard,
   chooseExpeditionRelic,
   closeOutcome,
+  cursesInDeck,
   eventHere,
   expeditionFight,
   expeditionMaxHp,
@@ -35,10 +41,13 @@ import {
   mend,
   move,
   onBloomNode,
+  purge,
+  removeCard,
   rest,
   shopHere,
   startExpedition,
   takeSymptom,
+  vigil,
   type Expedition,
   type Growth,
 } from '../../src/game/expedition.ts';
@@ -178,10 +187,18 @@ function playRun(seed: number, setup: Party, growth: Growth, depth: number, ulti
         if (cannotBuy(exp, offer.relic) === undefined) exp = buyRelic(exp, offer.relic);
       }
       if (cannotMend(exp, registry) === undefined) exp = mend(exp, registry);
+      // After the relics and Mend, remove the first Curse in the deck if the Obols remain (the golden
+      // replay's first relic is the cheapest; this mirrors its simple, deterministic choices).
+      if (cannotRemove(exp, M3_EXPEDITION, registry) === undefined) {
+        const curse = cursesInDeck(exp, registry)[0];
+        if (curse) exp = removeCard(exp, curse.index, M3_EXPEDITION, registry);
+      }
       left.add(here);
       exp = leaveTile(exp);
     } else if (tile.kind === 'camp') {
-      if (cannotRest(exp, M3_EXPEDITION, registry) === undefined) exp = rest(exp, M3_EXPEDITION, registry);
+      if (cannotPurge(exp, registry) === undefined) exp = purge(exp, 0, M3_EXPEDITION, registry);
+      else if (cannotRest(exp, M3_EXPEDITION, registry) === undefined) exp = rest(exp, M3_EXPEDITION, registry);
+      else if (cannotVigil(exp) === undefined) exp = vigil(exp, M3_EXPEDITION);
       else {
         left.add(here);
         exp = leaveTile(exp);
