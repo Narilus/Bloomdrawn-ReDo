@@ -5,12 +5,13 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { resolveCodexBinary } from './codex.ts';
 import { appIcon, chromaKey, cutout, hasAlpha, iconise, keyColour, normaliseAlpha, standardise } from './cutout.ts';
+import { isPng, nextNames, parseCount, planJob, preparePrompt, promptFile, shapeProblem, type PromptJob, type Reference, type Shape } from './job.ts';
 import { splitKit, type Kit } from './kit.ts';
 import { keepPick } from './keep.ts';
 import { blank, composite, crop, fill, readPng, scaleArea, scaleBilinear, scaleNearest, shade, writePng, type Rgba } from './image.ts';
 import { enemyDepth, enemyHeight, enemyHome, HEIGHT, PARTY_HEIGHT, PARTY_HOMES, WIDTH, type EnemySize } from '../../src/stage/layout.ts';
-import { composePrompt, promptProblems, stemFrom, type Background } from './prompt.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const CODEX_HOME = process.env.CODEX_HOME ?? join(homedir(), '.codex');
@@ -22,6 +23,13 @@ const USAGE = `Usage:
   npm run art -- gen portrait-<character> --stem portrait --like src/assets/battle/<character>.png [--n 4]
       A square painted bust from art/briefs/portrait-<character>.txt, with her battle sprite attached as the
       likeness to keep (face, hair, costume, colours, props) -> art/raw/portrait-<character>/
+  npm run art -- prompt <character> [--stem <stem>] [--bg transparent|blue|green] [--ref <png>] [--like <png>] [--n N]
+      Print the exact prompt gen would send for that brief and those options; no Codex call, no file written.
+      Same brief lookup, shared frame/Transcend layout, reference check and prompt rules as gen
+  npm run art -- import <character> <png...> [--stem <stem>] [--bg transparent|blue|green] [--ref <png>] [--like <png>]
+      Adopt PNGs generated elsewhere as the next free options -> art/raw/<character>/<character>-NN.png, each
+      with a .prompt.txt beside it marked as an external import (prompt validated first, every image checked
+      before anything is copied; nothing is cut or picked)
   npm run art -- faces <out.png> <character> <png...>
       Each portrait option (or her battle sprite itself) beside her battle sprite: whole, its head square from
       art/heads.json, and as the game shows it: the combat ring (at 2× and 1×) and the card's medallion, raised
@@ -118,19 +126,14 @@ async function main() {
     },
   });
   const [command, ...rest] = positionals;
+  const job = () => planJob({ stem: values.stem, background: values.bg, ref: values.ref, like: values.like });
   if (command === 'gen' && rest[0]) {
-    const background = values.bg as Background;
-    if (!['transparent', 'blue', 'green'].includes(background)) throw new Error(`--bg must be transparent, blue or green`);
-    const stem = STEMS[values.stem as keyof typeof STEMS];
-    if (!stem) throw new Error('--stem must be battle, enemy, icon, scene, portrait, ornament, card, floor, mapicon, overlay, appicon, title, flourish or banner');
-    if (values.ref && values.like) throw new Error('--ref and --like are different references; give one');
-    const shape = values.stem === 'scene' || values.stem === 'card' || values.stem === 'title' || values.stem === 'flourish' || values.stem === 'banner' ? 'landscape' : values.stem === 'portrait' || values.stem === 'ornament' || values.stem === 'floor' || values.stem === 'overlay' || values.stem === 'appicon' ? 'square' : 'sprite';
-    // Ornament is a kit of pieces cut apart by their transparency, an overlay lies over a floor, a flourish over the backdrop and an app icon over any desktop, so all four are always transparent.
-    const kept = shape === 'sprite' ? background : values.stem === 'ornament' || values.stem === 'overlay' || values.stem === 'flourish' || values.stem === 'appicon' ? 'transparent' : undefined;
-    // With the ornament stem, an attached image is the frame kit a new piece joins.
-    const refKind = values.stem === 'ornament' ? ('set' as const) : ('style' as const);
-    const reference = values.like ? { path: values.like, kind: 'likeness' as const } : values.ref ? { path: values.ref, kind: refKind } : undefined;
-    await generate(rest[0], Number(values.n), kept, stem, shape, reference);
+    await generate(rest[0], parseCount(values.n), job());
+  } else if (command === 'prompt' && rest[0]) {
+    parseCount(values.n);
+    printPrompt(rest[0], job());
+  } else if (command === 'import' && rest[0] && rest.length > 1) {
+    importImages(rest[0], rest.slice(1), job());
   } else if (command === 'cut' && rest.length > 0) {
     for (const file of rest) cut(file);
   } else if (command === 'cards' && rest.length > 0) {
@@ -180,46 +183,68 @@ async function main() {
   if (command === 'pick' && rest[0] && !process.exitCode) keepPick(rest[0], ROOT);
 }
 
-/** The DESIGN.md stem each `--stem` names. */
-const STEMS = { battle: 'Battle sprite stem', enemy: 'Enemy sprite stem', icon: 'Weapon icon stem', scene: 'Prompt stem', portrait: 'Prompt stem', ornament: 'Ornament stem', card: 'Card art stem', floor: 'Map floor stem', mapicon: 'Map icon stem', overlay: 'Map overlay stem', appicon: 'App icon stem', title: 'Title scene stem', flourish: 'Title flourish stem', banner: 'Banner scene stem' } as const;
-
-/** `background` is absent for a scene: opaque and wide. */
-type Shape = 'sprite' | 'landscape' | 'square';
-interface Reference {
-  path: string;
-  kind: 'style' | 'likeness' | 'set';
+/** Prints the exact prompt `gen` would send, without calling Codex or writing anything. */
+function printPrompt(character: string, job: PromptJob) {
+  const { prompt } = preparePrompt(ROOT, character, job, process.cwd());
+  process.stdout.write(prompt);
 }
 
-async function generate(character: string, count: number, background: Background | undefined, label: string, shape: Shape, reference?: Reference) {
-  if (count < 1 || count > 4) throw new Error('--n must be 1 to 4');
-  const stem = stemFrom(readFileSync(join(ROOT, 'docs/DESIGN.md'), 'utf8'), label);
-  // A frame kit's brief gives its materials and the layout of its three pieces is shared; so is the
-  // shape of a Transcend crest (`transcend-<frame>`), the one piece added to a picked frame.
-  const shared = label !== 'Ornament stem' ? undefined : character.startsWith('frame-') ? 'frame-layout' : character.startsWith('transcend-') ? 'transcend-layout' : undefined;
-  const layout = shared ? `\n\n${readFileSync(join(ROOT, 'art/briefs', `${shared}.txt`), 'utf8')}` : '';
-  const brief = readFileSync(join(ROOT, 'art/briefs', `${character}.txt`), 'utf8') + layout;
-  const prompt = composePrompt({ stem, brief, background, reference: reference?.kind });
-  const problems = promptProblems(prompt, background);
-  if (problems.length > 0) throw new Error(`Prompt refused:\n- ${problems.join('\n- ')}`);
-  const referencePath = reference ? join(process.cwd(), reference.path) : undefined;
-  if (referencePath && !existsSync(referencePath)) throw new Error(`No reference image at ${reference?.path}`);
+/** Adopts PNGs generated elsewhere as the next free raw options, with a .prompt.txt marking the source. */
+function importImages(character: string, files: string[], job: PromptJob) {
+  const { prompt } = preparePrompt(ROOT, character, job, process.cwd());
+  // Check every image before writing anything: a bad file must not leave earlier copies behind.
+  const images = files.map((file) => {
+    let bytes: Buffer;
+    try {
+      bytes = readFileSync(file);
+    } catch (error) {
+      throw new Error(`Cannot read ${file}: ${(error as Error).message}`, { cause: error });
+    }
+    if (!isPng(bytes)) throw new Error(`${file} is not a PNG file`);
+    let image: Rgba;
+    try {
+      image = readPng(file);
+    } catch (error) {
+      throw new Error(`${file} is not a readable PNG: ${(error as Error).message}`, { cause: error });
+    }
+    const problem = shapeProblem(job.shape, image.width, image.height);
+    if (problem) throw new Error(`${file}: ${problem}`);
+    return { file, width: image.width, height: image.height };
+  });
+  const dir = join(ROOT, 'art/raw', character);
+  const names = nextNames(character, existsSync(dir) ? readdirSync(dir) : [], images.length);
+  images.forEach(({ file }, i) => {
+    if (resolve(file) === resolve(join(dir, `${names[i]}.png`))) throw new Error(`${file} is already the option it would be imported as`);
+  });
+
+  mkdirSync(dir, { recursive: true });
+  images.forEach(({ file, width, height }, i) => {
+    const out = join(dir, `${names[i]}.png`);
+    copyFileSync(file, out);
+    writeFileSync(join(dir, `${names[i]}.prompt.txt`), promptFile(prompt, { background: job.background, reference: job.reference, source: { kind: 'import', file: basename(file) } }));
+    console.log(`  ${relative(ROOT, out)} (${width}×${height})`);
+  });
+}
+
+async function generate(character: string, count: number, job: PromptJob) {
+  const { prompt, referencePath } = preparePrompt(ROOT, character, job, process.cwd());
+  // Resolve Codex before making any folder: a missing binary should not leave an empty one behind.
+  const binary = resolveCodexBinary();
+  const { background, reference, shape } = job;
 
   const dir = join(ROOT, 'art/raw', character);
   mkdirSync(dir, { recursive: true });
-  const taken = readdirSync(dir).map((f) => Number(/-(\d+)\.png$/.exec(f)?.[1] ?? 0));
-  const first = Math.max(0, ...taken) + 1;
-  const names = Array.from({ length: count }, (_, i) => `${character}-${String(first + i).padStart(2, '0')}`);
+  const names = nextNames(character, readdirSync(dir), count);
   console.log(`Generating ${names.join(', ')} (${background ? `${background} background` : 'scene'}${reference ? `, ${reference.kind} reference ${reference.path}` : ''})…`);
 
   await Promise.all(
     names.map(async (name) => {
       try {
         // A run occasionally ends without calling the image tool; one retry covers it.
-        const run = () => codexImage(prompt, background === 'transparent', shape, referencePath && reference ? { path: referencePath, kind: reference.kind } : undefined);
+        const run = () => codexImage(binary, prompt, background === 'transparent', shape, referencePath && reference ? { path: referencePath, kind: reference.kind } : undefined);
         const { image, thread } = await run().catch(run);
         copyFileSync(image, join(dir, `${name}.png`));
-        const header = [`Background: ${background ?? 'scene'}`, ...(reference ? [`Reference (${reference.kind}): ${reference.path}`] : []), `Codex thread: ${thread}`];
-        writeFileSync(join(dir, `${name}.prompt.txt`), `${header.join('\n')}\n\n${prompt}`);
+        writeFileSync(join(dir, `${name}.prompt.txt`), promptFile(prompt, { background, reference, source: { kind: 'codex', thread } }));
         console.log(`  ${relative(ROOT, join(dir, `${name}.png`))}`);
       } catch (error) {
         console.error(`  ${name} failed: ${(error as Error).message}`);
@@ -234,7 +259,7 @@ async function generate(character: string, count: number, background: Background
  * thread ID (generated_images/<thread>/), because the agent's reply can name another run's file
  * when several run at once.
  */
-function codexImage(prompt: string, transparent: boolean, shape: Shape, reference?: Reference): Promise<{ image: string; thread: string }> {
+function codexImage(binary: string, prompt: string, transparent: boolean, shape: Shape, reference?: Reference): Promise<{ image: string; thread: string }> {
   const references = reference
     ? `referenced_image_paths = ["${reference.path}"] (${reference.kind === 'likeness' ? 'the character to portray' : 'a style reference'})`
     : 'no referenced_image_paths and no num_last_images_to_include';
@@ -246,7 +271,7 @@ function codexImage(prompt: string, transparent: boolean, shape: Shape, referenc
   ].join('\n\n');
   return new Promise((resolve, reject) => {
     // stdin must be closed: codex exec reads piped stdin until EOF (CLAUDE.md, Known traps).
-    const child = spawn('codex', ['exec', '--json', '-s', 'read-only', '--skip-git-repo-check', instruction], {
+    const child = spawn(binary, ['exec', '--json', '-s', 'read-only', '--skip-git-repo-check', instruction], {
       cwd: ROOT,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
