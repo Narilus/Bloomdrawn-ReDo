@@ -370,6 +370,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Threads and Pursuit previews (owner, 22 Dec): Threads as a badge and counter under the party's HP bar, and a crosshair badge with a tooltip on the Pursuit target's plate. Built so the crosshair follows the readied play to where its Pursuits will land, with amounts, and ☠ for an execution; details in DESIGN, "Readability hooks". His feel check is still to come.
 - Aranea joins the game (owner, 22 Dec): feel check passed, the Threads badge and Pursuit crosshair included; she is on the character banner and her Spindle on the weapon banner. With nothing left staged, the staging setup (`content/upcoming/`, `VITE_UPCOMING`, `upcomingRegistry`, the lab's `upcoming` option) is removed, as after the quartet; the next staged kit can restore it from commit 4ffd21e.
 - Release 0.2.0 (owner, 23 Dec): his test on Windows passed, his 0.1.0 save intact after the upgrade, and he published it on GitHub.
+- Combat log (owner, 24 Dec): accepted as built on the `Deepseek` branch — a collapsed **Log** toggle in combat, the panel with All, Cards, Damage, Statuses & resources and Enemies filters, readable engine-event lines, and Escape closing only while open. Resumed fights begin the log with the next command because event history is not saved.
 
 ## Open
 - None. New questions are added here as they come up.
