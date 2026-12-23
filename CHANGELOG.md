@@ -2,7 +2,7 @@
 
 What changed for players in each release. Downloads are on the [Releases](https://github.com/Narilus/Bloomdrawn-ReDo/releases) page.
 
-## 0.2.0 (22 December 2026)
+## 0.2.0 (23 December 2026)
 
 Five new characters, a way to read a kit before you pull, and clearer previews in combat. Saves from 0.1.0 carry over.
 

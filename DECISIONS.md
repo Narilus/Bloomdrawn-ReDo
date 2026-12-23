@@ -369,6 +369,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Aranea's art chosen by the builder (22 Dec, at the owner's say): Spindle icon 03, its brief rewritten from sprite 16 (a domed gold cap with a zigzag band over a cone of cream thread, not the note's spider whorl); card art Weave the Verdict 01, Bind the Loom 02, Guiding Strand 02, The Loom Is Set 02 (eight limbs, as the sprite, rather than the note's four), Measure the Thread 01, Cut the Thread 03. The Loom Closes is her ultimate and gets no card art.
 - Threads and Pursuit previews (owner, 22 Dec): Threads as a badge and counter under the party's HP bar, and a crosshair badge with a tooltip on the Pursuit target's plate. Built so the crosshair follows the readied play to where its Pursuits will land, with amounts, and ☠ for an execution; details in DESIGN, "Readability hooks". His feel check is still to come.
 - Aranea joins the game (owner, 22 Dec): feel check passed, the Threads badge and Pursuit crosshair included; she is on the character banner and her Spindle on the weapon banner. With nothing left staged, the staging setup (`content/upcoming/`, `VITE_UPCOMING`, `upcomingRegistry`, the lab's `upcoming` option) is removed, as after the quartet; the next staged kit can restore it from commit 4ffd21e.
+- Release 0.2.0 (owner, 23 Dec): his test on Windows passed, his 0.1.0 save intact after the upgrade, and he published it on GitHub.
 
 ## Open
 - None. New questions are added here as they come up.
