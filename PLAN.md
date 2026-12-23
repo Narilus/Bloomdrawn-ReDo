@@ -18,6 +18,20 @@ Each milestone ends with the owner playing the build. **Bold** milestones are ga
 | M6 | Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
 | Later | | Gear, more characters, authoring tool; audio round 2: map steps, music (owner, 27 Nov) |
 
+## Deepseek branch plan (24 Dec)
+
+Work continues on branch `Deepseek`; `main` stays at release 0.2.0 until the owner merges. The combat log is accepted (owner, 24 Dec).
+
+- [x] **Combat log** (accepted 24 Dec): `src/app/combatLog.ts`, `CombatLog.tsx`, `src/app/combatLog.test.ts`, `e2e/combat-log.spec.ts`; recorded in `DECISIONS.md`.
+- [ ] **Art tooling and CI review (owner):** `tools/art` resolves Codex through `CODEX_BIN`, `PATH` or the Windows default install, and adds `prompt` and `import`; `.github/workflows/check.yml` runs check and build on pushes and PRs. Already committed on `Deepseek`; the owner has not reviewed these yet.
+- [ ] **Next feature, the owner's choice.** Recommended order:
+  1. **Run variety:** Curses, Camp services, Shop card removal, then a relic and Event wave. Needs an owner-approved one-page note first (Curse effects, Camp options, removal price and eligibility, content numbers). Done when the mechanics have rule tests, the content validates, and the lab and golden replay results are reported.
+  2. **Optional "Learn to play" first fight:** skippable, replayable, no completion reward unless the owner sets one. Done when the owner has played it and signed off feel.
+  3. **Profile Shop and DESIGN drift:** either add the designed EXP, material and weapon wares or mark the Shop dupe-only; in the same pass settle skill levels in `DESIGN.md` (defer or pilot) and note which promised systems above are still future work.
+  4. **Audio round 2:** map steps first; music later with the owner's track picks and licence updates.
+  5. **Bestiary or Archive**, only if the owner wants it added to `DESIGN.md`.
+- [ ] **Small follow-ups when their area is next touched:** a short "where to change what" file map in `docs/ARCHITECTURE.md`; durable review screenshots under `art/cut/` instead of transient `test-results/`; split large UI files only as part of real feature work, never as a standalone refactor.
+
 ## M0 tasks
 
 ### M0.1 Scaffold ✅
