@@ -21,6 +21,8 @@ import {
 import type { Battlefield } from '../stage/Battlefield.ts';
 import { enemyHome, enemyUnder } from '../stage/layout.ts';
 import { StageView } from '../stage/StageView.tsx';
+import { CombatLog } from './CombatLog.tsx';
+import { formatLog, type LogBatch } from './combatLog.ts';
 import { useFrame } from './Frame.tsx';
 import { Hand, type Aim } from './Hand.tsx';
 import { Picker, type PickCommand } from './Picker.tsx';
@@ -57,6 +59,10 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   // A resumed fight has no opening events to play: its bars show it as it stands.
   const [opening] = useState(() => (resume ? { state: resume, before: vitalsOf(resume), events: [], vitals: [] } : startCombat(setup, registry)));
   const [state, setState] = useState(opening.state);
+  // The fight's real engine events, one batch per accepted command (and the opening events).
+  // A resumed fight has no opening events, so its log begins with its next resolved command.
+  const [logBatches, setLogBatches] = useState<LogBatch[]>(() => (opening.events.length > 0 ? [{ events: opening.events, after: opening.state }] : []));
+  const logEntries = useMemo(() => formatLog(logBatches, registry), [logBatches]);
   // The source of truth between renders, so rapid input never applies a command to a stale state.
   const current = useRef(state);
   const field = useRef<Battlefield | null>(null);
@@ -104,6 +110,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
     }
     current.current = result.state;
     setState(result.state);
+    if (result.events.length > 0) setLogBatches((batches) => [...batches, { events: result.events, before, after: result.state }]);
     onChange?.(result.state);
     const duration = present(vitalsOf(before), result.events, result.vitals, result.state);
     if (command.type === 'endTurn' && duration > 0 && result.state.phase === 'player') {
@@ -288,6 +295,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
       <div className="turn plaque">
         {label && <span className="fight-label">{label} · </span>}Turn {state.turn}
       </div>
+      <CombatLog entries={logEntries} />
       <button className="end-turn" onClick={endTurn} disabled={state.phase !== 'player' || busy}>
         {busy ? 'Enemy turn' : <>End Turn <kbd>E</kbd></>}
       </button>

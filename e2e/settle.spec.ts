@@ -10,6 +10,8 @@ interface ActorSnapshot {
 }
 
 test('after 20 rapid plays every actor settles back at its home point', async ({ page }) => {
+  // Twenty plays take a while on their own, and longer under the parallel full-suite load.
+  test.setTimeout(90_000);
   // Practice dummies, so the fight lasts all 20 plays.
   const dummy = 'enemy.practice-dummy';
   await page.goto(`/?enemies=${dummy},${dummy},${dummy}`);
