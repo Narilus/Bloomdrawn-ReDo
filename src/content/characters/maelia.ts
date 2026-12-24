@@ -122,10 +122,10 @@ export const maelia = character({
   passive: hands(false),
   ultimate: bloom(1),
   dupes: [
-    { text: "Midwife's Hands also gives Shield equal to her Defense.", passive: hands(true) },
+    { text: "Midwife's Hands also gives Shield equal to her Defense the first time each turn a card gains Embryo.", passive: hands(true) },
     p2(STATS),
-    { text: 'Bud Cutting costs 2.', cards: { [budCutting.id]: budCuttingP3.id } },
-    { text: 'Birthing Bloom heals and Shields half as much again.', ultimate: bloom(1.5) },
-    { text: 'When Embryo is consumed, every enemy gains Poison for each.', passive: hands(true, true) },
+    { text: 'Bud Cutting costs 2 Mana.', cards: { [budCutting.id]: budCuttingP3.id } },
+    { text: 'Birthing Bloom heals 50% more HP and gives 50% more Shield for each Embryo consumed.', ultimate: bloom(1.5) },
+    { text: 'When Embryo is consumed, every enemy gains Poison equal to 0.34 × her Attack per Embryo consumed.', passive: hands(true, true) },
   ],
 });

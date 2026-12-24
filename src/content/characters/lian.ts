@@ -95,10 +95,10 @@ export const lian = character({
   passive: foundation(0.75),
   ultimate: mountain(0),
   dupes: [
-    { text: 'Foundation gives Shield equal to 100% of her Defense.', passive: foundation(1) },
+    { text: 'Foundation gives Shield equal to 100% of her Defense instead of 75% when she plays a Ritual.', passive: foundation(1) },
     p2(STATS),
-    { text: 'Stele Fall costs 3.', cards: { [steleFall.id]: steleFallP3.id } },
-    { text: 'The Mountain Answers deals 0.25 × Defense more per Essence.', ultimate: mountain(0.25) },
-    { text: 'When she plays a Ritual, she also gains 1 Essence.', passive: foundation(1, true) },
+    { text: 'Stele Fall costs 3 Mana.', cards: { [steleFall.id]: steleFallP3.id } },
+    { text: 'The Mountain Answers deals 0.75 × her Defense damage per Essence instead of 0.5 × (Transcended, 1 × instead of 0.75 ×).', ultimate: mountain(0.25) },
+    { text: 'Foundation also gives her 1 Essence when she plays a Ritual.', passive: foundation(1, true) },
   ],
 });

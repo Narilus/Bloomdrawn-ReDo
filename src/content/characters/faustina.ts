@@ -97,10 +97,10 @@ export const faustina = character({
   passive: waxSeal(0.5),
   ultimate: vigil(0),
   dupes: [
-    { text: 'Wax Seal gives Shield equal to 75% of her Defense for each Tentacle consumed.', passive: waxSeal(0.75) },
+    { text: 'Wax Seal gives Shield equal to 75% of her Defense for each Tentacle consumed, up from 50%.', passive: waxSeal(0.75) },
     p2(STATS),
-    { text: 'Candlemas costs 1.', cards: { [candlemas.id]: candlemasP3.id } },
-    { text: "Candlemas Vigil's lasting Shield is 25% of her Defense higher.", ultimate: vigil(25) },
+    { text: 'Candlemas costs 1 Mana.', cards: { [candlemas.id]: candlemasP3.id } },
+    { text: "Candlemas Vigil's lasting Shield is 100% of her Defense at the start of each turn instead of 75% (Transcended, 125% instead of 100%).", ultimate: vigil(25) },
     { text: 'Whenever she consumes 2 or more Tentacles at once, draw 1 card.', passive: waxSeal(0.75, true) },
   ],
 });

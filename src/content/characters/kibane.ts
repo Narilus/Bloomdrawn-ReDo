@@ -96,10 +96,10 @@ export const kibane = character({
   passive: foxfire(10),
   ultimate: kyubi(0),
   dupes: [
-    { text: 'Foxfire charges 15.', passive: foxfire(15) },
+    { text: 'Foxfire charges her ultimate by 15 instead of 10 when a Ritual is played.', passive: foxfire(15) },
     p2(STATS),
-    { text: 'Foxfire Rite deals 12 × Essence.', cards: { [foxfireRite.id]: foxfireRiteC3.id } },
-    { text: "Kyubi's Judgement deals +2 per Essence consumed.", ultimate: kyubi(0.4) },
-    { text: "After Kyubi's Judgement, gain back half the Essence consumed, rounded down.", ultimate: kyubi(0.4, true) },
+    { text: "Foxfire Rite's damage per Essence is 2.4 × her Attack instead of 2 ×.", cards: { [foxfireRite.id]: foxfireRiteC3.id } },
+    { text: "Kyubi's Judgement deals 2 × her Attack damage per Essence consumed instead of 1.6 × (Transcended, 2.8 × instead of 2.4 ×).", ultimate: kyubi(0.4) },
+    { text: "Kyubi's Judgement refunds half the Essence it consumes, rounded down.", ultimate: kyubi(0.4, true) },
   ],
 });

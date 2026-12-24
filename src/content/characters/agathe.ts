@@ -92,10 +92,10 @@ export const agathe = character({
   passive: firstHymn(false),
   ultimate: hymn(false),
   dupes: [
-    { text: 'First Hymn also gives Shield equal to twice her Defense on the first turn.', passive: firstHymn(true) },
+    { text: 'First Hymn also gives Shield equal to 2 × her Defense on the first turn.', passive: firstHymn(true) },
     p2(STATS),
-    { text: 'Call the Choir always draws its card.', cards: { [callTheChoir.id]: callTheChoirP3.id } },
-    { text: 'Hymn of the Hundred Arms also triggers a volley before she Transcends.', ultimate: hymn(true) },
-    { text: 'Her Strike triggers a volley with 4 or more Tentacles.', cards: { [strike.id]: strikeP5.id } },
+    { text: 'Call the Choir draws 1 card even with fewer than 4 Tentacles.', cards: { [callTheChoir.id]: callTheChoirP3.id } },
+    { text: 'Hymn of the Hundred Arms also triggers a volley when not Transcended.', ultimate: hymn(true) },
+    { text: 'Her Strike also triggers a volley when she has 4 or more Tentacles.', cards: { [strike.id]: strikeP5.id } },
   ],
 });

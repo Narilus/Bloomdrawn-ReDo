@@ -100,10 +100,10 @@ export const beatrix = character({
   passive: verdict(30),
   ultimate: lastWord(0),
   dupes: [
-    { text: 'Verdict deals 45% more damage.', passive: verdict(45) },
+    { text: 'Verdict raises her damage against enemies with Weak or Vulnerable to 45%, up from 30%.', passive: verdict(45) },
     p2(STATS),
-    { text: 'Reckoning costs 1.', cards: { [reckoning.id]: reckoningP3.id } },
-    { text: 'Last Word deals 1 × Attack more.', ultimate: lastWord(1) },
-    { text: 'Verdict also counts enemies with Bleed or Poison.', passive: verdict(45, true) },
+    { text: 'Reckoning costs 1 Mana.', cards: { [reckoning.id]: reckoningP3.id } },
+    { text: "Last Word's base damage is 4 × her Attack instead of 3 × (Transcended, 5 × instead of 4 ×).", ultimate: lastWord(1) },
+    { text: 'Verdict also raises her damage against enemies with Bleed or Poison.', passive: verdict(45, true) },
   ],
 });

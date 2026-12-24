@@ -87,10 +87,10 @@ export const ottilie = character({
   passive: transfusion(0.5),
   ultimate: sewnWhole(0),
   dupes: [
-    { text: 'Transfusion heals 0.75% for each enemy.', passive: transfusion(0.75) },
+    { text: 'Transfusion heals 0.75% of max HP at end of turn for each enemy with Bleed or Poison, up from 0.5%.', passive: transfusion(0.75) },
     p2(STATS),
-    { text: "Graft's consume heals 4% more.", cards: { [graft.id]: graftP3.id } },
-    { text: 'Sewn Whole heals 4% more.', ultimate: sewnWhole(4) },
-    { text: 'Healing past max HP becomes Shield, whoever heals.', passive: transfusion(0.75, true) },
+    { text: "Graft's consume heals 4% of max HP instead of 2.5%.", cards: { [graft.id]: graftP3.id } },
+    { text: 'Sewn Whole heals 12% of max HP instead of 8% (Transcended, 16% instead of 12%).', ultimate: sewnWhole(4) },
+    { text: 'Healing past max HP becomes Shield, from any source.', passive: transfusion(0.75, true) },
   ],
 });

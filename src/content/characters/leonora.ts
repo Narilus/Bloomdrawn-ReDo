@@ -80,10 +80,10 @@ export const leonora = character({
   passive: runningTab(1),
   ultimate: balanceTheBooks(0),
   dupes: [
-    { text: 'Running Tab draws 2.', passive: runningTab(2) },
+    { text: 'Running Tab draws 2 cards instead of 1 when a turn starts with Mana debt.', passive: runningTab(2) },
     p2(STATS),
-    { text: 'Promissory Note gains 5 Mana.', cards: { [promissoryNote.id]: promissoryNoteP3.id } },
-    { text: 'Balance the Books also draws 2 cards.', ultimate: balanceTheBooks(2) },
-    { text: 'Running Tab also makes the next card you play cost 1 less.', passive: runningTab(2, true) },
+    { text: 'Promissory Note gains 5 Mana instead of 4; its Mana debt is unchanged.', cards: { [promissoryNote.id]: promissoryNoteP3.id } },
+    { text: 'Balance the Books also draws 2 cards (Transcended, 4 cards).', ultimate: balanceTheBooks(2) },
+    { text: 'Running Tab also makes the next card you play cost 1 less Mana.', passive: runningTab(2, true) },
   ],
 });

@@ -90,9 +90,9 @@ export const hester = character({
   passive: huntersPatience(2),
   ultimate: snare(),
   dupes: [
-    { text: "Hunter's Patience gives 3 Vulnerable.", passive: huntersPatience(3) },
+    { text: "Hunter's Patience applies 3 Vulnerable when an enemy skips an action or Falters, up from 2.", passive: huntersPatience(3) },
     p2(STATS),
-    { text: 'Weighted Net costs 1.', cards: { [weightedNet.id]: weightedNetC3.id } },
+    { text: 'Weighted Net costs 1 Mana.', cards: { [weightedNet.id]: weightedNetC3.id } },
     { text: 'The Snare Closes also applies 2 Vulnerable to all enemies.', ultimate: snare(true) },
     { text: 'The Weak and Vulnerable she applies last 1 turn longer.', passive: huntersPatience(3, true) },
   ],

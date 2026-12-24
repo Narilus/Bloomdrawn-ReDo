@@ -107,10 +107,10 @@ export const sabina = character({
   passive: votiveDebt(25),
   ultimate: offeredHeart(false),
   dupes: [
-    { text: 'Votive Debt inflicts Sacrifice equal to 35% of the damage dealt.', passive: votiveDebt(35) },
+    { text: 'Votive Debt inflicts Sacrifice equal to 35% of the damage dealt, up from 25%.', passive: votiveDebt(35) },
     p2(STATS),
-    { text: 'Rite of Offering costs 1.', cards: { [riteOfOffering.id]: riteOfOfferingP3.id } },
-    { text: 'The Offered Heart inflicts 5 more Offering Rite, and its hits deal 0.2 × Attack more damage.', ultimate: offeredHeart(true) },
-    { text: 'Sacrifice keeps three quarters of its stacks when it ticks, instead of half.', passive: votiveDebt(35, true) },
+    { text: 'Rite of Offering costs 1 Mana.', cards: { [riteOfOffering.id]: riteOfOfferingP3.id } },
+    { text: 'The Offered Heart inflicts 15 Offering Rite instead of 10 and its 5 hits deal 1.2 × her Attack instead of 1 × each (Transcended, 20 instead of 15 and 1.4 × instead of 1.2 ×).', ultimate: offeredHeart(true) },
+    { text: 'Sacrifice keeps 75% of its stacks when it ticks, rounded down, instead of 50%.', passive: votiveDebt(35, true) },
   ],
 });

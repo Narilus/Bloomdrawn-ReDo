@@ -93,10 +93,10 @@ export const anthe = character({
   passive: vigil(false),
   ultimate: hoursKept(false),
   dupes: [
-    { text: 'Vigil also gives Shield equal to her Defense for each Ritual in hand.', passive: vigil(true) },
+    { text: 'Vigil also gives Shield equal to her Defense at end of turn for each Ritual in hand.', passive: vigil(true) },
     p2(STATS),
-    { text: 'Votive Candle costs 4.', cards: { [votiveCandle.id]: votiveCandleP3.id } },
+    { text: 'Votive Candle costs 4 Mana.', cards: { [votiveCandle.id]: votiveCandleP3.id } },
     { text: 'Hours Kept also draws 1 card.', ultimate: hoursKept(true) },
-    { text: 'Held Rituals cost 2 less each turn, not 1.', passive: vigil(true, true) },
+    { text: 'Held Rituals cost 2 less per turn held, instead of 1.', passive: vigil(true, true) },
   ],
 });

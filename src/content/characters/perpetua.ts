@@ -92,10 +92,10 @@ export const perpetua = character({
   passive: censerSmoke(0.75),
   ultimate: communion(0),
   dupes: [
-    { text: 'Censer Smoke heals 1%.', passive: censerSmoke(1) },
+    { text: 'Censer Smoke heals 1% of max HP instead of 0.75%.', passive: censerSmoke(1) },
     p2(STATS),
-    { text: 'Last Rites heals 2.5% for each enemy defeated.', cards: { [lastRites.id]: lastRitesP3.id } },
-    { text: "Communion's maximum is 5% higher.", ultimate: communion(5) },
-    { text: 'Censer Smoke also heals the first time each turn a card triggers a volley.', passive: censerSmoke(1, true) },
+    { text: 'Last Rites heals 2.5% of max HP per enemy it defeats instead of 1.5%.', cards: { [lastRites.id]: lastRitesP3.id } },
+    { text: "Communion's maximum HP restored is 15%, 20% when Transcended.", ultimate: communion(5) },
+    { text: 'Censer Smoke also heals 1% of max HP the first time each turn a card triggers a volley.', passive: censerSmoke(1, true) },
   ],
 });

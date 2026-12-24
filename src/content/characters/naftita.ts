@@ -151,10 +151,10 @@ export const naftita = character({
   passive: bounty(false),
   ultimate: abundance(1),
   dupes: [
-    { text: 'Bounty charges every party member.', passive: bounty(true) },
+    { text: "Bounty charges every party member's ultimate by 10 when the party consumes Embryo, instead of only the lowest.", passive: bounty(true) },
     p2(STATS),
     { text: "Twinning's copies are Retained, not Fleeting.", cards: { [twinning.id]: twinningP3.id } },
-    { text: 'Abundance adds 2 copies.', ultimate: abundance(2) },
+    { text: 'Abundance adds 2 copies to your hand instead of 1.', ultimate: abundance(2) },
     {
       text: 'Libations are Retained, not Fleeting.',
       cards: { [twinning.id]: twinningP5.id, [renewal.id]: renewalP5.id, [blessingOfPlenty.id]: blessingOfPlentyP5.id },

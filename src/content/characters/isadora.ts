@@ -86,10 +86,10 @@ export const isadora = character({
   passive: rapt(1),
   ultimate: danceOf(0),
   dupes: [
-    { text: 'Rapt gives +2.', passive: rapt(2) },
+    { text: 'Rapt gives Tentacles +40% of her Attack damage the first time each turn a card triggers a volley, up from 20%.', passive: rapt(2) },
     p2(STATS),
-    { text: 'Ecstatic Spin costs 3.', cards: { [ecstaticSpin.id]: ecstaticSpinC3.id } },
-    { text: 'Dance of Bells also gains 2 Tentacles.', ultimate: danceOf(2) },
+    { text: 'Ecstatic Spin costs 3 Mana.', cards: { [ecstaticSpin.id]: ecstaticSpinC3.id } },
+    { text: 'Dance of Bells also gives 2 Tentacles.', ultimate: danceOf(2) },
     { text: 'Rapt answers every volley a card triggers, not only the first each turn.', passive: rapt(2, true) },
   ],
 });

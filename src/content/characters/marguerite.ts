@@ -93,10 +93,10 @@ export const marguerite = character({
   passive: fieldDressing(0.2, 2),
   ultimate: stretcherBearers(10),
   dupes: [
-    { text: 'Field Dressing mends 30% of the HP lost, at most 3%.', passive: fieldDressing(0.3, 3) },
+    { text: 'Field Dressing heals 30% of the HP lost since your last turn, up to 3% of max HP (up from 20% and 2%).', passive: fieldDressing(0.3, 3) },
     p2(STATS),
-    { text: 'Triage costs 1.', cards: { [triage.id]: triageP3.id } },
-    { text: 'Stretcher-Bearers heals 14%.', ultimate: stretcherBearers(14) },
-    { text: 'Every heal the party receives in combat is 20% larger.', passive: fieldDressing(0.3, 3, true) },
+    { text: 'Triage costs 1 Mana.', cards: { [triage.id]: triageP3.id } },
+    { text: 'Stretcher-Bearers heals 14% of max HP instead of 10%.', ultimate: stretcherBearers(14) },
+    { text: 'Every heal the party receives in combat is 20% larger, from any source.', passive: fieldDressing(0.3, 3, true) },
   ],
 });

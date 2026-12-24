@@ -120,11 +120,11 @@ export const aranea = character({
   passive: loomOfFate(0.1, 3),
   ultimate: theLoomCloses(false),
   dupes: [
-    { text: 'Each Thread increases her Final Verdict by 15%.', passive: loomOfFate(0.15, 3) },
+    { text: 'Each Thread increases Final Verdict she inflicts by 15%, up from 10%.', passive: loomOfFate(0.15, 3) },
     p2(STATS),
-    { text: 'Weave the Verdict costs 2 and inflicts 50% more Final Verdict.', cards: { [weaveTheVerdict.id]: weaveTheVerdictP3.id } },
-    { text: 'The Loom Closes also inflicts Final Verdict equal to 1.5 × Attack on all enemies.', ultimate: theLoomCloses(true) },
-    { text: 'Threads cap at 5.', passive: loomOfFate(0.15, 5) },
+    { text: 'Weave the Verdict costs 2 Mana and inflicts Final Verdict equal to 4.5 × her Attack, up from 3 ×.', cards: { [weaveTheVerdict.id]: weaveTheVerdictP3.id } },
+    { text: 'The Loom Closes also inflicts Final Verdict equal to 1.5 × her Attack on all enemies.', ultimate: theLoomCloses(true) },
+    { text: 'Threads cap at 5, instead of 3.', passive: loomOfFate(0.15, 5) },
   ],
 });
 

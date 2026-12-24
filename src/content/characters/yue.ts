@@ -102,10 +102,10 @@ export const yue = character({
   passive: elixirPatience(0.5),
   ultimate: elixirShared(0),
   dupes: [
-    { text: 'Elixir Patience heals 0.75% for each Ritual.', passive: elixirPatience(0.75) },
+    { text: 'Elixir Patience heals 0.75% of max HP at end of turn for each Ritual in hand, up from 0.5%.', passive: elixirPatience(0.75) },
     p2(STATS),
-    { text: 'Rite of Mending heals 0.3% for each Essence.', cards: { [riteOfMending.id]: riteOfMendingP3.id } },
-    { text: "The Elixir Shared's maximum is 4% higher.", ultimate: elixirShared(4) },
-    { text: 'Rite of Mending also gives Shield: her Defense, plus a tenth of it for each Essence.', cards: { [riteOfMending.id]: riteOfMendingP5.id } },
+    { text: 'Rite of Mending heals 0.3% of max HP per Essence instead of 0.2%.', cards: { [riteOfMending.id]: riteOfMendingP3.id } },
+    { text: "The Elixir Shared's maximum HP restored is 16%, 20% when Transcended.", ultimate: elixirShared(4) },
+    { text: 'Rite of Mending also gives Shield equal to her Defense, plus 10% of her Defense for each Essence.', cards: { [riteOfMending.id]: riteOfMendingP5.id } },
   ],
 });

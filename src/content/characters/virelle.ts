@@ -107,10 +107,10 @@ export const virelle = character({
   // Hits every enemy, for the wow of a rare ultimate (owner, 25 Oct).
   ultimate: thousandCuts(5),
   dupes: [
-    { text: 'Opened Vein gains 2 Embryo.', passive: openedVein(2) },
+    { text: 'The first time each turn you apply Bleed, Opened Vein gives 2 Embryo instead of 1.', passive: openedVein(2) },
     p2(STATS),
-    { text: "Open the Wound's detonation is three times the Bleed.", cards: { [openTheWound.id]: openTheWoundC3.id } },
-    { text: 'Thousand Cuts hits 2 more times.', ultimate: thousandCuts(7) },
+    { text: "Open the Wound's detonation makes the enemy lose HP equal to 3 × its Bleed, instead of 2 ×.", cards: { [openTheWound.id]: openTheWoundC3.id } },
+    { text: 'Thousand Cuts hits 7 times instead of 5 (Transcended, 9 instead of 7).', ultimate: thousandCuts(7) },
     { text: 'Bleed on enemies no longer loses a stack when it ticks, whoever applied it.', passive: openedVein(2, true) },
   ],
 });
