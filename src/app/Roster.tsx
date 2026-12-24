@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { itemCount } from '../content/items.ts';
 import { registry } from '../content/registry.ts';
-import { critOf, describeCharacter, type CardDef, type Stats, type WeaponDef } from '../engine/index.ts';
+import { critOf, describeCard, describeCharacter, formulaText, type CardDef, type CharacterDef, type Stats, type WeaponDef } from '../engine/index.ts';
 import { fieldedCharacter, runCardText, type Growth } from '../game/expedition.ts';
 import { affordableLevels, ascend, ascensionCost, ASCENSIONS, ASCENSION_PULLS, ascensionsOf, levelCap, levelCost, levelOf, MAX_LEVEL, MEMORIES, type GrowthResult } from '../game/levels.ts';
 import { DEPTH_BAND, DEPTH_MAX, rewardMultiplier } from '../game/depth.ts';
@@ -634,11 +634,15 @@ function CharacterPage({
   const def = fieldedCharacter(id, registry, growth);
   const [gained, setGained] = useState(0);
   const [tab, setTab] = useState<Tab>(weapon ? 'weapon' : 'attributes');
+  const [selectedCard, setSelectedCard] = useState<CardDef | null>(null);
   if (!base || !def) return null;
   const tabs = weapon ? [WEAPON_TAB, ...TABS] : TABS;
   const potential = growth.dupes?.[id] ?? 0;
   const at = ids.indexOf(id);
-  const step = (by: number) => onStep(ids[(at + by + ids.length) % ids.length]!);
+  const step = (by: number) => {
+    setSelectedCard(null);
+    onStep(ids[(at + by + ids.length) % ids.length]!);
+  };
   return (
     <div className={`character-page domain-${def.domain}`} aria-label={def.name}>
       <nav className="character-nav" aria-label="Character">
@@ -677,7 +681,7 @@ function CharacterPage({
               {growing && <Growing id={id} {...growing} onGained={setGained} />}
             </>
           )}
-          {tab === 'kit' && <Kit id={id} growth={growth} />}
+          {tab === 'kit' && <Kit id={id} growth={growth} onSelect={setSelectedCard} />}
           {tab === 'potential' &&
             (base.dupes?.length ? (
               <section>
@@ -697,6 +701,7 @@ function CharacterPage({
             ))}
         </div>
       </div>
+      {selectedCard && <CardDetail id={id} owner={def} card={selectedCard} growth={growth} onClose={() => setSelectedCard(null)} />}
       {gained > 0 && growing && (
         <div className="result reward ascension-reward" role="dialog" aria-label="Ascension reward">
           <h2 className="panel-title">Ascended</h2>
@@ -746,24 +751,25 @@ function StatList({ stats, compact = false }: { stats: Stats | undefined; compac
   );
 }
 
-/** Her passive, ultimate and cards, with the numbers her stats fix. */
-function Kit({ id, growth }: { id: string; growth: Growth }) {
+/** Her passive, ultimate and cards, with the numbers her stats fix. Selecting a card opens its formula. */
+function Kit({ id, growth, onSelect }: { id: string; growth: Growth; onSelect: (card: CardDef) => void }) {
   const def = fieldedCharacter(id, registry, growth);
   if (!def) return null;
   const kit = describeCharacter(def);
   const cards = def.cards.map((c) => registry.cards[c]).filter((c): c is CardDef => c !== undefined);
   const rewards = Object.values(registry.cards).filter((c) => c.reward && c.owner === id);
   const face = (card: CardDef) => (
-    <CardFace
-      key={card.id}
-      id={card.id}
-      def={card}
-      owner={def}
-      text={runCardText({ card: card.id, owner: id }, registry, { charge: false, keywords: false, mark: markNumber }, growth)}
-      cost={card.cost}
-      registry={registry}
-      playable
-    />
+    <button key={card.id} type="button" className="character-card" aria-label={`Show ${card.name} formula`} onClick={() => onSelect(card)}>
+      <CardFace
+        id={card.id}
+        def={card}
+        owner={def}
+        text={runCardText({ card: card.id, owner: id }, registry, { charge: false, keywords: false, mark: markNumber }, growth)}
+        cost={card.cost}
+        registry={registry}
+        playable
+      />
+    </button>
   );
   return (
     <>
@@ -789,6 +795,7 @@ function Kit({ id, growth }: { id: string; growth: Growth }) {
         </section>
       )}
       <h3>Cards</h3>
+      <p className="character-kit-hint">Select a card to see its formula.</p>
       <div className="character-cards">{cards.map(face)}</div>
       {rewards.length > 0 && (
         <>
@@ -797,5 +804,55 @@ function Kit({ id, growth }: { id: string; growth: Growth }) {
         </>
       )}
     </>
+  );
+}
+
+/**
+ * A card selected from her Kit: its face with her numbers, and the card's formula outside combat
+ * (DESIGN.md "Cards"). A modal over her page; Close, Escape or the backdrop dismisses it.
+ */
+function CardDetail({ id, owner, card, growth, onClose }: { id: string; owner: CharacterDef; card: CardDef; growth: Growth; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    close.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, { capture: true });
+    return () => window.removeEventListener('keydown', onKey, { capture: true });
+  }, [onClose]);
+  return (
+    <div className="card-detail-overlay" onClick={onClose}>
+      <div className="card-detail-panel" role="dialog" aria-modal="true" aria-label={`${card.name} formula`} onClick={(e) => e.stopPropagation()}>
+        <header className="card-detail-head">
+          <h2 className="card-detail-title">{card.name}</h2>
+          <button ref={close} type="button" className="card-detail-close" onClick={onClose}>
+            Close
+          </button>
+        </header>
+        <div className="card-detail-body">
+          <div className="card-detail-face">
+            <CardFace
+              id={card.id}
+              def={card}
+              owner={owner}
+              text={runCardText({ card: card.id, owner: id }, registry, { charge: false, keywords: false, mark: markNumber }, growth)}
+              cost={card.cost}
+              registry={registry}
+              playable
+            />
+          </div>
+          <section className="card-detail-formula" aria-label="Formula">
+            <h3>Formula</h3>
+            <p className="card-detail-formula-text">{describeCard(card, registry, formulaText, { charge: false, keywords: false })}</p>
+            <p className="card-detail-note">The card shows her numbers; the formula shows how it scales outside combat.</p>
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -473,8 +473,15 @@ describe('card rewards', () => {
     };
     expect(runCardText(oil, registry, { mark }, exp, party)).toBe(`Gain 1 Tentacle. Heal ${heal} HP.`);
     expect(marks).toEqual([['1', undefined], [String(heal), undefined]]);
-    // Without a party (the Roster and the card gallery), the formula stays as written.
-    expect(runCardText(oil, registry)).toBe("Gain 1 Tentacle. Heal 1% of the party's max HP.");
+    // Without a party (the Roster and the card gallery), the share reads as its share of max HP, unmarked.
+    expect(runCardText(oil, registry)).toBe('Gain 1 Tentacle. Heal 1% of max HP.');
+    const marksWithoutParty: Array<[string, string | undefined]> = [];
+    const markWithoutParty = (text: string, kind?: 'damage' | 'shield') => {
+      marksWithoutParty.push([text, kind]);
+      return text;
+    };
+    expect(runCardText(oil, registry, { mark: markWithoutParty })).toBe('Gain 1 Tentacle. Heal 1% of max HP.');
+    expect(marksWithoutParty).toEqual([['1', undefined]]);
   });
 });
 

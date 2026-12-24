@@ -123,6 +123,13 @@ test('the Focus menu narrows by Domain, and a character is inspected before she 
   await lian.getByRole('tab', { name: 'Kit' }).click();
   await expect(lian.locator('.character-cards .card').first()).toBeVisible();
   await page.screenshot({ path: 'test-results/screenshots/banner-inspect-kit.png' });
+  // Her Kit is the same as the Roster's: selecting a card opens its formula, and Close dismisses it.
+  await lian.locator('.character-card').first().click();
+  const detail = page.getByRole('dialog', { name: / formula$/ });
+  await expect(detail).toBeVisible();
+  await expect(detail.locator('.card')).toBeVisible();
+  await detail.getByRole('button', { name: 'Close' }).click();
+  await expect(detail).toHaveCount(0);
   await lian.getByRole('tab', { name: 'Potential' }).click();
   await expect(lian.getByRole('list', { name: 'Potential' }).locator('li')).toHaveCount(5);
   // The arrows step through the narrowed pool only, round from its last to its first, and Back returns to the menu as it was.

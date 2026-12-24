@@ -4091,6 +4091,12 @@ kbd {
   color: var(--antique-gold);
 }
 
+.character-kit-hint {
+  margin: -6px 0 0;
+  font-size: 14px;
+  opacity: 0.65;
+}
+
 .character-cards {
   display: flex;
   flex-wrap: wrap;
@@ -4101,6 +4107,122 @@ kbd {
 /* Smaller than in the hand, so the kit and the reward cards fit on the page. */
 .character-cards .card {
   --card-em: 14px;
+}
+
+/* A card in the Kit selects its formula: the face itself is the button, lifted on hover and focus. */
+.character-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0.8em;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.character-card:hover,
+.character-card:focus-visible {
+  transform: translateY(-4px);
+  outline: none;
+}
+
+.character-card:hover .card,
+.character-card:focus-visible .card {
+  box-shadow:
+    0 0 0 3px rgba(242, 196, 196, 0.6),
+    0 12px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* A selected card's face and its formula, modal over her page (Roster and banner Inspect). */
+.card-detail-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: rgba(18, 12, 16, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.card-detail-panel {
+  width: min(920px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 22px 28px 26px;
+  border: 1px solid rgba(184, 149, 90, 0.7);
+  border-radius: 12px;
+  background: rgba(38, 24, 35, 0.97);
+  box-shadow:
+    0 0 0 3px rgba(30, 21, 25, 0.6),
+    0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.card-detail-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.card-detail-title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+.card-detail-close {
+  padding: 2px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 149, 90, 0.6);
+  background: transparent;
+  color: var(--petal-ivory);
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card-detail-close:hover,
+.card-detail-close:focus-visible {
+  border-color: var(--blush);
+}
+
+.card-detail-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.card-detail-face .card {
+  --card-em: 20px;
+}
+
+.card-detail-formula h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 24px;
+  color: var(--antique-gold);
+}
+
+.card-detail-formula-text {
+  margin: 0 0 14px;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--parchment);
+}
+
+.card-detail-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.7;
 }
 
 /* Weapons (M6.8): a glyph framed in its rarity colour until the art pass, its card and its tile. */

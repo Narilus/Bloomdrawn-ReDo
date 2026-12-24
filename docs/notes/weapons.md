@@ -139,7 +139,7 @@ Weapons belong to presets (owner, 15 Nov), so the page has no Weapon tab and sho
 ```
 
 - **Attributes:** base stats (HP, Attack, Defense, Crit Rate, Crit Damage); level, the EXP bank, Level up and Ascend.
-- **Kit:** the five cards and reward cards, the passive, the ultimate and its Transcended form.
+- **Kit:** the five cards and reward cards, the passive, the ultimate and its Transcended form. Selecting a card opens its face and base formula outside combat.
 - **Potential:** P1 to P5, the ones reached lit.
 
 ## Team presets

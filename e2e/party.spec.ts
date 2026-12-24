@@ -33,6 +33,22 @@ test('the roster shows a kit, and a run starts with the team chosen, in its orde
   await expect(page.locator('.character-cards .card')).toHaveCount(7);
   expect(await artHeight(page, '.character-art img')).toBeCloseTo(antheHeight, 0);
   await page.screenshot({ path: 'test-results/screenshots/character-page.png' });
+  // Selecting a card shows its face and base formula, outside combat; Escape, Close and the backdrop dismiss it.
+  await page.getByRole('button', { name: 'Show Strike formula' }).click();
+  const strike = page.getByRole('dialog', { name: 'Strike formula' });
+  await expect(strike).toBeVisible();
+  await expect(strike.locator('.card')).toBeVisible();
+  await expect(strike).toContainText('Deal 3 × Attack damage. Consume 1 Embryo: apply 1.34 × Attack Poison.');
+  await page.keyboard.press('Escape');
+  await expect(strike).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show Defense formula' }).click();
+  const defense = page.getByRole('dialog', { name: 'Defense formula' });
+  await expect(defense).toBeVisible();
+  await defense.getByRole('button', { name: 'Close' }).click();
+  await expect(defense).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show Strike formula' }).click();
+  await page.locator('.card-detail-overlay').click({ position: { x: 10, y: 10 } });
+  await expect(page.getByRole('dialog', { name: 'Strike formula' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'Back' }).click();
 

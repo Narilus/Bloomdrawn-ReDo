@@ -415,20 +415,21 @@ export function fieldedCharacter(id: string, registry: Registry, growth: Growth 
 /**
  * A run card's text with its owner's stats (at her dupe level and level) as numbers; what depends on
  * the fight shows as written. Given the run party's HP, a `percent` formula shows the share it heals
- * or costs for that party; without it, the formula reads as written.
+ * or costs for that party; without it, it reads as its share of max or current HP (`1% of max HP`).
  */
 export function runCardText(card: RunCard, registry: Registry, options: TextOptions = {}, growth: Growth = {}, party?: Record<PartyHp, number>): string {
   const def = registry.cards[card.card];
   const stats = fieldedCharacter(card.owner ?? '', registry, growth)?.stats;
   if (!def) return card.card;
   const byStats = stats ? showStats(stats, options.mark) : formulaText;
-  const show: ShowAmount = !party
-    ? byStats
-    : (f, kind) => {
-        if (typeof f !== 'object' || !('percent' in f)) return byStats(f, kind);
-        const text = String(Math.floor(shareOf(f, party)));
-        return options.mark ? options.mark(text, kind === 'stacks' || kind === 'heal' ? undefined : kind) : text;
-      };
+  const show: ShowAmount = (f, kind) => {
+    if (typeof f === 'object' && 'percent' in f) {
+      if (!party) return `${f.percent}% of ${f.of === 'hp' ? 'current' : 'max'} HP`;
+      const text = String(Math.floor(shareOf(f, party)));
+      return options.mark ? options.mark(text, kind === 'stacks' || kind === 'heal' ? undefined : kind) : text;
+    }
+    return byStats(f, kind);
+  };
   return describeCard(def, registry, show, options);
 }
 
