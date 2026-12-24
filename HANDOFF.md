@@ -4,7 +4,7 @@ This is the current-session handoff. `HANDOVER.md` is the original 18 Oct backgr
 
 ## State
 
-- **Branches:** `Deepseek` is clean and level with `origin/Deepseek` at `c0c615b`; `main` is release 0.2.0 at `21c76f7` with tag `v0.2.0` on `51c05ed`. `main..Deepseek` is linear (18 commits; `main` is the merge base), so the merge is a fast-forward.
+- **Branches:** `Deepseek` is clean and level with `origin/Deepseek`; its tip is this handoff commit (check `git log -1`). `main` is release 0.2.0 at `21c76f7` with tag `v0.2.0` on `51c05ed`. `main..Deepseek` is linear (`git log --oneline main..Deepseek` lists every commit since `main`; `main` is the merge base), so the merge is a fast-forward.
 - **Never commit or edit:** the untracked `.opencode/` (local agents/config) and `art/concepts/` (owner's concepts). Everything else in the tree is tracked.
 - **Last verified on `Deepseek`:** `npm run check` — 108 files, 1,112 tests; `npm run build`; `npm run e2e` — 40/40 (24 Dec). GitHub Actions `Check` runs `npm ci`, `npm run check`, `npm run build` on pushes and PRs.
 - **Machine:** Windows 11, PowerShell, Node 26. `ffmpeg` is not on `PATH`; `npm run art -- pick ...` needs `C:\Program Files\HakuNeko Desktop` prepended to `PATH` (that build has libwebp). **WSL is not installed here**, and `docs/ARCHITECTURE.md` says builds are packaged on Linux; the 0.2.0 Linux AppImage was made on Linux, so the AppImage may need the owner's Linux machine (see the packaging step below).
@@ -100,7 +100,7 @@ Paste this into the new session:
 ```text
 You are taking over Bloomdrawn in D:\Dev\Projects\Bloomdrawn-ReDo-clone (Windows, PowerShell). Read, in order: CLAUDE.md, HANDOFF.md, PLAN.md (especially "Current task" and "Deepseek branch plan"), the tail of DECISIONS.md, CHANGELOG.md, and skim docs/DESIGN.md and docs/ARCHITECTURE.md.
 
-State: branch Deepseek is clean and level with origin/Deepseek at c0c615b; main is release 0.2.0 at 21c76f7 (tag v0.2.0 on 51c05ed) and main..Deepseek is linear, so the merge is a fast-forward. Never commit or edit the untracked .opencode/ or art/concepts/. Last verified on Deepseek: npm run check (108 files, 1,112 tests), npm run build, npm run e2e (40/40). The machine is Windows 11; WSL is not installed, so see HANDOFF.md about the Linux AppImage.
+State: branch Deepseek is clean and level with origin/Deepseek (its tip is the handoff commit; check git log -1); main is release 0.2.0 at 21c76f7 (tag v0.2.0 on 51c05ed) and main..Deepseek is linear, so the merge is a fast-forward. Never commit or edit the untracked .opencode/ or art/concepts/. Last verified on Deepseek: npm run check (108 files, 1,112 tests), npm run build, npm run e2e (40/40). The machine is Windows 11; WSL is not installed, so see HANDOFF.md about the Linux AppImage.
 
 Your job this session (owner, 24 Dec): merge Deepseek into main, then cut the next release with an updated CHANGELOG.md. HANDOFF.md has the full steps; in short:
 1. Verify Deepseek (git status; npm run check; npm run e2e), merge it into main (fast-forward) and push main.
