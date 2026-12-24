@@ -386,6 +386,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - DESIGN drift (owner, 24 Dec, later): the DESIGN.md audit's changes agreed: skill levels are deferred as future work (removed from the Systems table, listed under Later); a self-sacrifice content warning is added to DESIGN and README (cards and choices that cost HP); Spirit's out-damage balance claim in the feel notes is dropped. Other audit corrections follow the built game.
 - Enemy inspection (owner, 24 Dec): built 24 Dec (`8f34a67`): clicking an enemy's plate or sprite in combat opens a small window with its description and live moveset; a Boss lists each HP bar, phase names and its Rouse. Close, Escape or a click outside dismisses it; the hand waits while it is open. Every enemy definition carries a description.
 - Enemy inspection (owner, 24 Dec, later): approved as built; the 61 enemy descriptions are kept as written.
+- Merge and release (owner, 24 Dec): the next session merges the `Deepseek` branch into `main` and creates the next release with an updated `CHANGELOG.md`.
 
 ## Open
 - None. New questions are added here as they come up.
