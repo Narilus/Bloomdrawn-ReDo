@@ -32,7 +32,7 @@ interface Entry {
 }
 
 function entriesOf(profile: Profile, tag: ItemTag): Entry[] {
-  const blooms: Entry = { id: BLOOMS, name: `${BLOOM}s`, icon: 'bloom', text: 'One pull on a banner. Runs, ascensions and milestones give them; nothing sells them.', n: profile.pulls };
+  const blooms: Entry = { id: BLOOMS, name: `${BLOOM}s`, icon: 'bloom', text: 'One pull on a banner. Runs, ascensions, Trials and profile levels give them; nothing sells them.', n: profile.pulls };
   const items = Object.entries(ITEMS)
     .filter(([, item]) => item.tag === tag)
     .map(([id, item]) => ({ id, name: item.name, icon: item.icon, text: item.text, n: profile.items?.[id] ?? 0, ...(item.flag && { flag: item.flag }) }));

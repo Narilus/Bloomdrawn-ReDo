@@ -155,7 +155,7 @@ export const selectedText = (id: string, result: Extract<SelectResult, { ok: tru
     ? `${characterName(id)} joins the roster.`
     : result.dupe === 'overflow'
       ? `${characterName(id)} is past P5: ${result.pollen} Pollen instead.`
-      : `${characterName(id)} reaches C${result.dupe}.`;
+      : `${characterName(id)} reaches P${result.dupe}.`;
 
 /** Choosing the banner character an SSR Selector gives: a tile each, then Take. */
 export function SelectorPicker({ profile, busy, onTake, onCancel }: { profile: Profile; busy: boolean; onTake: (id: string) => void; onCancel: () => void }) {
@@ -175,7 +175,7 @@ export function SelectorPicker({ profile, busy, onTake, onCancel }: { profile: P
           >
             <Art id={id} className="roster-art" />
             <strong>{characterName(id)}</strong>
-            <span>{profile.owned.includes(id) ? `Owned${profile.dupes?.[id] ? `, C${profile.dupes[id]}` : ''}` : 'Not owned'}</span>
+            <span>{profile.owned.includes(id) ? `Owned${profile.dupes?.[id] ? `, P${profile.dupes[id]}` : ''}` : 'Not owned'}</span>
           </button>
         ))}
       </div>

@@ -36,6 +36,15 @@ describe('items', () => {
     expect([...MEMORIES.map((m) => m.item), ...MATERIAL_ITEMS].filter((id) => WARE_PRICES[id] === undefined)).toEqual([]);
   });
 
+  it("the run's card pool holds every card reward, with no duplicates or strays", () => {
+    const pool = M3_EXPEDITION.cards.pool;
+    expect(pool.length).toBe(new Set(pool).size);
+    const rewards = Object.values(registry.cards).filter((card) => card.reward).map((card) => card.id);
+    // Each Domain's generic card is a reward too, so the four of them are in `rewards`.
+    expect(rewards.filter((id) => registry.cards[id]!.domain !== undefined)).toHaveLength(4);
+    expect([...rewards].sort()).toEqual([...pool].sort());
+  });
+
   it('every weapon has its picked icon (M6.8)', () => {
     expect(Object.keys(registry.weapons).filter((id) => !hasWeaponArt(id))).toEqual([]);
   });
