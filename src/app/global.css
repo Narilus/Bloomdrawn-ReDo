@@ -3191,12 +3191,14 @@ kbd {
   gap: 14px;
 }
 
+.options-check span,
 .options-kinds span {
   display: flex;
   align-items: baseline;
   gap: 12px;
 }
 
+.options-check small,
 .options-kinds small {
   font-size: 17px;
   opacity: 0.7;
@@ -4216,13 +4218,6 @@ kbd {
   font-size: 20px;
   line-height: 1.45;
   color: var(--parchment);
-}
-
-.card-detail-note {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.4;
-  opacity: 0.7;
 }
 
 /* Weapons (M6.8): a glyph framed in its rarity colour until the art pass, its card and its tile. */

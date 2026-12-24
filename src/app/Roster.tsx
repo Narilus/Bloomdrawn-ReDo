@@ -849,7 +849,6 @@ function CardDetail({ id, owner, card, growth, onClose }: { id: string; owner: C
           <section className="card-detail-formula" aria-label="Formula">
             <h3>Formula</h3>
             <p className="card-detail-formula-text">{describeCard(card, registry, formulaText, { charge: false, keywords: false })}</p>
-            <p className="card-detail-note">The card shows her numbers; the formula shows how it scales outside combat.</p>
           </section>
         </div>
       </div>

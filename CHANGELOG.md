@@ -21,8 +21,15 @@ A combat log, enemy inspection, more to find in the Labyrinth and new wares in t
 ### Profile Shop
 - **EXP and Materials tabs:** Ducats now buy Faint, Clear and Vivid Memories (40, 200 and 800 Ducats) and each Domain's ascension material (500), beside Character duplicates for Pollen.
 
+### Characters
+- **Card formulas:** select any card in a character's Kit on the Roster or banner Inspect page to open it enlarged with its base formula (for example `Deal 3 × Attack damage`), so you can see how it scales outside combat.
+- **Clearer Potentials:** every Potential level now states exactly what it changes — Mana costs in Mana, heals as a share of max HP, damage as ratios of Attack or Defense, and the values before and after.
+
 ### Fixed
 - **Card rewards:** a run offered only the starter four's cards and the four Domain generic cards, so the reward cards of the other fourteen characters never appeared. They are now offered.
+- **Card text in a run:** Victory card offers and the run deck now show the healed or lost HP for the current party on cards like Anointing Oil, instead of a percent formula.
+- **Card text outside combat:** Roster and Inspect cards now read `Heal 1% of max HP.` instead of `Heal 1% of the party's max HP.`
+- **Options:** the Visual tab's explanations now sit apart from their option labels instead of running into them.
 - **Potential labels:** the SSR Selector still showed the old `C` for Potential; it now reads `P`, as everywhere else.
 - **Inventory:** the Bloom entry said milestones give pulls; it now names runs, ascensions, Trials and profile levels.
 
