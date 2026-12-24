@@ -226,3 +226,65 @@ is needed. The owner approved this wave (24 Dec); numbers stay placeholders for 
 5. **Curse acquisition:** Events for now, with both scopes implemented.
 6. **Relic and Event wave:** the eight relics and four Events are approved; numbers remain
    placeholders for the lab.
+
+## 10. Lab report (24 Dec, after the reward-card pool fix)
+
+A measuring report; no numbers were changed. `npm run lab:run` with its defaults (5 boards a party a
+depth, depths 1, 10, 20, 30, 40, 45, 50; Starters and the six pairings; Average P0 and Strong P2 with
+signatures), and the same command on the commit before the pool fix (`9ed2f90`, in a scratch worktree)
+to isolate `4865483`'s effect. The Starters' per-team rows are identical in the two runs (their
+eligible pool did not change), so the seeds line up; per cell that is 5 boards, steps of 20 points.
+
+### Whole runs at `6a390b6`
+
+| Depth | Build | Won | HP at the Boss | Fell to fight / elite / Bloom node / Boss | Stage at the Boss | Fights | Healed in fights |
+|---|---|---:|---:|---:|---|---:|---:|
+| 1 | Average | 86% (30/35) | 72% | 2 / 0 / 0 / 3 | Flowering 33 | 6.8 | 8% |
+| 1 | Strong | 100% (30/30) | 95% | 0 / 0 / 0 / 0 | Flowering 30 | 7.0 | 5% |
+| 10 | Average | 100% (35/35) | 85% | 0 / 0 / 0 / 0 | Flowering 35 | 6.4 | 5% |
+| 10 | Strong | 100% (30/30) | 95% | 0 / 0 / 0 / 0 | Flowering 30 | 6.4 | 3% |
+| 20 | Average | 91% (32/35) | 81% | 0 / 2 / 0 / 1 | Flowering 33 | 6.9 | 8% |
+| 20 | Strong | 100% (30/30) | 98% | 0 / 0 / 0 / 0 | Flowering 30 | 7.0 | 3% |
+| 30 | Average | 86% (30/35) | 71% | 0 / 1 / 0 / 4 | Flowering 34 | 6.6 | 11% |
+| 30 | Strong | 100% (30/30) | 94% | 0 / 0 / 0 / 0 | Flowering 30 | 6.6 | 6% |
+| 40 | Average | 74% (26/35) | 66% | 0 / 1 / 0 / 8 | Flowering 34 | 6.4 | 10% |
+| 40 | Strong | 100% (30/30) | 91% | 0 / 0 / 0 / 0 | Flowering 30 | 6.4 | 6% |
+| 45 | Average | 6% (2/35) | 59% | 8 / 16 / 0 / 9 | Flowering 11 | 4.0 | 5% |
+| 45 | Strong | 83% (25/30) | 79% | 1 / 1 / 0 / 3 | Flowering 28 | 6.2 | 11% |
+| 50 | Average | 3% (1/35) | 64% | 9 / 18 / 0 / 7 | Flowering 8 | 2.9 | 2% |
+| 50 | Strong | 67% (20/30) | 82% | 3 / 1 / 0 / 6 | Flowering 26 | 5.5 | 8% |
+
+**Against the targets (owner, 5 Dec):** Depth 40 Average sits in its 60–80% band (74%); Depth 45
+and 50 Average sit at or just below the low end of 5–15% (6%, 3%); Strong is 90%+ to Depth 40
+(100%) and about 60% at 45–50 (83%, 67%). Average at Depths 1–30 is a little above the 60–80% band
+(86–100%), as it was before the fix; with 35 boards a depth the noise is about ±8 points (one
+standard error).
+
+### What the reward-pool fix did
+
+Old pool: 12 cards (the starter four's own 8 and the 4 Domain generic); new pool: all 36 character
+reward cards and 4 generics. `rollCards` narrows the pool to cards someone in the party may own, so:
+Starters' eligible pool is unchanged (12 → 12); each pairing's goes 6 → 10 (their two newer members'
+own cards are now offered); a Sabina team's goes 3–6 → 9–10.
+
+| Teams | Boards | Depth | Average, old → new | Strong, old → new |
+|---|---|---:|---|---|
+| Six pairings (`--teams Unbound,Rapture,Flesh,Spirit`, 16 seeds) | 96 | 40 | 82% → 78% | 100% → 100% |
+| | 96 | 45 | 21% → 14% | 88% → 86% |
+| Sabina's teams (`--sabina`, 8 seeds) | 112 | 40 | 74% → 82% | 100% → 99% |
+| | 112 | 50 | 4% → 4% | 71% → 67% |
+
+- The pairings moved −4 and −7 points on Average, inside noise (about ±5 points at 96 boards) and
+  mixed by team (at Depth 45, Rapture + Flesh 31% → 6% and Spirit + Rapture 19% → 6%, while Flesh +
+  Unbound went 6% → 13%).
+- Sabina's teams, whose eligible pool was smallest before, gained on Average at Depth 40 (74% →
+  82%; ±5 points at 112 boards), and are level at Depth 50; most of the gain is in the Perpetua 3:1
+  teams (+6 boards of 48), with Pure Rapture (Sabina) +1, the Sabina 3:1 teams +2 (mixed) and Pure
+  Rapture (Faustina) even.
+- The default table's totals move the same way (Depth 40 Average 83% → 74%, Depth 45 Average 17% →
+  6% on 5 seeds; Depth 45 Strong 90% → 83%, Depth 50 Strong 57% → 67%).
+
+**Reading:** the fix does what it was meant to (newer characters' reward cards are offered) and is
+not a balance alarm; the scripted player always takes the first card offered, so the small shifts
+are mostly a different random draw rather than the new cards being weaker. Left as built; no number
+change follows unless the owner asks.

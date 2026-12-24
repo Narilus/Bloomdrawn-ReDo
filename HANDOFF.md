@@ -21,7 +21,7 @@ All accepted by the owner except the new Profile Shop tabs (EXP and Materials), 
 | `4d26cd5`, `9bea86d` | Curse art briefs/prompts and the owner's picks (Hollow Ache 01, Trembling Hand 02, Blood Bloom 01, Sapping Knot 01, Gnawing Doubt 02) |
 | `91f395f` | Art tooling (`prompt`, `import`, Codex lookup via `CODEX_BIN`/PATH/Windows default) and CI Check workflow (accepted) |
 | `9ed2f90` | Profile Shop EXP and Materials tabs bought with Ducats (Memories 40/200/800, Domain material 500 — placeholders), beside Character dupes for Pollen |
-| `4865483` | Fixed the run's card-reward pool: it held only 12 cards, so 28 reward cards of the 14 newer characters were never offered; now all 36 character reward cards + 4 Domain generic cards, with an invariant test (starter golden replay unchanged). Also `C` → `P` labels in the SSR Selector UI and Inventory pull-source copy |
+| `4865483` | Fixed the run's card-reward pool: it held only 12 cards, so 28 reward cards of the 14 newer characters were never offered; now all 36 character reward cards + 4 Domain generic cards, with an invariant test (starter golden replay unchanged); labbed 24 Dec (`docs/notes/run-variety.md` §10, no number changes). Also `C` → `P` labels in the SSR Selector UI and Inventory pull-source copy |
 | `6891d50` | DESIGN.md drift audit: corrected DESIGN against the built game and aligned ARCHITECTURE, README, CLAUDE, DECISIONS and PLAN |
 | `8f34a67` | Enemy inspection: clicking an enemy's plate or sprite in combat opens a small window with its description and live moveset (Bosses: each HP bar, phase and Rouse); 61 enemy descriptions; `previewIntentDef`, `enemyInfo.ts`, `EnemyInfoPanel`; tests and e2e (accepted 24 Dec) |
 | `1201a7d`, `d44a8f2`, `0bb1948` | Decision/acceptance records and the branch plan |
@@ -36,7 +36,7 @@ Read `DECISIONS.md` (tail) and the `Deepseek branch plan` in `PLAN.md` for the f
 - Skill levels are deferred, documented as designed but not built.
 - Enemy inspection is built and accepted (24 Dec, `8f34a67`): click an enemy's plate or sprite in combat for a small window with its description and live moveset; Close, Escape or an outside click dismisses it and the hand waits while it is open. The 61 enemy descriptions are kept as written.
 - Combat-scoped Curses are engine-ready (`inflictCurse`, Gnawing Doubt) but **no live enemy uses them yet**. Ask the owner before assigning one.
-- Run-variety and Shop-wares numbers are placeholders for balance; the reward-pool fix has not been labbed.
+- Run-variety and Shop-wares numbers are placeholders for balance. The reward-pool fix was labbed 24 Dec (`docs/notes/run-variety.md` §10): offers now include newer characters' cards, the shifts are inside noise and no number was changed.
 - Curses: ownerless, front member is actor/owner/trigger source; Events are the only run-Curse source for now.
 - Design numbers stay the owner's call; feel is signed off only by the owner playing.
 
@@ -47,7 +47,6 @@ The next feature is the owner's choice. Candidates on the branch plan: OST (need
 Worth mentioning to the owner when relevant:
 
 - The new Profile Shop tabs (`npm run dev` → Shop → EXP / Materials) have not had a play check.
-- The reward-card pool now adds 28 cards to offers for parties with newer characters and has not been labbed; run `npm run lab` / `npm run lab:run` if a balance report is asked for.
 - Small follow-ups only when their area is touched: a "where to change what" map in `docs/ARCHITECTURE.md`; durable review screenshots under `art/cut/`; splitting large UI files only as part of feature work.
 
 ## Working notes
@@ -71,7 +70,7 @@ What is done on Deepseek: combat log, run variety (Curses, Camp services, Shop c
 
 The project rules in CLAUDE.md are binding: engine pure and content-free, content is data, UI shows engine previews, never weaken or skip tests, no acceptance harnesses or agent-run feel tests, hardening is bounded to bugs actually found, and the owner alone signs off feel and open design questions. Ask him when a real design, number or feel call is open; do not invent rules.
 
-Next steps: the owner chooses what is next. Candidates are an OST once he finds a source or revisiting deferred skill levels. Do not start either until he says so. Open threads to remember: the new Shop tabs await the owner's play check; combat-scoped Curses have no live enemy using inflictCurse yet; Shop wares prices and run-variety numbers are placeholders; the reward-pool fix has not been labbed.
+Next steps: the owner chooses what is next. Candidates are an OST once he finds a source or revisiting deferred skill levels. Do not start either until he says so. Open threads to remember: the new Shop tabs await the owner's play check; combat-scoped Curses have no live enemy using inflictCurse yet; Shop wares prices and run-variety numbers are placeholders; the reward-pool fix was labbed 24 Dec (report in docs/notes/run-variety.md §10), no number changes.
 
 Start by checking git status and giving the owner a short status summary, then ask what he wants to work on. For implementation, delegate to the builder subagent with a self-contained brief, review its changes yourself, run the checks, commit to Deepseek and push when green.
 ```
