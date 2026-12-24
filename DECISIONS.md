@@ -377,6 +377,11 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Camps and Shops (owner, 24 Dec): Camps offer Rest (30% max HP), Purge (remove one Curse) and Vigil (every member gains 25 ultimate charge); Symptoms stay untreatable. Shops sell a once-per-Shop card removal for 45 Obols, no clock tick and no selling: any `Expedition.deck` entry except Symptoms; starter cards are not in that deck and stay unremovable in this pass. The approved eight relics and four Events join the pools; numbers stay placeholders for the lab.
 - Curse card art (owner, 24 Dec): Hollow Ache 01, Trembling Hand 02, Blood Bloom 01, Sapping Knot 01 and Gnawing Doubt 02.
 - Run variety (owner, 24 Dec, later): feel check passed on the run variety expansion and the simplified Camp panel.
+- Art tooling and CI (owner, 24 Dec, later): accepted as built (`91f395f`): Codex lookup through `CODEX_BIN`, `PATH` or the Windows default install, the `prompt` and `import` commands, and the Check workflow (check and build on pushes and PRs).
+- Learn to play (owner, 24 Dec): not needed; no dedicated tutorial, since the game's flow reads simply.
+- Audio (owner, 24 Dec): round 2 is skipped again for now. Footsteps (steps while crossing the map) are dropped; an OST is a real need once the owner finds a source.
+- DESIGN drift (owner, 24 Dec): the next task, the Profile Shop's DESIGN included. Bestiary (owner, 24 Dec): not needed; no Bestiary or Archive.
+- Enemy inspect window (owner, 24 Dec, later): clicking an enemy in combat opens a small window with its description and list of moves.
 
 ## Open
 - None. New questions are added here as they come up.

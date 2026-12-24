@@ -68,7 +68,7 @@ Kenney's packs are CC0 (no credit needed) and cover most of this: Interface Soun
 
 ## Open
 
-- Accepted as a first pass (owner, 27 Nov). Later: steps while crossing the map, and music: the map, normal fights, Elite fights, a generic Boss track, and some Bosses' own. A Music slider joins Volume then.
+- Accepted as a first pass (owner, 27 Nov). Later: music — the map, normal fights, Elite fights, a generic Boss track, and some Bosses' own. A Music slider joins Volume then. The owner dropped map steps (24 Dec) and wants an OST once he finds a source.
 - Round 2 done (owner, 27 Nov): enemy and fall replaced; ultimate kept. Transcend and heal still have no good fit in the Kenney packs, and enemy isn't an attack yet. These need other sources.
 - Long Tentacle volleys sound every hit, 0.11s apart (owner to judge). Options if that's too much: quieter hits deeper into a volley, every second or third hit, or one rolling sound.
 - The mix between cues, judged in play.
