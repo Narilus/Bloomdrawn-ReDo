@@ -20,11 +20,11 @@ describe('card art', () => {
     expect(cardArtName(card('agathe.strike-c5', { slot: 'strike', variantOf: 'agathe.strike' }), 'rapture')).toBe('strike-rapture');
   });
 
-  it('every card in the game has its picture (M6.11a); Curses show the placeholder until their art is picked (24 Dec)', () => {
+  it('every card in the game has its picture (M6.11a)', () => {
     const missing = Object.values(registry.cards).filter((def) => {
       const ownerless = def.owner === undefined && def.domain === undefined;
       const domain = ownerless ? undefined : (def.domain ?? (def.owner ? registry.characters[def.owner]?.domain : undefined));
-      return def.curse === undefined && cardArt(def, domain) === undefined;
+      return cardArt(def, domain) === undefined;
     });
     expect(missing.map((def) => def.id)).toEqual([]);
   });

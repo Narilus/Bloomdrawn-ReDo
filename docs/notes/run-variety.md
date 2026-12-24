@@ -208,8 +208,9 @@ is needed. The owner approved this wave (24 Dec); numbers stay placeholders for 
 - Lab report from `npm run lab:run` (new Curses, Camp services and removal choices included in the
   scripted player) and updated golden replay (`src/app/golden/labyrinth.txt`) because the larger
   Event/relic pools and new services change run paths.
-- Card art is not a blocker: Curses show the existing placeholder until art briefs and picks are
-  made later through `npm run art`.
+- Curse card art: owner picks are Hollow Ache 01, Trembling Hand 02, Blood Bloom 01, Sapping Knot 01
+  and Gnawing Doubt 02; briefs and picked options are in `art/`, the stored WebPs in
+  `src/assets/cards/`.
 
 ## 9. Owner decisions (24 Dec)
 
