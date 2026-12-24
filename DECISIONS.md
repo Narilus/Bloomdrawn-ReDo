@@ -387,6 +387,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Enemy inspection (owner, 24 Dec): built 24 Dec (`8f34a67`): clicking an enemy's plate or sprite in combat opens a small window with its description and live moveset; a Boss lists each HP bar, phase names and its Rouse. Close, Escape or a click outside dismisses it; the hand waits while it is open. Every enemy definition carries a description.
 - Enemy inspection (owner, 24 Dec, later): approved as built; the 61 enemy descriptions are kept as written.
 - Merge and release (owner, 24 Dec): the next session merges the `Deepseek` branch into `main` and creates the next release with an updated `CHANGELOG.md`.
+- Docs (owner, 24 Dec): `HANDOVER.md` is folded into `HANDOFF.md` as its Background section (the 18 Oct history, the lessons of the earlier attempts and the `reference/` bundle) and removed; the planning-session decisions live in `docs/DESIGN.md`, later changes in `DECISIONS.md`.
 
 ## Open
 - None. New questions are added here as they come up.

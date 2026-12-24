@@ -1,10 +1,10 @@
-# Handoff — merge `Deepseek` into `main` and release (24 Dec 2026)
+# Handoff — Bloomdrawn (rewritten 24 Dec 2026)
 
-This is the current-session handoff. `HANDOVER.md` is the original 18 Oct background and history; once you have read it, `CLAUDE.md`, `PLAN.md`, `DECISIONS.md` and `docs/DESIGN.md` are the working files.
+This is the current-session handoff; `CLAUDE.md`, `PLAN.md`, `DECISIONS.md` and `docs/DESIGN.md` are the working files. The **Background** section at the bottom is the one-time history from the 18 Oct handover: carry it over whenever this file is rewritten.
 
 ## State
 
-- **Branches:** `Deepseek` is clean and level with `origin/Deepseek`; its tip is this handoff commit (check `git log -1`). `main` is release 0.2.0 at `21c76f7` with tag `v0.2.0` on `51c05ed`. `main..Deepseek` is linear (`git log --oneline main..Deepseek` lists every commit since `main`; `main` is the merge base), so the merge is a fast-forward.
+- **Branches:** `Deepseek` is clean and level with `origin/Deepseek`; its tip is the handoff and docs commits (check `git log -1`). `main` is release 0.2.0 at `21c76f7` with tag `v0.2.0` on `51c05ed`. `main..Deepseek` is linear (`git log --oneline main..Deepseek` lists every commit since `main`; `main` is the merge base), so the merge is a fast-forward.
 - **Never commit or edit:** the untracked `.opencode/` (local agents/config) and `art/concepts/` (owner's concepts). Everything else in the tree is tracked.
 - **Last verified on `Deepseek`:** `npm run check` — 108 files, 1,112 tests; `npm run build`; `npm run e2e` — 40/40 (24 Dec). GitHub Actions `Check` runs `npm ci`, `npm run check`, `npm run build` on pushes and PRs.
 - **Machine:** Windows 11, PowerShell, Node 26. `ffmpeg` is not on `PATH`; `npm run art -- pick ...` needs `C:\Program Files\HakuNeko Desktop` prepended to `PATH` (that build has libwebp). **WSL is not installed here**, and `docs/ARCHITECTURE.md` says builds are packaged on Linux; the 0.2.0 Linux AppImage was made on Linux, so the AppImage may need the owner's Linux machine (see the packaging step below).
@@ -115,3 +115,26 @@ What Deepseek adds over 0.2.0 (changelog material): combat log (collapsed Log to
 
 Start by checking git status and the branch state, then give the owner a short plan and the version you propose before tagging anything. Open threads: the Profile Shop tabs await his play check; combat-scoped Curses (inflictCurse, Gnawing Doubt) are engine-ready but no live enemy uses them yet; run-variety and Shop prices remain placeholders for balance.
 ```
+
+## Background (from the 18 Oct handover; keep this section)
+
+**Who and what.** The owner (GitHub: Narilus) signs off design and anything subjective, especially feel; he knows the game well and corrects drift quickly. Ask when a design question is genuinely open; don't invent answers to fill gaps. Bloomdrawn is a party-driven roguelike deckbuilder with a full RPG gacha layer and **no monetisation**. The main reference is Morimens; the setting is a flesh-flower from space. It is built by one continuous builder, in small commits that keep the game building and playable. The owner measures it by that steady growth, not by more process.
+
+**Three previous attempts, kept as lessons.**
+
+| Repo | What happened | Lesson |
+|---|---|---|
+| **Narilus/Gloomdrawn** (May–Jun 2026) | Loosely planned vertical slices: React + Phaser 4 + Motion. It got the furthest: real art, idle breathing, lunges, card hand feel, hex run map. | Presentation and feel came from building and playing, not from planning. It also had some hardcoding (roster lists, static per-card imports). |
+| **Narilus/Bloomdrawn** (TS, Jun–Jul) | Strong architecture: deterministic engine, named RNG streams, schema-validated content, generic operations. It stalled at M3 in a perpetually failing audit loop, after about two weeks of "hardening" and quality-gate adapters. | Hardening needs a stopping point. Fix real bugs found by tests or play. Never run open-ended audits. |
+| **Narilus/Bloomdrawn-Unity** (Jul–Aug) | Tested the Unity CLI. M0 and M1 took one day, then two weeks went to drag-acceptance harnesses, SHA-256 test locks and role pipelines, trying to make an agent prove card feel. The coder also kept re-making the same editor mistakes after fixes. | An agent cannot prove feel; the owner plays it. A mistake fixed once must be written down so it isn't made again (the **Known traps** in `CLAUDE.md`). |
+
+- The old repos' `DESIGN.md` files were altered by agents and their numbers are wrong: use them for code ideas only, never for rules or numbers. The old art notes were undrawable prose; the art rules in `docs/DESIGN.md` exist to prevent that.
+- Earlier cheap-model delegation rewrote tests to force passes. Delegation must never edit tests to make them pass (the **Tests** rules in `CLAUDE.md`).
+
+**Reference material (`reference/` in the repo).** The original bundle stays as mood and history only; none of its UI layouts or names is design.
+
+- `reference/concepts/`: four OpenAI concepts (garden combat, labyrinth map, Bloom Lash card, Pale Matron boss) that set mood and rendering only. `temptation-loop-owner-diagram.png` is the owner's sketch of the canonical loop motif.
+- `reference/legacy-sprites/`: Gloomdrawn battle sprites and portraits for Maelia, Virelle and Kibane, which served as placeholders for the M0 spike; the game's art has since been redrawn.
+- `reference/mockup/`: the v1 combat mockup and its screenshot, made before the owner's feedback. Superseded: the party order and z-order are reversed (they should run bottom-left front to top-right back, drawn front-last), the Bloom clock panel became the relics bar, and the palette moved to dusk grounds. The card frame, hand fan, portrait strip and HUD placement were still a fair start.
+
+**Where the planning decisions went.** The 18 Oct planning session's decisions (Mana and costs, ultimates, Domains, the map and Bloom clock, gacha odds, the RPG meta layer, the combat screen, art) are in `docs/DESIGN.md` as the game now stands, and the stack is in `docs/ARCHITECTURE.md`; every later change is in `DECISIONS.md` (skill levels deferred, gear later, the desktop wrapper, audio, and so on). The session's open design items are all settled and its environment notes (CachyOS, Claude Code) are stale: the current machine facts are in **State** above.

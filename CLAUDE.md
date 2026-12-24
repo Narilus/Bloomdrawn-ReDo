@@ -7,7 +7,7 @@ A no-monetisation roguelike deckbuilding gacha. One builder (you), one owner (th
 - `docs/DESIGN.md`: what the game is. It wins every conflict.
 - `docs/ARCHITECTURE.md`: how it is built.
 - `DECISIONS.md`: append-only log. Add a line whenever the owner decides something.
-- `HANDOVER.md`: one-time background on why things are this way.
+- `HANDOFF.md`: the current session's handoff (state, the job, a fresh-session prompt) and, at the bottom, the one-time background on why things are this way.
 
 If code and docs disagree, fix whichever is wrong in the same commit. Don't create other planning documents. A one-page note in `docs/notes/` is allowed only for a task with real unknowns.
 

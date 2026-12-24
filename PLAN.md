@@ -488,4 +488,4 @@ _Signed off 6 Dec. The playtest covered a new player's path (menu, Options, a De
 
 ## Notes
 - Numbers in fixture content are placeholders; tuning happens in M1–M2 with the owner.
-- Open design items are listed in HANDOVER.md. Settle each with the owner before the milestone that needs it.
+- Open design items are recorded in DECISIONS.md; settle any new one with the owner before the milestone that needs it.
