@@ -20,10 +20,10 @@ const muster: IntentDef[] = [
 ];
 
 /** His first bar is the Muster; `second` is his second bar. */
-const leader = (id: string, second: PhaseDef) =>
-  enemy({ id, name: 'The Expedition Leader', hp: 1320, size: 'huge', traits: ['resistsControl'], intents: muster, phases: [second] });
+const leader = (id: string, description: string, second: PhaseDef) =>
+  enemy({ id, name: 'The Expedition Leader', description, hp: 1320, size: 'huge', traits: ['resistsControl'], intents: muster, phases: [second] });
 
-export const expeditionLeader = leader('enemy.expedition-leader', {
+export const expeditionLeader = leader('enemy.expedition-leader', 'A tall, gaunt man in his fifties in a long oxblood survey coat, wire spectacles cracked across one lens. His chest is opened down the breastbone into a great flower of splayed rib-petals around a wet red heart, and he wears a calm, faint smile.', {
   name: 'Opened', hp: 1320, rouse: theRouse,
   intents: [
     graft('graft'),
@@ -32,7 +32,7 @@ export const expeditionLeader = leader('enemy.expedition-leader', {
   ],
 });
 
-export const expeditionLeaderFullBloom = leader('enemy.expedition-leader-full-bloom', {
+export const expeditionLeaderFullBloom = leader('enemy.expedition-leader-full-bloom', 'His chest-flower has opened wider, its rib-petals reaching his shoulders and splitting the coat around them. He calls his crew to him again and again, and his last incision cuts deeper than before.', {
   name: 'Full Bloom', hp: 1320, rouse: theRouse,
   intents: [
     callTheCrew,

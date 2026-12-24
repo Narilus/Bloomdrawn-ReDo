@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { registry } from '../content/registry.ts';
 import {
   describeKit,
@@ -18,16 +18,11 @@ import {
 } from '../engine/index.ts';
 import { portraitArt } from '../stage/art.ts';
 import { enemyHome } from '../stage/layout.ts';
+import { describeIntent, flattenPreviews as flatten, statusName, type EnemyInfo } from './enemyInfo.ts';
 import { hasIcon, Icon } from './icons.tsx';
 
 // The combat HUD (docs/DESIGN.md, "Combat screen"). Every number shown comes from engine state
 // or engine previews; nothing here calculates a rule.
-
-// A status's name from its ID, each word capitalised: `status.final-verdict` is "Final Verdict".
-const statusName = (id: string) => id.replace(/^status\./, '').replace(/(^|-)(.)/g, (_, dash: string, c: string) => (dash ? ' ' : '') + c.toUpperCase());
-
-/** Previews with the branches that would resolve (a repeat's passes, a consume that can pay) laid out in order. */
-const flatten = (previews: Preview[]): Preview[] => previews.flatMap((p) => [p, ...(p.resolves === false ? [] : flatten(p.branch ?? []))]);
 
 /** Damage a list of previews would deal to one target, after Shield. */
 const hpLoss = (previews: Preview[], target: EntityId) =>
@@ -212,6 +207,69 @@ export function UltimatePanel({ state, member, targets, target, onTarget, onFire
   );
 }
 
+/**
+ * An enemy inspection window: its description, then every move it can use with the engine's
+ * live numbers. A Boss lists each HP bar in turn, each later bar under its name with its Rouse.
+ * Combat hides the hand and swallows outside clicks while this is open; Escape closes it.
+ */
+export function EnemyInfoPanel({ info, onClose }: { info: EnemyInfo; onClose: () => void }) {
+  const panel = useRef<HTMLElement>(null);
+  // Focus the panel itself, as the combat log does, so its long moveset scrolls with the keyboard.
+  useEffect(() => {
+    panel.current?.focus({ preventScroll: true });
+  }, [info.id]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, { capture: true });
+    return () => window.removeEventListener('keydown', onKey, { capture: true });
+  }, [onClose]);
+  return (
+    <section className="enemy-info plaque" role="dialog" aria-modal="true" aria-labelledby="enemy-info-title" tabIndex={-1} ref={panel}>
+      <header className="enemy-info-head">
+        <h3 id="enemy-info-title">{info.name}</h3>
+        <button type="button" className="enemy-info-close" aria-label="Close enemy details" onClick={onClose}>
+          Close
+        </button>
+      </header>
+      {info.description && <p className="enemy-info-desc">{info.description}</p>}
+      <div className="enemy-info-scroll" tabIndex={0} role="region" aria-label="Moveset">
+        {info.groups.length === 0 ? (
+          <p className="enemy-info-empty">No moves.</p>
+        ) : (
+          <>
+            <h4 className="enemy-info-heading">Moveset</h4>
+            {info.groups.map((group, i) => (
+              <section key={i} className="enemy-info-group" aria-label={group.label}>
+                {group.label && <h5>{group.label}</h5>}
+                <ul className="enemy-info-moves">
+                  {group.moves.map((move) => (
+                    <li key={move.id} className={`enemy-info-move${move.rouse ? ' rouse' : ''}`}>
+                      <span className="enemy-info-name">{move.name}</span>
+                      {move.rouse && <span className="enemy-info-rouse">Rouse</span>}
+                      <span className="enemy-info-effect">
+                        {move.parts.map((p, j) => (
+                          <span key={j} className={`intent-part ${p.icon ?? ''}`}>
+                            {hasIcon(p.icon) && <Icon name={p.icon} />}
+                            {p.words}
+                          </span>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /** `vitals`: HP and Shield as the battlefield currently shows them, while a sequence plays out. */
 export function PartyBar({ state, vitals, previews, coming }: { state: CombatState; vitals: Vitals | null; previews: Preview[]; coming: Forecast | undefined }) {
   const gauges = statusGauges(state, registry);
@@ -268,9 +326,11 @@ interface PlateProps {
   sought: string | undefined;
   /** An ultimate aimed at an enemy is choosing: a click on the plate picks this enemy (`Combat.tsx`). */
   targetable?: boolean;
+  /** Opens this enemy's inspection window. */
+  onInspect?: (id: EntityId) => void;
 }
 
-export function EnemyPlate({ id, state, vitals, aimed, previews, coming, sought, targetable = false }: PlateProps) {
+export function EnemyPlate({ id, state, vitals, aimed, previews, coming, sought, targetable = false, onInspect }: PlateProps) {
   const live = state.enemies.find((e) => e.id === id);
   const home = live ? enemyHome(live.slot, state.enemySlots) : undefined;
   const shown = vitals?.enemies.find((e) => e.id === id);
@@ -299,7 +359,17 @@ export function EnemyPlate({ id, state, vitals, aimed, previews, coming, sought,
       {(seek || sought) && <SeekMark status={seek?.status ?? sought!} seek={seek} />}
       <span className="enemy-level">Lv {state.enemyLevel ?? 1}</span>
       <div className="bar-label">
-        <span>{def?.name}</span>
+        <button
+          type="button"
+          className="enemy-name"
+          onClick={(e) => {
+            // Keyboard (and assistive) activation: a mouse press opens the window in Combat's own
+            // handler, where aiming a card or ultimate can claim the click first.
+            if (e.detail === 0) onInspect?.(id);
+          }}
+        >
+          {def?.name}
+        </button>
         <strong>
           {enemy.hp} / {enemy.maxHp}
         </strong>
@@ -433,47 +503,7 @@ function Intent({ name, previews, skips, source, state }: { name: string; previe
       </div>
     );
   }
-  // Shield for every enemy shows once, marked "all".
-  const shields = previews.filter((p) => p.op === 'gainShield');
-  // What lands on another enemy names it; what lands on the enemy itself says so.
-  const onto = (target: string | undefined) => {
-    if (target === source) return 'itself';
-    const other = state.enemies.find((e) => e.id === target);
-    return other && registry.enemies[other.enemy]?.name;
-  };
-  // `short`: what the field shows in place of the words, kept for the label (a long part would run under a neighbour's plate).
-  const parts = previews.flatMap((p): { icon?: string | undefined; amount?: number | undefined; times?: number; words: string; short?: string; all?: boolean; to?: string | undefined }[] => {
-    if (p.op === 'damage') return [{ icon: 'attack', amount: p.amount, words: `${p.amount} damage` }];
-    // A repeat of one hit (The Vines) shows the hit and how many times.
-    if (p.op === 'repeat') {
-      const hits = (p.branch ?? []).filter((b) => b.op === 'damage');
-      if (hits.length === 0) return [{ words: 'no hits' }];
-      return [{ icon: 'attack', amount: hits[0]!.amount, times: hits.length, words: `${hits[0]!.amount} damage ${hits.length} times` }];
-    }
-    if (p.op === 'gainShield') {
-      if (p !== shields[0]) return [];
-      return shields.length > 1
-        ? [{ icon: 'shield', amount: p.amount, words: `${p.amount} Shield to every enemy`, all: true }]
-        : p.target === source
-          ? [{ icon: 'shield', amount: p.amount, words: `${p.amount} Shield` }]
-          : [{ icon: 'shield', amount: p.amount, words: `${p.amount} Shield to ${onto(p.target)}`, to: onto(p.target) }];
-    }
-    if (p.op === 'heal') return [{ icon: 'heal', amount: p.amount, words: `heals an ally ${p.amount}` }];
-    if (p.op === 'summon') return [{ icon: 'summon', amount: p.amount, words: `summons ${p.amount}` }];
-    if (p.op === 'clearStatuses') return [{ words: 'clears its statuses' }];
-    if (p.op === 'applyStatus') {
-      const icon = registry.statuses[p.status ?? '']?.icon;
-      const self = p.target === source ? 'itself' : undefined;
-      // Without an icon the words show, and "to itself" follows them: say it once.
-      return [{ icon, amount: p.amount, words: `${p.amount} ${statusName(p.status ?? '')}${self ? ' on itself' : ''}`, short: `${p.amount} ${statusName(p.status ?? '')}`, to: self }];
-    }
-    if (p.op === 'drawFewer') return [{ words: `you draw ${p.amount} fewer next turn`, short: `−${p.amount} draw` }];
-    if (p.op === 'inflictCurse') return [{ words: `adds ${p.name ?? 'a Curse'}`, short: 'Curse' }];
-    if (p.op === 'foretell') return [{ words: `${p.name} next turn` }];
-    if (p.op === 'wither') return [{ words: 'then withers' }];
-    return [];
-  });
-  const attacks = flatten(previews).some((p) => p.op === 'damage');
+  const { parts, attacks } = describeIntent(previews, source, state, registry);
   return (
     <div className={`intent${attacks ? ' attack' : ''}`} aria-label={`Intent: ${name}, ${parts.map((p) => p.words).join(', ')}`}>
       <b>{name}</b>

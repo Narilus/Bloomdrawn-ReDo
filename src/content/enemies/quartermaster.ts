@@ -5,6 +5,7 @@ import { enemy } from '../define.ts';
 // Elite: tests racing heals. A man grown into his supply wagon, cleavers for hands; resists control.
 export const quartermaster = enemy({
   id: 'enemy.quartermaster', name: 'The Quartermaster', hp: 900, size: 'large', traits: ['resistsControl'],
+  description: 'A heavy man\'s torso rises out of a small wooden supply wagon, his waist merging into the planks under a band of vines. The crates are swollen into ivory pods, and both forearms end in iron butcher\'s cleavers.',
   intents: [
     { id: 'ration', name: 'Ration', effects: [heal(60)] },
     { id: 'cleaver', name: 'Cleaver', effects: [damage(55, { target: 'party' })] },

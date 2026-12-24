@@ -5,6 +5,7 @@ import { enemy } from '../define.ts';
 // Defender: a porter swallowed from behind by the seed pod his pack became.
 export const packPorter = enemy({
   id: 'enemy.pack-porter', name: 'Pack Porter', hp: 80, size: 'large',
+  description: 'A pack that has become a ribbed ivory seed pod, swallowing its porter from behind. Only his legs and one arm show, still gripping a strap, and a mouth of petals opens at the top of the pod.',
   intents: [
     { id: 'brace', name: 'Brace', effects: [gainShield(15)] },
     { id: 'shoulder-the-load', name: 'Shoulder the Load', effects: [gainShield(8, 'allies')] },

@@ -154,8 +154,8 @@ describe('content registry', () => {
   it('inflictCurse accepts only a combat-scoped Curse', () => {
     const run = card({ id: 'test.curse-run', name: 'C', curse: 'run', cost: 1, target: 'none', effects: [] });
     const combat = card({ id: 'test.curse-combat', name: 'C', curse: 'combat', generated: true, cost: 1, target: 'none', effects: [] });
-    const bad = enemy({ id: 'enemy.curser', name: 'Curser', hp: 10, intents: [{ id: 'hex', name: 'Hex', effects: [inflictCurse(run)] }] });
-    const good = enemy({ id: 'enemy.good-curser', name: 'Good Curser', hp: 10, intents: [{ id: 'hex', name: 'Hex', effects: [inflictCurse(combat)] }] });
+    const bad = enemy({ id: 'enemy.curser', name: 'Curser', description: 'A test curser.', hp: 10, intents: [{ id: 'hex', name: 'Hex', effects: [inflictCurse(run)] }] });
+    const good = enemy({ id: 'enemy.good-curser', name: 'Good Curser', description: 'A test curser.', hp: 10, intents: [{ id: 'hex', name: 'Hex', effects: [inflictCurse(combat)] }] });
     const { errors } = validateContent({
       './characters/tester.ts': testerModule,
       './domains/flesh.ts': { flesh },
@@ -195,7 +195,7 @@ describe('content registry', () => {
     });
     const charm = relic({ id: 'relic.charm', name: 'Charm', tier: 'common', text: 'X', triggers: [{ on: 'turnStart', do: [gainShield(4)] }] });
     // Enemies scale by level instead, and turn-count statuses (Weak) are counts, not damage.
-    const biter = enemy({ id: 'enemy.biter', name: 'Biter', hp: 10, intents: [{ id: 'bite', name: 'Bite', effects: [damage(5, { target: 'party' }), applyStatus(bleed, 3)] }] });
+    const biter = enemy({ id: 'enemy.biter', name: 'Biter', description: 'A test biter.', hp: 10, intents: [{ id: 'bite', name: 'Bite', effects: [damage(5, { target: 'party' }), applyStatus(bleed, 3)] }] });
     const errors = errorsFor({ bleed, weak, flat, charm, biter });
     expect(errors.filter((e) => /must be a (ratio|share)/.test(e))).toEqual([
       'src/content/cards/broken.ts › test.flat: effects[0]: damage must be a ratio of a stat, not a bare number',

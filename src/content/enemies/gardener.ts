@@ -7,6 +7,7 @@ import { enemy } from '../define.ts';
 // Prune comes second, so its fights threaten before it falls (M6.12: a normal fight's worst turn is at least 10%).
 export const gardener = enemy({
   id: 'enemy.gardener', name: 'Gardener', hp: 55, size: 'large',
+  description: 'A tall, thin figure of pale bone stems joined with root, four long arms ending in curved pruning blades of thorn and bone. A closed blush tulip serves as its head, and a skirt of hanging brown roots trails to the ground.',
   intents: [
     { id: 'tend', name: 'Tend', effects: [heal(12, 'leaderFirst')] },
     { id: 'prune', name: 'Prune', effects: [damage(32, { target: 'party' })] },

@@ -18,10 +18,10 @@ const sermon: IntentDef[] = [
 ];
 
 /** Her first bar is the Sermon; `second` is her second bar. */
-const abbess = (id: string, second: PhaseDef) =>
-  enemy({ id, name: 'The Hollow Abbess', hp: 1230, size: 'huge', traits: ['resistsControl'], intents: sermon, phases: [second] });
+const abbess = (id: string, description: string, second: PhaseDef) =>
+  enemy({ id, name: 'The Hollow Abbess', description, hp: 1230, size: 'huge', traits: ['resistsControl'], intents: sermon, phases: [second] });
 
-export const hollowAbbess = abbess('enemy.hollow-abbess', {
+export const hollowAbbess = abbess('enemy.hollow-abbess', 'A towering abbess half grown into a root-tree, bruise-violet vestments with brass embroidery over thick pale roots that split from her waist and grip the ground. Where her face should be is a smooth dark hollow ringed with ivory lilies, and her right hand holds a tall brass crozier wound with blush petals.', {
   name: 'Rooted', hp: 1230,
   rouse: { id: 'taking-root', name: 'Taking Root', effects: [clearStatuses()] },
   intents: [
@@ -31,7 +31,7 @@ export const hollowAbbess = abbess('enemy.hollow-abbess', {
   ],
 });
 
-export const hollowAbbessFullBloom = abbess('enemy.hollow-abbess-full-bloom', {
+export const hollowAbbessFullBloom = abbess('enemy.hollow-abbess-full-bloom', 'At Full Bloom the hollow where her face was is fringed with opening lilies, and her roots press wider through the vestments. Her lash sweeps three times, a pollen choir carries her blessing, and the faithful crowd to her call.', {
   name: 'Full Bloom', hp: 1230,
   rouse: { id: 'blossoming', name: 'Blossoming', effects: [clearStatuses()] },
   intents: [

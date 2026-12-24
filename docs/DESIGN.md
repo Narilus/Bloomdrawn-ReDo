@@ -270,7 +270,7 @@ The tick counts and stage effects are the built values, kept in M6.12 (owner, 6 
 
 ## Enemies and encounters
 
-Enemies are things the Bloom has taken, fought in three tiers. An enemy's art stays the same at every Bloom stage; falling pollen over the battlefield shows the stage (see "The Bloom clock"). Clicking an enemy in combat for a small window with its description and moveset is a later feature (owner, 24 Dec).
+Enemies are things the Bloom has taken, fought in three tiers. An enemy's art stays the same at every Bloom stage; falling pollen over the battlefield shows the stage (see "The Bloom clock"). Clicking an enemy's plate or its sprite in combat opens a small window with its description and moveset: every move it can use, in the words and live numbers it would use now; a Boss lists each HP bar in turn, its later phases under their names and its Rouse included. Its Close button, Escape or a click outside dismisses it, and the hand waits while it is open (owner, 24 Dec).
 
 | Tier | Shape | Rule |
 | --- | --- | --- |
@@ -645,7 +645,7 @@ Playable first: a fight at M1, a winnable run at M4.
 | **M4 First winnable run (gate)** | Rewards, the Boss, banking, save and resume; owner wins, closes and resumes a full run |
 | M5 Collection | Profile, levels, EXP bank, ascension, gacha and dupes; the four banner characters |
 | M6 Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
-| Later | Gear, more characters, authoring tool; an OST once the owner finds a source; an enemy inspect window in combat; skill levels (deferred, owner, 24 Dec) |
+| Later | Gear, more characters, authoring tool; an OST once the owner finds a source; skill levels (deferred, owner, 24 Dec) |
 
 The two highlighted gates matter most: the hand must feel right at M1 before anything is built on it, and M4 is the first complete game.
 

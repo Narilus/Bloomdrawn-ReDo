@@ -16,6 +16,7 @@ const delivery: IntentDef = { id: 'delivery', name: 'Delivery', effects: [damage
 
 export const grandAnatomist = enemy({
   id: 'enemy.grand-anatomist', name: 'The Grand Anatomist', hp: 1210, size: 'huge', traits: ['resistsControl'],
+  description: 'A towering surgeon-saint in a blood-pink gown and a stiff ivory apron stitched with black thread, six grafted arms fanned out behind her like a halo, each holding a brass tool. Her own two hands cradle a glowing pod of embryo buds against her stomach.',
   intents: [incision, gestate(3), { id: 'suture', name: 'Suture', effects: [heal(40), gainShield(30)] }, delivery],
   phases: [{
     name: 'The Theatre', hp: 1210,

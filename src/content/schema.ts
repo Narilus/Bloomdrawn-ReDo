@@ -115,6 +115,7 @@ export const schemas = {
     kind: z.literal('enemy'),
     id,
     name: z.string().min(1),
+    description: z.string().min(1),
     hp: z.int().positive(),
     intents: z.array(intent).optional(),
     phases: z.array(z.strictObject({ name: z.string().min(1), hp: z.int().positive(), rouse: intent, intents: z.array(intent).min(1) })).optional(),

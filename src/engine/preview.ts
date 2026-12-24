@@ -1,7 +1,7 @@
 import { apply, cardCost, chargeOf, countDown, playContext, ultimateContext, ultimateEffects, validate, type Command } from './combat.ts';
 import { characterOf } from './dupes.ts';
 import { intentOf } from './phases.ts';
-import type { OpCall, Registry } from './defs.ts';
+import type { IntentDef, OpCall, Registry } from './defs.ts';
 import { evaluate } from './formula.ts';
 import { pipeline } from './modifiers.ts';
 import type { OpContext, Preview } from './operation.ts';
@@ -51,7 +51,8 @@ export function previewUltimate(state: CombatState, member: EntityId, registry: 
 /**
  * What an enemy's shown intent would do if it acted now: the exact numbers for its intent
  * display, from the same code that resolves it. Party Shield is counted, as it will be, and
- * turn counts that run out at the end of your turn are not.
+ * turn counts that run out at the end of your turn are not. Empty for a dead or controlled
+ * enemy, and for one with no shown intent.
  */
 export function previewIntent(state: CombatState, enemyId: EntityId, registry: Registry): Preview[] {
   const enemy = state.enemies.find((e) => e.id === enemyId);
@@ -59,11 +60,44 @@ export function previewIntent(state: CombatState, enemyId: EntityId, registry: R
   if (!enemy || !intent) return [];
   // A controlled enemy will skip this action.
   if (enemy.statuses.some((s) => registry.statuses[s.status]?.skipsAction)) return [];
+  return previewIntentDef(state, enemyId, intent, registry);
+}
+
+/**
+ * What any one of an enemy's intents would do if it acted now: its shown intent, a move further
+ * round its cycle, or a later bar's move or Rouse (the inspection window's moveset). Same
+ * preparation as `previewIntent`: dead enemies have nothing to preview, and a controlled enemy
+ * still shows what its moves would do. The scratch copy is put at the move's own place in the
+ * cycle, so a move that names the next one (`foretell`: Ripen, Kindle) names what really follows.
+ */
+export function previewIntentDef(state: CombatState, enemyId: EntityId, intent: IntentDef, registry: Registry): Preview[] {
+  const enemy = state.enemies.find((e) => e.id === enemyId);
+  if (!enemy || enemy.hp <= 0) return [];
   const scratch = structuredClone(state);
+  const draftEnemy = scratch.enemies.find((e) => e.id === enemyId)!;
+  const place = placeOf(enemy.enemy, intent, registry);
+  if (place) {
+    draftEnemy.phase = place.phase;
+    draftEnemy.intent = place.index;
+  }
   // Turn counts drop at the end of your turn, and the enemy's own Shield clears, before it acts.
   countDown(createResolution(scratch, registry), 'party');
   for (const e of scratch.enemies) e.shield = 0;
   return previewOps(scratch, intent.effects, { source: enemy.id, target: PARTY }, registry);
+}
+
+/** Where an intent sits in its enemy's cycle: bar 0's intents have phase 0; a later bar's are its phase + 1. A Rouse is not in the cycle, so the move after it is index 0. */
+function placeOf(enemyId: string, intent: IntentDef, registry: Registry): { phase: number; index: number } | undefined {
+  const def = registry.enemies[enemyId];
+  if (!def) return undefined;
+  const first = def.intents?.indexOf(intent) ?? -1;
+  if (first >= 0) return { phase: 0, index: first };
+  for (const [i, phase] of (def.phases ?? []).entries()) {
+    if (phase.rouse === intent) return { phase: i + 1, index: -1 };
+    const index = phase.intents.indexOf(intent);
+    if (index >= 0) return { phase: i + 1, index };
+  }
+  return undefined;
 }
 
 /**

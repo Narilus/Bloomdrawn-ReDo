@@ -7,6 +7,7 @@ import { bleed } from '../statuses/bleed.ts';
 // the second a step behind, so one Nourishes her while the other Beats.
 export const heartBud = enemy({
   id: 'enemy.heart-bud', name: 'Heart-Bud', hp: 60, size: 'small',
+  description: 'A plump closed bud the size of a pumpkin, its blush petals thin enough to show a curled sprout and a tiny red heart glowing inside. A soft pink vine trails from its base across the ground.',
   intents: [
     { id: 'nourish', name: 'Nourish', effects: [heal(30, 'leaderFirst')] },
     { id: 'beat', name: 'Beat', effects: [applyStatus(bleed, 6)] },

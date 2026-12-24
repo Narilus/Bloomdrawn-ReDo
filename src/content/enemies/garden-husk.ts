@@ -13,6 +13,12 @@ const intents: IntentDef[] = [
   { id: 'burst', name: 'Burst', effects: [damage(90, { target: 'party' }), wither()] },
 ];
 
-export const gardenHusk = enemy({ id: 'enemy.garden-husk', name: 'Garden Husk', hp: 75, size: 'large', intents });
+export const gardenHusk = enemy({
+  id: 'enemy.garden-husk', name: 'Garden Husk', hp: 75, size: 'large', intents,
+  description: 'A pitted brown seed-husk the size of a barrel, standing on four short root-legs. A long split down its front has torn open through black stitches, showing raw-pink seeds glowing inside, and small blush flowers sprout from its pits.',
+});
 
-export const sownHusk = enemy({ id: 'enemy.sown-husk', name: 'Garden Husk', hp: 75, size: 'small', intents });
+export const sownHusk = enemy({
+  id: 'enemy.sown-husk', name: 'Garden Husk', hp: 75, size: 'small', intents,
+  description: 'A seed-husk sown small, standing on four short root-legs with its stitched split glowing warm pink. Small blush flowers sprout from its pits, and it ripens quickly.',
+});

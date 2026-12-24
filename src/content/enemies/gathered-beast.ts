@@ -19,10 +19,10 @@ const gathered: IntentDef[] = [
 ];
 
 /** Its first bar is Gathered; `second` is its second bar. */
-const beast = (id: string, second: PhaseDef) =>
-  enemy({ id, name: 'The Gathered Beast', hp: 1260, size: 'huge', traits: ['resistsControl'], intents: gathered, phases: [second] });
+const beast = (id: string, description: string, second: PhaseDef) =>
+  enemy({ id, name: 'The Gathered Beast', description, hp: 1260, size: 'huge', traits: ['resistsControl'], intents: gathered, phases: [second] });
 
-export const gatheredBeast = beast('enemy.gathered-beast', {
+export const gatheredBeast = beast('enemy.gathered-beast', 'A colossus standing on four mismatched legs — an elk\'s, a bear\'s, a heron\'s and a boar\'s — its torso a basket of ivory ribs holding one enormous closed peony in place of a head. Rose-branch antlers in bloom rise from the peony, and brown bird wings lie folded along its flanks.', {
   name: 'Many Heads', hp: 1260, rouse: theRouse,
   intents: [
     { id: 'three-heads', name: 'Three Heads', effects: hits(16, 3) },
@@ -31,7 +31,7 @@ export const gatheredBeast = beast('enemy.gathered-beast', {
   ],
 });
 
-export const gatheredBeastFullBloom = beast('enemy.gathered-beast-full-bloom', {
+export const gatheredBeastFullBloom = beast('enemy.gathered-beast-full-bloom', 'At Full Bloom the great peony has opened, and an elk\'s head, a bear\'s head and a boar\'s head push out between its petals. Its brood spills from the petals, its heads strike four times at once, and its gore comes harder.', {
   name: 'Full Bloom', hp: 1260, rouse: theRouse,
   intents: [
     { id: 'brood', name: 'Brood', effects: [summon(kit, 2, 2)] },

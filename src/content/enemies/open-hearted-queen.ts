@@ -24,18 +24,18 @@ const enthroned: IntentDef[] = [
 ];
 
 /** Her first bar is Enthroned; `second` is her second bar. */
-const queenOf = (id: string, second: PhaseDef) =>
+const queenOf = (id: string, description: string, second: PhaseDef) =>
   enemy({
-    id, name: 'The Open-Hearted Queen', hp: 1440, size: 'huge', traits: ['resistsControl'], intents: enthroned, phases: [second],
+    id, name: 'The Open-Hearted Queen', description, hp: 1440, size: 'huge', traits: ['resistsControl'], intents: enthroned, phases: [second],
     triggers: [{ on: 'combatStart', do: [applyStatus(vines, 2, 'self')] }],
   });
 
-export const openHeartedQueen = queenOf('enemy.open-hearted-queen', {
+export const openHeartedQueen = queenOf('enemy.open-hearted-queen', 'A regal woman grown into a tall throne of pale bone and woven root, her long gown of layered blush and ivory petals pouring down the steps into roots. Her chest is opened into a great flower of splayed rib-petals around a glowing red heart, and a crown of ivory lilies sits above her calm, half-closed eyes.', {
   name: 'Unveiled', hp: 1440, rouse: opensHerArms,
   intents: [ecstasy, theVines, { id: 'heartbeat', name: 'Heartbeat', effects: [applyStatus(bleed, 10)] }, lastEmbrace(98)],
 });
 
-export const openHeartedQueenFullBloom = queenOf('enemy.open-hearted-queen-full-bloom', {
+export const openHeartedQueenFullBloom = queenOf('enemy.open-hearted-queen-full-bloom', 'At Full Bloom the petals of her gown and the fan behind her throne have opened wide, and her heart glows through the flower in her chest. She calls her brood earlier, grows her vines faster, and her last embrace closes harder.', {
   name: 'Full Bloom', hp: 1440, rouse: opensHerArms,
   intents: [bearTheCourt, ecstasy, theVines, lastEmbrace(109)],
 });

@@ -232,6 +232,8 @@ export interface IntentDef {
 export interface EnemyDef extends Hooks {
   id: string;
   name: string;
+  /** Shown in the combat inspection window. Content requires it; engine fixtures may omit it. */
+  description?: string;
   /** HP of its first bar. */
   hp: number;
   /** Used in order, then from the start again. An enemy without intents does nothing. */

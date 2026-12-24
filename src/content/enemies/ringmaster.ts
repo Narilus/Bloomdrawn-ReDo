@@ -13,6 +13,7 @@ const whipCrack: IntentDef = { id: 'whip-crack', name: 'Whip Crack', effects: [d
 
 export const ringmaster = enemy({
   id: 'enemy.ringmaster', name: 'The Ringmaster', hp: 1100, size: 'huge', traits: ['resistsControl'],
+  description: 'A towering ringmaster in an oxblood tailcoat and gold-banded top hat, grinning behind a waxed black moustache, a closed blush bud at his ruff. He cracks a long black whip while carved wooden dancers dangle from gold strings on his fingers.',
   intents: [
     whipCrack,
     { id: 'sleight-of-hand', name: 'Sleight of Hand', effects: [drawFewer(2)] },

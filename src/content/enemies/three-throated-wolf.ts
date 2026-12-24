@@ -5,6 +5,7 @@ import { enemy } from '../define.ts';
 // Elite: tests slow setups. Each bite harder than the last, then all three jaws, then again; resists control.
 export const threeThroatedWolf = enemy({
   id: 'enemy.three-throated-wolf', name: 'Three-Throated Wolf', hp: 800, size: 'large', traits: ['resistsControl'],
+  description: 'Three grey wolves fused at the shoulders into one heavy body, their three heads side by side and snarling where a large peony opens on the chest. Each open jaw holds a smaller half-open flower in place of a tongue, and each bite comes harder than the last.',
   intents: [
     { id: 'bite', name: 'Bite', effects: [damage(25, { target: 'party' })] },
     { id: 'deeper-bite', name: 'Deeper Bite', effects: [damage(40, { target: 'party' })] },

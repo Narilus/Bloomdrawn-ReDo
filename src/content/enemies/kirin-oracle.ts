@@ -17,6 +17,7 @@ const theRite: IntentDef = {
 
 export const kirinOracle = enemy({
   id: 'enemy.kirin-oracle', name: 'The Kirin Oracle', hp: 1100, size: 'huge', traits: ['resistsControl'],
+  description: 'A towering shrine oracle in ash-grey robes with a kirin\'s gold-leafed horn and pale gold scale patches along her cheeks and hooves. A fan of paper talismans on red cords hangs behind her inside a ring of pale gold flame, and a single blush flower has rooted at the base of her horn.',
   intents: [hangTalismans, { id: 'hoof-strike', name: 'Hoof Strike', effects: [damage(50, { target: 'party' })] }, kindle, theRite],
   phases: [{
     name: 'Ascension', hp: 1100,

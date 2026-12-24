@@ -13,6 +13,7 @@ const sermon = (n: number): IntentDef => ({ id: 'sermon', name: 'Sermon', effect
 
 export const veiledHierophant = enemy({
   id: 'enemy.veiled-hierophant', name: 'The Veiled Hierophant', hp: 1100, size: 'huge', traits: ['resistsControl'],
+  description: 'A towering high priestess in heavy bruise-violet vestments, arms raised wide in benediction, a lace veil falling over her eyes and her face tipped up, rapt. Candles drip from her shoulders, she swings a great brass censer, and a crown of thick tentacles opening into flowers rises behind her.',
   intents: [
     { id: 'raise-a-limb', name: 'Raise a Limb', effects: [summon(raisedLimb, 1, 3)] },
     sermon(1),

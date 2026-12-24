@@ -21,10 +21,10 @@ const beating: IntentDef[] = [
 ];
 
 /** Her first bar is Beating; `second` is her second bar. */
-const motherRootOf = (id: string, second: PhaseDef) =>
-  enemy({ id, name: 'The Mother Root', hp: 1380, size: 'huge', traits: ['resistsControl'], intents: beating, phases: [second] });
+const motherRootOf = (id: string, description: string, second: PhaseDef) =>
+  enemy({ id, name: 'The Mother Root', description, hp: 1380, size: 'huge', traits: ['resistsControl'], intents: beating, phases: [second] });
 
-export const motherRoot = motherRootOf('enemy.mother-root', {
+export const motherRoot = motherRootOf('enemy.mother-root', 'A huge knot of thick roots twisted into the shape of a human heart, set in a cracked grey stone basin that its roots split and pour over. Its front is closed like a bud around a seam of raw-pink skin and soft gold pollen, and small blush flowers open across it.', {
   name: 'Flowering Heart', hp: 1380, rouse: opening,
   intents: [
     { id: 'pollen-breath', name: 'Pollen Breath', effects: [applyStatus(weak, 2), applyStatus(vulnerable, 1)] },
@@ -33,7 +33,7 @@ export const motherRoot = motherRootOf('enemy.mother-root', {
   ],
 });
 
-export const motherRootFullBloom = motherRootOf('enemy.mother-root-full-bloom', {
+export const motherRootFullBloom = motherRootOf('enemy.mother-root-full-bloom', 'At Full Bloom the seam down its front has opened into a glowing flowering heart, and its roots tear wider through the stone. It fruits Garden Husks and sends its petal storm one pass longer.', {
   name: 'Full Bloom', hp: 1380, rouse: opening,
   intents: [
     { id: 'fruit', name: 'Fruit', effects: [summon(sownHusk, 2, 2, delay)] },

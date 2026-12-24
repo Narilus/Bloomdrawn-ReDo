@@ -17,10 +17,10 @@ const closeTheBud: IntentDef = { id: 'close-the-bud', name: 'Close the Bud', eff
 const crowned: IntentDef[] = [pollenFall, { id: 'stamen-lash', name: 'Stamen Lash', effects: [damage(36, { target: 'party' })] }, callThePollinators];
 
 /** Her first bar is Crowned; `second` is her second bar. */
-const pistil = (id: string, second: PhaseDef) =>
-  enemy({ id, name: 'The Crowned Pistil', hp: 1320, size: 'huge', traits: ['resistsControl'], intents: crowned, phases: [second] });
+const pistil = (id: string, description: string, second: PhaseDef) =>
+  enemy({ id, name: 'The Crowned Pistil', description, hp: 1320, size: 'huge', traits: ['resistsControl'], intents: crowned, phases: [second] });
 
-export const crownedPistil = pistil('enemy.crowned-pistil', {
+export const crownedPistil = pistil('enemy.crowned-pistil', 'A towering pale pistil rising from a wide gown of layered skin-petals, the shapes of shoulders and hips pressed up under its smooth stem. A crown of gold-tipped stamens rings its top, and when it is cut down its petals close into a tall bud before they part again.', {
   name: 'Parted', hp: 1320, rouse: thePetalsPart,
   intents: [
     closeTheBud,
@@ -30,7 +30,7 @@ export const crownedPistil = pistil('enemy.crowned-pistil', {
   ],
 });
 
-export const crownedPistilFullBloom = pistil('enemy.crowned-pistil-full-bloom', {
+export const crownedPistilFullBloom = pistil('enemy.crowned-pistil-full-bloom', 'At Full Bloom its gown of petals lies open and spread, a flushed golden core showing beneath a wider crown of stamens. Pollinators crowd to its call, and its lash falls faster.', {
   name: 'Full Bloom', hp: 1320, rouse: thePetalsPart,
   intents: [
     closeTheBud,

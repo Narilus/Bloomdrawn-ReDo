@@ -6,6 +6,7 @@ import { enemy } from '../define.ts';
 // Swings first, so its fights threaten before it falls (M6.12: a normal fight's worst turn is at least 10%).
 export const lanternSurveyor = enemy({
   id: 'enemy.lantern-surveyor', name: 'Lantern Surveyor', hp: 47,
+  description: 'A lost expedition surveyor in a worn oxblood survey coat, a brass lantern raised in one hand, pack and rolled maps on his back. Pale shoots and small skin-petal flowers push from his collar and cuffs, and his eyes have gone glassy.',
   intents: [
     { id: 'lantern-swing', name: 'Lantern Swing', effects: [damage(27, { target: 'party' })] },
     { id: 'tend', name: 'Tend', effects: [heal(6, 'leaderFirst')] },

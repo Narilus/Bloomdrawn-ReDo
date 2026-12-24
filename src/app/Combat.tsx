@@ -23,11 +23,12 @@ import { enemyHome, enemyUnder } from '../stage/layout.ts';
 import { StageView } from '../stage/StageView.tsx';
 import { CombatLog } from './CombatLog.tsx';
 import { formatLog, type LogBatch } from './combatLog.ts';
+import { enemyInfo } from './enemyInfo.ts';
 import { useFrame } from './Frame.tsx';
 import { Hand, type Aim } from './Hand.tsx';
 import { Picker, type PickCommand } from './Picker.tsx';
 import { cuesOf, playCues } from './sound.ts';
-import { DomainCounters, EnemyPlate, PartyBar, Pile, Portraits, RelicBar, UltimatePanel } from './Hud.tsx';
+import { DomainCounters, EnemyInfoPanel, EnemyPlate, PartyBar, Pile, Portraits, RelicBar, UltimatePanel } from './Hud.tsx';
 import { sceneUrl } from '../stage/scenes.ts';
 import { POLLEN } from '../stage/pollen.ts';
 import { BLOOM_STAGES, type BloomStage } from '../game/bloom.ts';
@@ -74,6 +75,10 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   const [ultimateAim, setUltimateAim] = useState<EntityId | null>(null);
   // A play or ultimate waiting for the player to pick a card; nothing is sent until they do.
   const [picking, setPicking] = useState<PickCommand | null>(null);
+  // The enemy whose inspection window is open, if any. Its window closes by itself once the
+  // enemy dies or leaves the fight, or the fight ends.
+  const [inspecting, setInspecting] = useState<EntityId | null>(null);
+  const inspectedId = inspecting !== null && state.phase !== 'ended' && state.enemies.some((e) => e.id === inspecting && e.hp > 0) ? inspecting : null;
   // While the end of turn and enemy actions play out, the hand waits.
   const [busy, setBusy] = useState(false);
   // HP and Shield as the battlefield shows them: they step with each hit as it lands. Until combat
@@ -186,7 +191,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (busy || ultimateFor || picking) return;
+      if (busy || ultimateFor || picking || inspectedId) return;
       if (e.key === 'e' || e.key === 'E') endTurn();
       // Shift + 1–4 opens that party member's ultimate when it is ready.
       const slot = e.shiftKey && /^Digit[1-4]$/.test(e.code) ? Number(e.code.slice(5)) - 1 : -1;
@@ -195,7 +200,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [endTurn, busy, ultimateFor, picking]);
+  }, [endTurn, busy, ultimateFor, picking, inspectedId]);
 
   const started = useRef(false);
   useEffect(() => {
@@ -234,8 +239,82 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
     (window as unknown as { __bloomdrawn?: unknown }).__bloomdrawn = { actors: () => field.current?.snapshot() ?? [], pollen: () => field.current?.pollen ?? null };
   }, []);
 
-  const handOpen = state.phase === 'player' && !busy && !ultimateFor && !picking;
+  const handOpen = state.phase === 'player' && !busy && !ultimateFor && !picking && inspectedId === null;
   const readied = handOpen ? aim : null;
+
+  const inspect = useCallback(
+    (id: EntityId) => {
+      if (readied || ultimateFor || picking) return;
+      if (!current.current.enemies.some((e) => e.id === id && e.hp > 0)) return;
+      setInspecting(id);
+    },
+    [readied, ultimateFor, picking],
+  );
+  const closeInspect = useCallback(() => setInspecting(null), []);
+
+  // A press on an enemy's plate or body opens its inspection window; while the window is open, a
+  // press outside it closes it or switches to another enemy, and the click that follows is
+  // swallowed so nothing plays behind it. Aiming a card or ultimate, or picking a card, keeps its
+  // own clicks.
+  const swallowClick = useRef(false);
+  useEffect(() => {
+    const enemyAt = (e: PointerEvent): EntityId | null => {
+      const el = e.target instanceof Element ? e.target : null;
+      const plate = el?.closest<HTMLElement>('.enemy-plate')?.dataset['enemy'];
+      if (plate) return plate;
+      const s = current.current;
+      return enemyUnder(
+        toLogical(e),
+        s.enemies.filter((enemy) => enemy.hp > 0).flatMap((enemy) => {
+          const home = enemyHome(enemy.slot, s.enemySlots);
+          return home ? [{ id: enemy.id, home, size: registry.enemies[enemy.enemy]?.size }] : [];
+        }),
+      );
+    };
+    const alive = (id: EntityId) => current.current.enemies.some((enemy) => enemy.id === id && enemy.hp > 0);
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      // A new press starts a new gesture: any click left unclaimed by the last one is gone.
+      swallowClick.current = false;
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest('.enemy-info')) return;
+      if (inspectedId === null) {
+        if (readied || ultimateFor || picking) return;
+        const picked = enemyAt(e);
+        if (picked === null || !alive(picked)) return;
+        swallowClick.current = true;
+        setInspecting(picked);
+        return;
+      }
+      // The window is open: a press outside dismisses it, or switches to another enemy.
+      e.stopPropagation();
+      e.preventDefault();
+      swallowClick.current = true;
+      const picked = enemyAt(e);
+      if (picked !== null && alive(picked) && picked !== inspectedId) setInspecting(picked);
+      else setInspecting(null);
+    };
+    const onClick = (e: MouseEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest('.enemy-info')) {
+        swallowClick.current = false;
+        return;
+      }
+      if (!swallowClick.current && inspectedId === null) return;
+      swallowClick.current = false;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    window.addEventListener('pointerdown', onDown, { capture: true });
+    window.addEventListener('click', onClick, { capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', onDown, { capture: true });
+      window.removeEventListener('click', onClick, { capture: true });
+    };
+  }, [inspectedId, readied, ultimateFor, picking, toLogical]);
+
+  const inspected = inspectedId !== null ? enemyInfo(state, inspectedId, registry) : undefined;
+
   const previews = useMemo(() => {
     if (ultimateFor && aimedAt) return previewUltimate(state, ultimateFor, registry, undefined, aimedAt) ?? [];
     if (!readied) return [];
@@ -274,12 +353,12 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
   return (
     <div className="combat">
       {stageHost && <StageView initialState={state} fit={fit} host={stageHost} onReady={onReady} scene={sceneUrl({ depth: setup.enemyLevel ?? 1, boss, seed: setup.seed })} pollen={pollen} />}
-      <Portraits state={state} choosing={ultimateFor !== null} onUltimate={(m) => !busy && !picking && setUltimateFor(m)} />
+      <Portraits state={state} choosing={ultimateFor !== null} onUltimate={(m) => !busy && !picking && inspectedId === null && setUltimateFor(m)} />
       <DomainCounters state={state} />
       <RelicBar relics={state.relics.map((r) => r.relic)} />
       <PartyBar state={state} vitals={shown} previews={previews} coming={coming} />
       {state.enemies.map((enemy) => (
-        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id || aimedAt === enemy.id} targetable={ultimateTargets.includes(enemy.id)} previews={previews} coming={coming} sought={sought?.target === enemy.id ? sought.status : undefined} />
+        <EnemyPlate key={enemy.id} state={state} vitals={shown} id={enemy.id} aimed={readied?.target === enemy.id || aimedAt === enemy.id} targetable={ultimateTargets.includes(enemy.id)} previews={previews} coming={coming} sought={sought?.target === enemy.id ? sought.status : undefined} onInspect={inspect} />
       ))}
       <div className="mana" aria-label="Mana">
         <strong>{state.mana}</strong>
@@ -304,6 +383,7 @@ export function Combat({ setup, resume, label, onChange, onEnd, boss, bloom }: P
         <UltimatePanel state={state} member={ultimateFor} targets={ultimateTargets} target={aimedAt} onTarget={setUltimateAim} onFire={fireUltimate} onClose={closeUltimate} />
       )}
       {picking && state.phase === 'player' && <Picker state={state} registry={registry} command={picking} onPick={onPick} onCancel={cancelPick} />}
+      {inspected && <EnemyInfoPanel info={inspected} onClose={closeInspect} />}
       {banner && (
         <div key={banner.id} className="ultimate-banner" role="status">
           {banner.text}

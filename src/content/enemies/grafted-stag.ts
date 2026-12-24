@@ -8,6 +8,7 @@ import { weak } from '../statuses/weak.ts';
 // Elite: tests racing statuses. A red stag grafted with blooming rose branches; resists control.
 export const graftedStag = enemy({
   id: 'enemy.grafted-stag', name: 'The Grafted Stag', hp: 850, size: 'large', traits: ['resistsControl'],
+  description: 'A huge red stag with a crown of blooming rose-branch antlers. Its shoulders and flanks are opened along stitched seams into rows of blush skin-petals, pale stems grafted into its hide, and roots wrap its dark hooves.',
   intents: [
     { id: 'antler-gore', name: 'Antler Gore', effects: [damage(55, { target: 'party' }), applyStatus(bleed, 10)] },
     { id: 'shed-petals', name: 'Shed Petals', effects: [applyStatus(poison, 8)] },

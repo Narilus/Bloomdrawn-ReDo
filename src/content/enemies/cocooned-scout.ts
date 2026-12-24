@@ -9,6 +9,7 @@ import { weak } from '../statuses/weak.ts';
 // damage until it Unfurls, then is Vulnerable until its next action, the turn to burst. Resists control.
 export const cocoonedScout = enemy({
   id: 'enemy.cocooned-scout', name: 'The Cocooned Scout', hp: 750, size: 'large', traits: ['resistsControl'],
+  description: 'A scout half-emerged from a cocoon of skin-petals hung from a broken tent frame, with moth feelers and one arm grown into a lace-edged wing. She curls back into the cocoon between strikes, and only the opening leaves her exposed.',
   intents: [
     { id: 'cocoon', name: 'Cocoon', effects: [applyStatus(cocooned, 1, 'self')] },
     { id: 'unfurl', name: 'Unfurl', effects: [damage(70, { target: 'party' }), applyStatus(vulnerable, 1, 'self')] },
