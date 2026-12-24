@@ -1,7 +1,7 @@
 # Run variety expansion (approved 24 Dec)
 
-Status: **approved by the owner, 24 Dec; implemented and awaiting the owner's feel check.** Based
-on `Deepseek` at `0bb1948`. Scope: Curses (run-scoped and combat-scoped), Camp services, Shop card
+Status: **approved by the owner, 24 Dec; implemented and accepted on feel, 24 Dec.** Based on
+`Deepseek` at `0bb1948`. Scope: Curses (run-scoped and combat-scoped), Camp services, Shop card
 removal, and a relic and Event wave. Names are working names and numbers are placeholders for the
 lab. The owner's answers are recorded at the bottom.
 

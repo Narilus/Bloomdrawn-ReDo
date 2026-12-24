@@ -376,6 +376,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Curse scope (owner, 24 Dec): Curses are run-scoped or combat-scoped. Events (for now) and, later, very specific enemies may give run-scoped Curses; enemies may add combat-scoped Curses to the party's hand, lasting the fight. Gnawing Doubt is the first combat-scoped example: cost 1, plays for nothing, harms on discard unplayed. Events are the only acquisition for now, with both scopes implemented.
 - Camps and Shops (owner, 24 Dec): Camps offer Rest (30% max HP), Purge (remove one Curse) and Vigil (every member gains 25 ultimate charge); Symptoms stay untreatable. Shops sell a once-per-Shop card removal for 45 Obols, no clock tick and no selling: any `Expedition.deck` entry except Symptoms; starter cards are not in that deck and stay unremovable in this pass. The approved eight relics and four Events join the pools; numbers stay placeholders for the lab.
 - Curse card art (owner, 24 Dec): Hollow Ache 01, Trembling Hand 02, Blood Bloom 01, Sapping Knot 01 and Gnawing Doubt 02.
+- Run variety (owner, 24 Dec, later): feel check passed on the run variety expansion and the simplified Camp panel.
 
 ## Open
 - None. New questions are added here as they come up.
