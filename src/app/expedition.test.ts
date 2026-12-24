@@ -34,6 +34,7 @@ import {
   vigil,
   expeditionFight,
   expeditionMaxHp,
+  expeditionPartyHp,
   finishExpeditionFight,
   leaveTile,
   M3_EXPEDITION,
@@ -453,6 +454,27 @@ describe('card rewards', () => {
     expect(runCardText({ card: 'virelle.strike', owner: 'virelle' }, registry, { charge: false })).toBe(
       'Deal 36 damage. Consume 1 Embryo: apply 18 Bleed and add a free Fleeting copy to your hand.',
     );
+  });
+
+  it('a percent-of-party card shows the party\'s share once the party is known, and the formula without it', () => {
+    const exp = on({ kind: 'entrance' });
+    const party = expeditionPartyHp(exp, registry);
+    expect([party.hp, party.maxHp]).toEqual([expeditionMaxHp(exp, registry), 210]);
+    const oil = { card: 'perpetua.anointing-oil', owner: 'perpetua' };
+    // Anointing Oil heals 1% of the party's max HP: 2 for the test party's 210 HP.
+    const heal = Math.floor(party.maxHp / 100);
+    expect(heal).toBe(2);
+    expect(runCardText(oil, registry, {}, exp, party)).toBe(`Gain 1 Tentacle. Heal ${heal} HP.`);
+    // Its numbers are marked as showStats marks them: heal and resource counts carry no damage or shield kind.
+    const marks: Array<[string, string | undefined]> = [];
+    const mark = (text: string, kind?: 'damage' | 'shield') => {
+      marks.push([text, kind]);
+      return text;
+    };
+    expect(runCardText(oil, registry, { mark }, exp, party)).toBe(`Gain 1 Tentacle. Heal ${heal} HP.`);
+    expect(marks).toEqual([['1', undefined], [String(heal), undefined]]);
+    // Without a party (the Roster and the card gallery), the formula stays as written.
+    expect(runCardText(oil, registry)).toBe("Gain 1 Tentacle. Heal 1% of the party's max HP.");
   });
 });
 

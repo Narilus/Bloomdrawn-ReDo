@@ -14,9 +14,11 @@ import {
   type EventDef,
   type EventOutcome,
   type MotifDef,
+  type PartyHp,
   type Registry,
   type RelicDef,
   type RunCard,
+  type ShowAmount,
   type Streams,
   type TextOptions,
   type Wielded,
@@ -410,17 +412,35 @@ export function fieldedCharacter(id: string, registry: Registry, growth: Growth 
   return weapon ? { ...grown, stats: withWeaponStat(grown.stats, weapon) } : grown;
 }
 
-/** A run card's text with its owner's stats (at her dupe level and level) as numbers; what depends on the fight shows as written. */
-export function runCardText(card: RunCard, registry: Registry, options: TextOptions = {}, growth: Growth = {}): string {
+/**
+ * A run card's text with its owner's stats (at her dupe level and level) as numbers; what depends on
+ * the fight shows as written. Given the run party's HP, a `percent` formula shows the share it heals
+ * or costs for that party; without it, the formula reads as written.
+ */
+export function runCardText(card: RunCard, registry: Registry, options: TextOptions = {}, growth: Growth = {}, party?: Record<PartyHp, number>): string {
   const def = registry.cards[card.card];
   const stats = fieldedCharacter(card.owner ?? '', registry, growth)?.stats;
   if (!def) return card.card;
-  return describeCard(def, registry, stats ? showStats(stats, options.mark) : formulaText, options);
+  const byStats = stats ? showStats(stats, options.mark) : formulaText;
+  const show: ShowAmount = !party
+    ? byStats
+    : (f, kind) => {
+        if (typeof f !== 'object' || !('percent' in f)) return byStats(f, kind);
+        const text = String(Math.floor(shareOf(f, party)));
+        return options.mark ? options.mark(text, kind === 'stacks' || kind === 'heal' ? undefined : kind) : text;
+      };
+  return describeCard(def, registry, show, options);
 }
 
 /** The party's max HP: its members' HP added up, as combat starts it. */
 export function expeditionMaxHp(exp: Expedition, registry: Registry): number {
   return exp.party.reduce((sum, id) => sum + (fieldedCharacter(id, registry, exp)?.stats.hp ?? 0), 0);
+}
+
+/** The run party's HP as formulas read it: its current HP (full if never hurt) and its max HP. */
+export function expeditionPartyHp(exp: Expedition, registry: Registry): Record<PartyHp, number> {
+  const maxHp = expeditionMaxHp(exp, registry);
+  return { hp: exp.hp ?? maxHp, maxHp };
 }
 
 /** The stock of the Shop the party is in, if it is in one. */
@@ -603,7 +623,7 @@ export function takeSymptom(exp: Expedition): Expedition {
 export function ownerlessCardText(exp: Expedition, card: string, registry: Registry): string {
   const def = registry.cards[card];
   if (!def) return card;
-  const party = { hp: exp.hp ?? expeditionMaxHp(exp, registry), maxHp: expeditionMaxHp(exp, registry) };
+  const party = expeditionPartyHp(exp, registry);
   // The front member plays it, so its stat numbers are hers.
   const front = fieldedCharacter(exp.party[0] ?? '', registry, exp)?.stats;
   const byStats = front ? showStats(front) : formulaText;

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { itemCount } from '../content/items.ts';
 import { registry } from '../content/registry.ts';
-import type { CombatState, RunCard } from '../engine/index.ts';
+import type { CombatState, PartyHp, RunCard } from '../engine/index.ts';
 import { BLOOM_NODES, BLOOM_STAGES, bossDirection, reached, stageOf, ticksToNext } from '../game/bloom.ts';
 import {
   buyRelic,
@@ -33,6 +33,7 @@ import {
   takeSymptom,
   expeditionFight,
   expeditionMaxHp,
+  expeditionPartyHp,
   finishExpeditionFight,
   leaveTile,
   M3_EXPEDITION,
@@ -224,7 +225,7 @@ export function Labyrinth({ initial, saves, onAgain, onTitle }: Props) {
       {exp.phase === 'outcome' && exp.outcome && <OutcomePanel outcome={exp.outcome} onClose={() => setExp(closeOutcome(exp))} />}
       {exp.phase === 'reward' &&
         (exp.offeredCards.length > 0 ? (
-          <CardChoice offered={exp.offeredCards} growth={exp} onChoose={(index) => setExp(chooseExpeditionCard(exp, index))}>
+          <CardChoice offered={exp.offeredCards} growth={exp} partyHp={expeditionPartyHp(exp, registry)} onChoose={(index) => setExp(chooseExpeditionCard(exp, index))}>
             <Spoils exp={exp} />
           </CardChoice>
         ) : (
@@ -320,7 +321,7 @@ function ownerLabel(c: RunCard): string | undefined {
 
 /** A run card's live text for the map: its owner's numbers, or the party's for an ownerless card. */
 function mapCardText(exp: Expedition, c: RunCard): string {
-  return c.owner ? runCardText(c, registry, {}, exp) : ownerlessCardText(exp, c.card, registry);
+  return c.owner ? runCardText(c, registry, {}, exp, expeditionPartyHp(exp, registry)) : ownerlessCardText(exp, c.card, registry);
 }
 
 /** The cards the run has gained, each listed once with its owner (or Curse/Symptom) and how many the deck holds. */
@@ -365,12 +366,15 @@ function Spoils({ exp }: { exp: Expedition }) {
 function CardChoice({
   offered,
   growth,
+  partyHp,
   onChoose,
   children,
 }: {
   offered: readonly RunCard[];
   /** The run's dupe levels and levels, for the owners' numbers. */
   growth: Growth;
+  /** The run party's HP, for cards that heal or cost a share of it. */
+  partyHp: Record<PartyHp, number>;
   onChoose: (index: number | null) => void;
   children?: ReactNode;
 }) {
@@ -389,7 +393,7 @@ function CardChoice({
                 id={c.card}
                 def={def}
                 owner={owner}
-                text={runCardText(c, registry, { charge: false, keywords: false, mark: markNumber }, growth)}
+                text={runCardText(c, registry, { charge: false, keywords: false, mark: markNumber }, growth, partyHp)}
                 cost={def?.cost}
                 registry={registry}
                 playable
