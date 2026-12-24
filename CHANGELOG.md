@@ -2,6 +2,30 @@
 
 What changed for players in each release. Downloads are on the [Releases](https://github.com/Narilus/Bloomdrawn-ReDo/releases) page.
 
+## 0.3.0 (24 December 2026)
+
+A combat log, enemy inspection, more to find in the Labyrinth and new wares in the Profile Shop. Saves from 0.2.0 carry over.
+
+### Combat
+- **Combat log:** the **Log** button in a fight opens a record of everything that has happened, with All, Cards, Damage, Statuses & resources and Enemies filters. It starts closed; Escape closes it. A resumed fight's log starts with the next command.
+- **Inspect an enemy:** click an enemy in a fight (its sprite or its plate) to read its description and its whole moveset, with the numbers it will hit for now. A Boss lists each of its HP bars, and each later phase under its name with its Rouse first. Close, Escape or a click outside closes it; the hand waits while you read.
+- **Toll the House:** the Ringmaster's intent now shows the Mana debt it will add to your next turn.
+
+### Labyrinth
+- **Curses:** Events can now give you a Curse: Hollow Ache, Trembling Hand, Blood Bloom or Sapping Knot. A Curse harms the party whether you play it or leave it in hand, and leaves the deck only by a Camp's Purge or a Shop's card removal.
+- **Camps** offer **Rest** (heal 30% of max HP), **Purge** (remove one Curse) or **Vigil** (every party member gains 25 ultimate charge).
+- **Shops** now also sell a card removal once each, for 45 Obols: any card in your run deck except a Symptom.
+- **Eight new relics:** Tallow Candle, Wandering Thread, Knotted Cord, Ashen Pin, Thorned Crown, Beaded Abacus, Red Thread and Overfilled Vial.
+- **Four new Events:** The Gilded Wound, The Kind Nurse, The Hound's Collar and The Empty Shrine.
+
+### Profile Shop
+- **EXP and Materials tabs:** Ducats now buy Faint, Clear and Vivid Memories (40, 200 and 800 Ducats) and each Domain's ascension material (500), beside Character duplicates for Pollen.
+
+### Fixed
+- **Card rewards:** a run offered only the starter four's cards and the four Domain generic cards, so the reward cards of the other fourteen characters never appeared. They are now offered.
+- **Potential labels:** the SSR Selector still showed the old `C` for Potential; it now reads `P`, as everywhere else.
+- **Inventory:** the Bloom entry said milestones give pulls; it now names runs, ascensions, Trials and profile levels.
+
 ## 0.2.0 (23 December 2026)
 
 Five new characters, a way to read a kit before you pull, and clearer previews in combat. Saves from 0.1.0 carry over.
