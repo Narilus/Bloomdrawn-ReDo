@@ -40,5 +40,5 @@ export const gnawingDoubt = card({
   id: 'curse.gnawing-doubt', name: 'Gnawing Doubt', curse: 'combat', generated: true, cost: 1, target: 'none',
   effects: [],
   discarded: [loseHp(percentOf(4, 'hp'), { target: 'party' })],
-  text: 'If discarded from your hand unplayed, the party loses {discarded.0.amount} HP ({discarded.0.amount.percent}% of current).',
+  text: 'If discarded from your hand unplayed, the party loses {discarded.0.amount}[ HP ({discarded.0.amount.percent}% of current)].',
 });

@@ -2039,16 +2039,20 @@ kbd {
   align-items: center;
 }
 
-/* A Camp with three services; Purge opens a short list of Curses when there are several. */
+/* A Camp with three stacked service choices; Purge opens a short list of Curses when there are several. */
 .camp-panel {
-  width: 480px;
+  width: 560px;
+}
+
+.camp-panel .tile-actions {
+  margin-top: 16px;
 }
 
 .purge-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 16px;
+  margin: 16px 0 14px;
 }
 
 /* A Shop's card removal chooser. */

@@ -527,21 +527,21 @@ function CampPanel({ exp, onChange }: { exp: Expedition; onChange: (exp: Expedit
   return (
     <div className="tile-panel camp-panel plaque" role="dialog" aria-label="Camp">
       <h3>Camp</h3>
-      <p>
-        Rest: heal {DEF.camp.percent}% of max HP{heal > 0 ? ` (${heal} HP)` : ''}. Purge: remove one Curse from the deck. Vigil: every member gains {DEF.camp.vigilCharge} ultimate charge. Any service ticks the Bloom clock and uses the Camp up. Leave to keep it for later.
-      </p>
-      <div className="tile-actions">
-        <button className="end-turn" disabled={restWhy !== undefined} title={restWhy} onClick={() => onChange(rest(exp, DEF, registry))}>
-          Rest
+      <div className="choices">
+        <button className="choice" disabled={restWhy !== undefined} title={restWhy} onClick={() => onChange(rest(exp, DEF, registry))}>
+          <strong>Rest</strong>
+          <span>Heal {DEF.camp.percent}% of max HP{heal > 0 ? ` (${heal} HP)` : ''}.</span>
+          {restWhy && <span className="why">{restWhy}</span>}
         </button>
-        <button className="end-turn" disabled={purgeWhy !== undefined} title={purgeWhy} onClick={() => (curses.length > 1 ? setChoosing(true) : onChange(purge(exp, 0, DEF, registry)))}>
-          Purge
+        <button className="choice" disabled={purgeWhy !== undefined} title={purgeWhy} onClick={() => (curses.length > 1 ? setChoosing(true) : onChange(purge(exp, 0, DEF, registry)))}>
+          <strong>Purge</strong>
+          <span>Remove one Curse from the deck.</span>
+          {purgeWhy && <span className="why">{purgeWhy}</span>}
         </button>
-        <button className="end-turn" disabled={vigilWhy !== undefined} title={vigilWhy} onClick={() => onChange(vigil(exp, DEF))}>
-          Vigil
-        </button>
-        <button className="ghost" onClick={() => onChange(leaveTile(exp))}>
-          Leave
+        <button className="choice" disabled={vigilWhy !== undefined} title={vigilWhy} onClick={() => onChange(vigil(exp, DEF))}>
+          <strong>Vigil</strong>
+          <span>Every member gains {DEF.camp.vigilCharge} ultimate charge.</span>
+          {vigilWhy && <span className="why">{vigilWhy}</span>}
         </button>
       </div>
       {choosing && (
@@ -556,6 +556,12 @@ function CampPanel({ exp, onChange }: { exp: Expedition; onChange: (exp: Expedit
           </button>
         </div>
       )}
+      <p className="muted">Using a service ticks the Bloom clock and uses the Camp up.</p>
+      <div className="tile-actions">
+        <button className="end-turn" title="Leave and keep the Camp for later" onClick={() => onChange(leaveTile(exp))}>
+          Leave
+        </button>
+      </div>
     </div>
   );
 }
