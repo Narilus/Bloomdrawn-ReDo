@@ -130,6 +130,22 @@ describe('saves', () => {
     expect(await profileOf(store)).toEqual({ pulls: 0, runs: 0, owned: ['virelle'], items: { pollen: 50 }, dupes: { virelle: 1 } });
   });
 
+  it('buying a ware keeps the profile it leaves; a refusal writes nothing (owner, 24 Dec)', async () => {
+    const { saves, store } = setup();
+    expect(await saves.buyWare('pollen')).toEqual({ ok: false, reason: 'That is not for sale here.' });
+    expect(await profileOf(store)).toBeUndefined();
+    await store.write(profileSave, { pulls: 0, runs: 0, owned: [], items: { money: 199 } });
+    expect(await saves.buyWare('memory.clear')).toEqual({ ok: false, reason: 'It costs 200 Ducats; you have 199.' });
+    expect(await profileOf(store)).toEqual({ pulls: 0, runs: 0, owned: [], items: { money: 199 } });
+    await store.write(profileSave, { pulls: 0, runs: 0, owned: [], items: { money: 700, 'memory.clear': 1 } });
+    const memory = await saves.buyWare('memory.clear');
+    if (!memory.ok) throw new Error(memory.reason);
+    expect(await profileOf(store)).toEqual({ pulls: 0, runs: 0, owned: [], items: { money: 500, 'memory.clear': 2 } });
+    const material = await saves.buyWare('material.flesh');
+    if (!material.ok) throw new Error(material.reason);
+    expect(await profileOf(store)).toEqual({ pulls: 0, runs: 0, owned: [], items: { money: 0, 'memory.clear': 2, 'material.flesh': 1 } });
+  });
+
   it("a Trial won keeps the profile it leaves, paid in its Domain's material; a defeat or a tier not open writes nothing (M6.7)", async () => {
     const { saves, store } = setup();
     expect(await saves.trial('flesh', 1, false)).toMatchObject({ ok: true, won: false, material: 0 });

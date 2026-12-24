@@ -4,6 +4,7 @@ import { ITEM_TAGS, ITEMS } from '../content/items.ts';
 import { registry } from '../content/registry.ts';
 import { M3_EXPEDITION } from '../game/expedition.ts';
 import { MEMORIES, MONEY } from '../game/levels.ts';
+import { MATERIAL_ITEMS, WARE_PRICES } from '../game/shop.ts';
 import { hasIcon } from './icons.tsx';
 import { hasWeaponArt } from './Weapons.tsx';
 
@@ -28,6 +29,11 @@ describe('items', () => {
   it('every item has an inventory tab, an icon and a line on what it is for', () => {
     const faults = Object.entries(ITEMS).filter(([, item]) => !ITEM_TAGS[item.tag] || !hasIcon(item.icon) || item.text.trim() === '');
     expect(faults.map(([id]) => id)).toEqual([]);
+  });
+
+  it('the Profile Shop sells every Memory and every Domain ascension material for Ducats (owner, 24 Dec)', () => {
+    expect(Object.values(registry.domains).map((d) => d.material).sort()).toEqual([...MATERIAL_ITEMS].sort());
+    expect([...MEMORIES.map((m) => m.item), ...MATERIAL_ITEMS].filter((id) => WARE_PRICES[id] === undefined)).toEqual([]);
   });
 
   it('every weapon has its picked icon (M6.8)', () => {

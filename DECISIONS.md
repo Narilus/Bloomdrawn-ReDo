@@ -381,6 +381,7 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Learn to play (owner, 24 Dec): not needed; no dedicated tutorial, since the game's flow reads simply.
 - Audio (owner, 24 Dec): round 2 is skipped again for now. Footsteps (steps while crossing the map) are dropped; an OST is a real need once the owner finds a source.
 - DESIGN drift (owner, 24 Dec): the next task, the Profile Shop's DESIGN included. Bestiary (owner, 24 Dec): not needed; no Bestiary or Archive.
+- Profile Shop wares (owner, 24 Dec): additional tabs where Ducats can be spent on EXP (Memories) and Domain ascension materials, beside character dupes for Pollen.
 - Enemy inspect window (owner, 24 Dec, later): clicking an enemy in combat opens a small window with its description and list of moves.
 
 ## Open

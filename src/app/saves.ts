@@ -9,7 +9,7 @@ import { chooseDepth } from '../game/depth.ts';
 import { chooseFocus, pull, useSelector } from '../game/gacha.ts';
 import { ascend, levelUp } from '../game/levels.ts';
 import { claimLevels } from '../game/profileLevel.ts';
-import { buyDupe } from '../game/shop.ts';
+import { buyDupe, buyWare } from '../game/shop.ts';
 import { endTrial } from '../game/trials.ts';
 import { reinforce, salvage, setWeaponSettings, type WeaponSettings } from '../game/weapons.ts';
 import { bank, buyPreset, lossBanking, NEW_PROFILE, ownedCharacters, setSound, setVisual, type ActiveRun, type Sound, type Visual, type Banked, type Profile, type Team } from '../game/profile.ts';
@@ -203,6 +203,9 @@ export function createSaves(adapter: SaveAdapter) {
         const profile = await readProfile();
         return keep(buyDupe(profile, character, ownedCharacters(profile, STARTERS), registry.characters[character]?.dupes?.length ?? 0));
       }),
+
+    /** Buys one Memory or Domain ascension material for Ducats in the Profile Shop; a refusal writes nothing. */
+    buyWare: (item: string) => enqueue(async () => keep(buyWare(await readProfile(), item))),
 
     /** Buys one more team preset with Ducats; a refusal writes nothing. */
     buyPreset: (owned: readonly string[]) => enqueue(async () => keep(buyPreset(await readProfile(), owned))),

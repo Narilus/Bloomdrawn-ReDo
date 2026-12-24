@@ -2943,6 +2943,22 @@ kbd {
   justify-self: start;
 }
 
+/* The EXP and Materials tabs (owner, 24 Dec): wares as inventory tiles, the chosen one's detail. */
+.shop-wares {
+  grid-template-columns: repeat(auto-fill, 200px);
+  max-height: 820px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.shop-ware-detail .item-icon {
+  justify-self: center;
+}
+
+.shop-ware-detail .shop-price {
+  text-align: center;
+}
+
 /* Options (M6.1): profile management, its Reset behind a ticked box and a typed word. */
 .options-screen {
   position: absolute;

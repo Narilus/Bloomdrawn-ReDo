@@ -233,7 +233,8 @@ export function Game() {
         onBack={toTitle}
       />
     );
-  if (screen.kind === 'shop') return <Shop profile={screen.profile} owned={ownedBy(screen.profile)} onBuy={saves.buyDupe} onBack={toTitle} />;
+  if (screen.kind === 'shop')
+    return <Shop profile={screen.profile} owned={ownedBy(screen.profile)} onBuy={saves.buyDupe} onBuyWare={saves.buyWare} onBack={toTitle} />;
   if (screen.kind === 'profile') return <ProfilePage profile={screen.profile} onClaim={saves.claim} onBack={toTitle} />;
   if (screen.kind === 'options') {
     return (

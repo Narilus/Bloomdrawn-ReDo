@@ -353,9 +353,11 @@ The player chooses a run depth, about 50 in all, and a depth fields enemies at i
 
 ### Profile Shop
 
-A persistent shop spending profile money and dupe-overflow currency on targeted dupes, weapons, EXP and materials. It never sells pulls, and no currency converts into pulls.
+A persistent shop with three tabs (owner, 24 Dec): Character dupes, EXP and Materials. It never sells pulls, and no currency converts into pulls.
 
-Every pull also gives a little of that currency, and a lost 50/50 gives more. It buys specific characters' dupes, the starters' included, so they never need to be in a banner (owner, 25 Oct).
+- **Character dupes:** buys specific characters' next Potential level for Pollen, the starters' included, so they never need to be in a banner (owner, 25 Oct). Every pull also gives a little Pollen, and a lost 50/50 gives more.
+- **EXP:** buys Memories for Ducats.
+- **Materials:** buys a Domain's ascension material for Ducats.
 
 ## Gacha
 
