@@ -1,6 +1,6 @@
 # Bloomdrawn — Design Document v0.1
 
-18 Oct 2026 · Project owner · Canonical copy: https://claude.ai/code/artifact/7f39bdcb-d5e4-4ee2-af97-b5e114beb49c (this file is an export; the repo copy becomes canonical once the repo exists)
+18 Oct 2026 · Project owner · Canonical copy: this file in the repository
 
 ## Overview
 
@@ -38,8 +38,8 @@ Combat is turn-based against visible enemy intents: you get 6 Mana and a 5-card 
 ### The turn
 
 1. **Turn start.** Party Shield clears. Mana refills to its maximum (6 base). Start-of-turn effects resolve. Draw up to 5 cards in hand.
-2. **Action.** Play cards, fire ready ultimates, inspect anything. Each action resolves fully before the next.
-3. **Cleanup.** Unplayed cards are discarded unless they Retain. Held Rituals get 1 cheaper.
+2. **Action.** Play cards, fire ready ultimates, and hover or focus anything for its details. Each action resolves fully before the next.
+3. **Cleanup.** Unplayed cards are discarded unless they Retain; Fleeting cards go to the Graveyard. Held Rituals get 1 cheaper.
 4. **End of turn.** Scheduled effects fire, then all Tentacles attack, then damage-over-time ticks.
 5. **Enemy phase.** Enemies act one at a time, in slot order, exactly as their intents showed. Then new intents are revealed.
 
@@ -47,10 +47,10 @@ There are no extra turns or bonus action phases. Effects can refund Mana, draw, 
 
 ### Mana, hand and deck
 
-- **Mana:** 6 base, raised by relics, passives and builds. Unspent Mana is lost at refill.
+- **Mana:** 6 base, the maximum, fixed at 6 today; nothing raises it yet. Unspent Mana is lost at refill.
 - **Hand:** draw to 5 at turn start (retained cards count). Maximum hand 10; draws beyond it stay in the deck.
 - **Deck:** 20 starting cards (4 characters × 5). The discard pile reshuffles only when a draw needs it.
-- **Graveyard:** exhausted cards leave combat entirely.
+- **Graveyard:** exhausted, Transcended and Fleeting cards leave combat.
 
 | Personal card | Cost | Purpose |
 | --- | --- | --- |
@@ -59,6 +59,8 @@ There are no extra turns or bonus action phases. Effects can refund Mana, draw, 
 | Transcend | 3–5 | Once per combat; upgrades the owner and charges her ultimate heavily |
 | Flavour A | 2–5 | The character's Domain engine card |
 | Flavour B | 2–5 | A second engine, payoff or utility card |
+
+One recorded exception: Sabina's Hymn of Debt is a Flavour B card at cost 0 (owner, 20 Dec; `COST_EXCEPTIONS` in `src/content/validate.ts`).
 
 ### Survival
 
@@ -72,7 +74,7 @@ Every character has Crit Rate (5%) and Crit Damage (+50%, so a crit deals 150%);
 
 | Status | Effect |
 | --- | --- |
-| Bleed | Damage equal to stacks at the afflicted side's end of turn, then −1 stack |
+| Bleed | Damage equal to stacks at the afflicted side's end of turn, ignoring Shield (its HP-loss tick bypasses Shield), then −1 stack |
 | Poison | Damage equal to stacks at end of turn, blocked by Shield; does not decay on its own |
 | Vulnerable | Takes 50% more damage for N turns |
 | Weak | Deals 25% less damage for N turns |
@@ -98,7 +100,7 @@ Every character belongs to one of four Domains, and each Domain is its own comba
 
 - **Rapture snowballs.** Volleys start weak, but the count keeps growing across turns until it is overwhelming.
 - **Flesh has two tracks:** set up and burst (build and spend), with damage over time filling the gaps and wearing enemies down every turn. Damage over time can snowball too, but slower than Tentacles.
-- **Spirit trades hand space for a delayed payoff.** Fire a Ritual early at full cost when racing the enemy, or hold it and play other cards while it gets cheaper. Card for card, Spirit out-damages the other Domains by a decent margin once Essence scales; otherwise juggling 5-cost cards, with some turns dealing no damage, isn't worth it (owner, 25 Oct).
+- **Spirit trades hand space for a delayed payoff.** Fire a Ritual early at full cost when racing the enemy, or hold it and play other cards while it gets cheaper.
 
 ### Rules per Domain
 
@@ -136,7 +138,7 @@ Transcend resolves at most once per combat and then goes to the Graveyard. It up
 
 ### Bloom relationship
 
-Every character declares how the Bloom has touched her. The Domain sets a default lean, but the choice is per character, which keeps the roster from converging.
+How the Bloom has touched a character is recorded in this document and in her art briefs only, not in her content (character content has no `bloom` field). The Domain sets a default lean, but the choice is per character, which keeps the roster from converging.
 
 | Relationship | Meaning | Drawn as |
 | --- | --- | --- |
@@ -153,7 +155,7 @@ The roster is mostly adult women. Characters are designed to be desirable to col
 
 ## Launch roster
 
-Launch ships eight characters, two per Domain. The starter four (one per Domain) are owned from the first session, so the tutorial teaches every engine. The other four join the banner pool when banners unlock. The starters never enter a banner; their dupes are bought in the Profile Shop (owner, 25 Oct). The survival kits (owner, 9 Dec; joined 13 Dec; `docs/notes/survival-kits.md`) add a healer to each Domain in the banner pool. The Flesh battery (joined 19 Dec; `docs/notes/battery-kit.md`) and the quartet kits (joined 20 Dec; `docs/notes/quartet-kits.md`) bring every Domain to four. Sabina (joined 20 Dec; `docs/notes/sabina-kit.md`) and Aranea (joined 22 Dec; `docs/notes/aranea-kit.md`) are fifths for Rapture and Spirit, eighteen in all. Names marked (w) are working names.
+The roster is eighteen characters: four Flesh, five Rapture, five Spirit and four Unbound. The starter four (one per Domain) are owned from the first session. There is no dedicated tutorial (owner, 24 Dec); the other fourteen are in the character banner pool from the start. The starters never enter a banner; their dupes are bought in the Profile Shop (owner, 25 Oct). The survival kits (owner, 9 Dec; joined 13 Dec; `docs/notes/survival-kits.md`) added a healer to each Domain to the banner pool, the Flesh battery (joined 19 Dec; `docs/notes/battery-kit.md`) and the quartet kits (joined 20 Dec; `docs/notes/quartet-kits.md`) brought every Domain to four, and Sabina (joined 20 Dec; `docs/notes/sabina-kit.md`) and Aranea (joined 22 Dec; `docs/notes/aranea-kit.md`) are the fifths for Rapture and Spirit. Names marked (w) are working names.
 
 | Character | Domain | Slot | Role | Bloom |
 | --- | --- | --- | --- | --- |
@@ -184,7 +186,7 @@ Kits are direction, not final numbers. Each look is written as a brief an artist
 - **Agathe.** *Kit:* Tentacle builders; starts each combat with a Tentacle; ultimate summons a burst of Tentacles. *Look:* 50s; heavy violet robes, gold-embroidered stole, censer on a chain, chalk-stained hem; flesh-pink tentacles rise from a chalk circle at her feet and coil around her raised arm. Bruise violet, green-gold, candle-wax ivory.
 - **Anthe.** *Kit:* starts each combat with 2 Essence and gains Essence for each Ritual held at end of turn; reduces Ritual costs; ultimate converts held turns into Essence. *Look:* 30s; Greek sphinx source; broad and regal; tawny lion ears and tail; folded feathered wings whose flowered tips are bound in gold thread; linen chiton, gold-leaf collar, a votive candle in hand. Ash, gold leaf, smoke lavender.
 - **Leonora.** *Kit:* Mana now for Mana debt later, draw, next-card cost reduction; ultimate refunds the turn's Mana. *Look:* 30s; long travelling coat with a dozen pockets; brass balance scale at her hip; leather ledger with a red wax seal. Oxblood and brass.
-- **Virelle.** *Kit:* applies Bleed; spenders consume Embryo to detonate Bleed stacks; ultimate is a flurry against every enemy that adds Bleed per hit. *Look:* 20s; lean duelist's stance; one arm blossomed from shoulder to wrist with pink thorn-spurs at the elbow; fitted bodice laced with surgical thread. Rose, raw pink, arterial red.
+- **Virelle.** *Kit:* applies Bleed; her Strike leaves a free Fleeting copy when it consumes Embryo, and Open the Wound consumes Embryo so the enemy loses HP equal to twice its Bleed stacks (the Bleed stays); ultimate is a flurry against every enemy that adds Bleed per hit. *Look:* 20s; lean duelist's stance; one arm blossomed from shoulder to wrist with pink thorn-spurs at the elbow; fitted bodice laced with surgical thread. Rose, raw pink, arterial red.
 - **Isadora.** *Kit:* raises damage per Tentacle; spenders trigger mid-turn volleys; ultimate makes the turn's volleys hit twice. *Look:* 20s; caught mid-dance, head thrown back; torn devotional veil, bare feet, ankle bells; four tentacles from her back arcing like ribbons, petal-tipped. Ivory, violet, green-gold.
 - **Kibane.** *Kit:* starts each combat with 2 Essence; holds expensive Rituals that grow huge with Essence and hit every enemy (owner, 5 Dec). Her exception: her ultimate consumes all Essence for one massive hit on every enemy. *Look:* 20s; pure kyubi, keeping the Bloom out by strength of spirit; fox ears and nine tails; foxfire wisps; red-and-white shrine-dancer outfit and a clawed gauntlet. No petals.
 - **Hester.** *Kit:* applies Vulnerable and Weak, Delays intents; ultimate snares every enemy, skipping their next action. *Look:* 30s; wide-brimmed hat; weighted net over one shoulder; iron hooks and bone whistles on her belt. Moss, leather brown, iron.
@@ -192,23 +194,24 @@ Kits are direction, not final numbers. Each look is written as a brief an artist
 - **Perpetua.** *Kit:* heals a little each turn her Tentacles attack; Last Rites heals for each enemy its volley defeats; ultimate gains Tentacles and heals for each one. *Look:* 30s; serene, eyes closed; very long silver-grey hair; ivory gown with gold embroidery, an olive-green stole embroidered with gold lilies, a violet underskirt; one hand raised in blessing; a tall gold staff topped with a gold chalice of amber oil, from which three flesh-pink tentacles rise, each ending in a pink lily. Ivory, antique gold, olive green, violet.
 - **Yue.** *Kit:* gains Essence at combat start and heals for each Ritual held at end of turn; Rite of Mending, a Ritual, heals more with Essence; ultimate heals by Essence without consuming it. *Look:* 20s; bright and cheerful; long white hare ears and a short white tail; silver hair pinned up with pink lilies and a gold hairpin; ash-grey robes embroidered with gold flowers and a jade-green sash; a jade mortar on her hip; a pale-wood pestle-staff with a jade head in a gold filigree collar; pink lily vines climbing her staff and robes; paper parcels tied with red cord at her sash. Ash grey, jade, gold leaf, lily pink.
 - **Marguerite.** *Kit:* at turn start mends a share of the damage the party took; heals after a won fight; clears the party's Bleed and Poison; Tourniquet heals when the party is low; ultimate heals and cleanses. *Look:* 30s; brisk, round gold spectacles, short dark curls; olive-khaki field coat with brass buttons and gold yarrow embroidery at the hem, over a slate-blue skirt; a white armband with a black yarrow sprig; three brass-capped amber vials on a chest bandolier and three more on her belt; a dark brown leather satchel spilling bandages; a rolled stretcher on two poles across her back. Olive khaki, slate blue, iodine amber.
-- **Naftita.** *Kit:* whenever the party consumes Embryo, charges the lowest ultimate gauge; her Strike and Defense consume Embryo to charge the whole party; Twinning copies another character's card at 1 less; Renewal discards the hand and draws one more; Blessing of Plenty charges a chosen party member and refills Mana; her cards make Libations, free cards that give Mana; ultimate copies a card from the draw pile at no cost. Her signature gives her cards their Embryo. *Look* (owner's guidance, 17–19 Dec, over the leans: a goddess of plenty, untouched, no Bloom growths): 20s, tall and regal, curvy; warm tanned skin; very long white hair in two braids bound with gold rings; two medium plain horns, brown fading to ivory, sweeping back; white silk wrappings and a long slit skirt; a gold collar of hammered discs, gold armlets and anklets, bare feet; a gold horn of plenty engraved with scrollwork, brimming with pearls. White, gold, warm tan.
-- **Faustina.** *Kit:* never adds Tentacles; she spends them. Wax Seal gives Shield for each Tentacle she consumes and charges her ultimate; Candlemas, Sealed Procession and The Door Is Barred gain Shield and consume Tentacles for more Shield and draw; ultimate gives Shield and a lasting Shield each turn for the rest of the fight. Her signature shields the party for each Tentacle she consumes. *Look* (`docs/notes/quartet-kits.md`): 27; tall and voluptuous; deep umber skin, honey-gold eyes, long loose dark curls with nothing on her head; an off-shoulder bruise-violet velvet gown over a brass-boned corset, a wax-stiff ivory stole embroidered with green-gold eyes; a flat, symmetrical arched oak chapel door planted like a tower shield, wax pouring over its top and tentacles holding candles behind it; a bell-headed snuffer staff. Bruise violet, candle-wax ivory, green-gold, worn brass.
+- **Naftita.** *Kit:* whenever the party consumes Embryo, charges the lowest ultimate gauge; her Strike and Defense consume Embryo to charge the whole party; Twinning copies another character's card at 1 less; Renewal discards the hand and draws one more; Blessing of Plenty charges a chosen party member and refills Mana; her cards make Libations, free cards that give Mana; ultimate copies a card from the draw pile at no cost. Her signature, Horn of Plenty, gives each card she plays other than a Strike 1 Embryo before it resolves, raises her hand size by 1, and charges her ultimate by 1 for each Embryo she consumes (+1 per reinforcement step). *Look* (owner's guidance, 17–19 Dec, over the leans: a goddess of plenty, untouched, no Bloom growths): 20s, tall and regal, curvy; warm tanned skin; very long white hair in two braids bound with gold rings; two medium plain horns, brown fading to ivory, sweeping back; white silk wrappings and a long slit skirt; a gold collar of hammered discs, gold armlets and anklets, bare feet; a gold horn of plenty engraved with scrollwork, brimming with pearls. White, gold, warm tan.
+- **Faustina.** *Kit:* never adds Tentacles; she spends them. Wax Seal gives Shield for each Tentacle she consumes and charges her ultimate; Candlemas consumes a Tentacle for more Shield only, and Sealed Procession and The Door Is Barred gain Shield and consume Tentacles for more Shield and draw; ultimate gives Shield and a lasting Shield each turn for the rest of the fight. Her signature shields the party for each Tentacle she consumes. *Look* (`docs/notes/quartet-kits.md`): 27; tall and voluptuous; deep umber skin, honey-gold eyes, long loose dark curls with nothing on her head; an off-shoulder bruise-violet velvet gown over a brass-boned corset, a wax-stiff ivory stole embroidered with green-gold eyes; a flat, symmetrical arched oak chapel door planted like a tower shield, wax pouring over its top and tentacles holding candles behind it; a bell-headed snuffer staff. Bruise violet, candle-wax ivory, green-gold, worn brass.
 - **Lian.** *Kit:* the first Sentinel; her damage reads Defense, not Attack. Foundation gives Shield whenever she plays a Ritual; Stele Fall, a Ritual, hits every enemy for Defense × (0.5 + Essence) without spending it; Stone Chant and The Gate Stands gain Essence and Shield; ultimate hits every enemy, growing with Essence and consuming none, and gives Shield. Her signature deals damage to every enemy the first time each turn she gains Shield. *Look* (`docs/notes/quartet-kits.md`): 28; tall, statuesque and athletic; a few fine dark scales at her temples, amber-gold eyes, a high jet-black ponytail pinned with a gold cloud-scroll hairpin; an ash-grey halter wrap, a gold collar of leaf plates, a tortoiseshell pauldron, a smoke-lavender sash; a towering black basalt stele carved with gold cloud scrolls and topped with a pale-gold flame. Ash grey, smoke lavender, antique gold, black basalt.
 - **Beatrix.** *Kit:* marks, then finishes. Verdict makes her hit harder on enemies with Weak or Vulnerable; Indictment applies both before it hits; Reckoning deals more for each mark on its target; The Verdict Is In marks heavily and draws; ultimate, Last Word, is aimed at one enemy and deals more for each mark on it. Her signature adds damage against marked enemies and gives Mana on her first kill each turn. *Look* (`docs/notes/quartet-kits.md`): 27; tall, curvy and long-legged; raven-black high ponytail with one ivory streak and a cinnabar ribbon, steel-blue eyes, a beauty mark; a laced charcoal leather corset with a high collar, an ivory capelet with four brass buttons, a closed ivory bud at her throat, thigh-high boots, a ring of iron keys; a huge square-tipped headsman's sword on her shoulder with a brass seal medallion and a red-ribboned grip. Charcoal black, bone ivory, cinnabar red, worn brass.
-- **Sabina.** *Kit:* turns damage into Sacrifice, an enemy status that hits at end of turn, ignoring Shield, then halves. Votive Debt turns a share of her own card and ultimate hits into Sacrifice on the target; Rite of Offering marks every enemy with Offering Rite, so the party's hits on them (never status ticks) add Sacrifice too; Hymn of Debt gives Mana and draw now for Self-Sacrifice, party HP owed next turn, forgiven if it is discarded unplayed; The Heart's Vow marks every enemy and raises Votive Debt for the rest of the fight. Her ultimate shields, marks, and hits the enemy with the most HP five times. Her signature makes Offering Rite convert more and seeds Sacrifice on the least-marked enemy each turn (`docs/notes/sabina-kit.md`). *Look:* 23; the cult's beloved idol, soft and a little unsettling, with a sweet worshipping smile; candle-wax ivory skin, green-gold eyes, very long wavy pale lilac hair with crimson-tied braids and a thorned gold circlet, hood down; an off-shoulder bruise-violet bodice, an ivory sash embroidered with green-gold eyes, a slit violet-over-ivory skirt, strappy sandals; she cradles a heart-shaped gold reliquary with a green-gold flame; four tentacles with pale-pink flower-bell tips rise from a chalk circle at her feet, two wrapping her calves. Bruise violet, candle-wax ivory, green-gold, pale lilac, antique gold, wine-red cords.
+- **Sabina.** *Kit:* turns damage into Sacrifice, an enemy status that hits at end of turn, ignoring Shield, then halves. Votive Debt turns a share of her own card and ultimate hits into Sacrifice on the target; Rite of Offering marks every enemy with Offering Rite, so the party's hits on them (never status ticks) add Sacrifice too; Hymn of Debt gives Mana and draw now for Self-Sacrifice, party HP owed next turn, forgiven if it is discarded unplayed; The Heart's Vow marks every enemy and raises Votive Debt for the rest of the fight. Her ultimate, The Offered Heart, gives Shield, inflicts Offering Rite on all enemies, hits the enemy with the highest HP five times, triggers a volley, then owes 5% Self-Sacrifice next turn (Transcended: more Offering Rite and damage). Her signature makes Offering Rite convert more and seeds Sacrifice on the least-marked enemy each turn (`docs/notes/sabina-kit.md`). *Look:* 23; the cult's beloved idol, soft and a little unsettling, with a sweet worshipping smile; candle-wax ivory skin, green-gold eyes, very long wavy pale lilac hair with crimson-tied braids and a thorned gold circlet, hood down; an off-shoulder bruise-violet bodice, an ivory sash embroidered with green-gold eyes, a slit violet-over-ivory skirt, strappy sandals; she cradles a heart-shaped gold reliquary with a green-gold flame; four tentacles with pale-pink flower-bell tips rise from a chalk circle at her feet, two wrapping her calves. Bruise violet, candle-wax ivory, green-gold, pale lilac, antique gold, wine-red cords.
 - **Aranea.** *Kit:* writes Final Verdict, an enemy status that deals no damage and never fades; when its stacks reach an enemy's current HP, it is executed at once (a Boss loses only its current bar). Weave the Verdict, a Ritual, puts it on every enemy and makes a Guiding Strand, a free card that costs party HP and gives a Thread; Loom of Fate raises her Final Verdict for each Thread held. Her Pursuits put a large amount on the enemy with the lowest HP: The Loom Is Set performs one the first time each turn another party member plays a card; Bind the Loom gives Shield and draw, and more Strands from the next Weave. Her ultimate shields, performs a Pursuit, and for the rest of the turn spends a Thread on another whenever another party member plays a card. Her signature performs one on the wielder's first Strike and first Defense each turn (`docs/notes/aranea-kit.md`). *Look:* 27; a calm, faintly amused weaver of fate, tall and slender with a very full bust; warm olive skin, molten-gold eyes; very long ash-blonde hair fading to smoke lavender, in a high bun with a side-swept fringe and a loose side braid, a gold spider hairpin with bead chains and a short lace shroud; an off-shoulder ash-grey bodice with gold web filigree, a web choker, smoke-lavender sleeves, a corset-belt with a spider clasp, a slit ash-grey and lavender skirt, strappy sandals; eight slender mauve-grey spider limbs with gold joints fan out from her back, pale-gold threads strung between them; a gold drop spindle in her hand and small gold shears at her hip. No flowers or vines. Ash grey, smoke lavender, antique gold.
 
 Roster spread: ages 20s to 50s; Greek, Japanese and original sources; all four Bloom relationships. Gloomdrawn's Kibane art is a usable base without its dragon horns. Gloomdrawn's Thalassa and Nerissa are retired as designs because they are sea-coded.
 
 ## The Labyrinth
 
-The run map is a board of hex tiles that the player roams freely, like a board game. Most tiles are just path; the rest hold fights, events, shops, camps, Symptoms or Collapsing tiles. A standard run targets 35–70 minutes and 6–10 fights.
+The run map is a board of hex tiles that the player roams freely, like a board game. Most tiles are just path; the rest hold fights, events, shops, camps, Symptoms, Collapsing tiles or Bloom nodes. A standard run targets 35–70 minutes and 8–10 fights: 5–7 normal fights, 2 elites and a Boss, before any Bloom-node fight.
 
 ### Tiles
 
 | Tile | On entry | Afterwards | Advances the Bloom clock |
 | --- | --- | --- | --- |
+| Entrance | The party starts here | Never changes; walked like path | No |
 | Path | Nothing | Same | No |
 | Normal | A fight | Becomes path | Yes |
 | Elite | A harder fight, better reward | Becomes path | Yes |
@@ -218,6 +221,7 @@ The run map is a board of hex tiles that the player roams freely, like a board g
 | Camp | Rest, Purge or Vigil now, or step off and keep it for later | One use; becomes path once used | Using it: yes. Passing: no |
 | Symptom | The exact card is shown; accept it to pass | Fires once; free to pass after | No |
 | Collapsing | Nothing | Gone once you step off; shown as a ruined, impassable tile | No |
+| Bloom node | From Fruiting on, one is sown on a path tile near the party every 6–10 tiles walked; on entry choose its fight (from the normal pool), a 50/50 gamble to lose or heal 10% of current HP, or take its Symptom card | Becomes path | No |
 
 Cleared tiles never respawn, so rewards are finite and backtracking cannot farm.
 
@@ -248,25 +252,25 @@ First visit: in through one Collapsing tile, out through the other, each vanishi
 - A tile's contents are revealed within 2 tiles.
 - The map view stays centred on the party, so the board's extent never hints where the Boss is.
 - Shops, Elites and the Boss are landmarks, visible from further away.
-- Collapsing and Symptom tiles are always marked once revealed.
+- Collapsing, Symptom and Bloom node tiles are always marked once revealed.
 
 ### The Bloom clock
 
-The region blooms as the expedition lingers. Fights, Events and using a Camp advance the clock; walking, shopping and Symptoms do not. Each stage shows on the map, and over its fights, as falling pollen, thicker at each stage; the tiles themselves are left as painted (owner, 4 Dec: marks painted over the tiles spoil the map's art). Options' Visual tab can turn the pollen off.
+The region blooms as the expedition lingers. Fights, Events and using a Camp advance the clock; walking, shopping, Symptoms and Bloom nodes do not. Each stage shows on the map, and over its fights, as falling pollen, thicker at each stage; the tiles themselves are left as painted (owner, 4 Dec: marks painted over the tiles spoil the map's art). Options' Visual tab can turn the pollen off.
 
-| Stage | Pollen | Effect (direction) |
-| --- | --- | --- |
-| Dormant | None | Baseline |
-| Seeded | A few motes | Enemies stronger; richer rewards |
-| Rooted | More | Stronger again; rarer Events appear |
-| Flowering | Drifting thickly | Elite-grade threats; best rewards |
-| Fruiting | Thickest | Severe pressure to finish the run |
+| Stage | Starts at tick | Pollen | Effect |
+| --- | --- | --- | --- |
+| Dormant | 0 | None | Baseline |
+| Seeded | 3 | A few motes | Enemies +10% HP and damage; +10% Obols |
+| Rooted | 6 | More | Enemies +20% HP and damage; +20% Obols |
+| Flowering | 9 | Drifting thickly | Enemies +35% HP and damage; +35% Obols; unseen normal fights may become elite-grade (1 in 3); the Boss direction shows on the map |
+| Fruiting | 12 | Thickest | Enemies +50% HP and damage; +50% Obols; Bloom nodes appear; the Boss fights its Fruiting encounter; banked Memories, Ducats and win pulls are doubled |
 
-The number of clock ticks per stage and exact effects are open for tuning.
+The tick counts and stage effects are the built values, kept in M6.12 (owner, 6 Dec).
 
 ## Enemies and encounters
 
-Enemies are things the Bloom has taken, fought in three tiers, and they visibly bloom further as the clock advances.
+Enemies are things the Bloom has taken, fought in three tiers. An enemy's art stays the same at every Bloom stage; falling pollen over the battlefield shows the stage (see "The Bloom clock"). Clicking an enemy in combat for a small window with its description and moveset is a later feature (owner, 24 Dec).
 
 | Tier | Shape | Rule |
 | --- | --- | --- |
@@ -278,7 +282,7 @@ Enemies are things the Bloom has taken, fought in three tiers, and they visibly 
 
 Encounters mix five roles so that reading intents matters: **attacker**, **defender**, **buffer**, **debuffer** and **summoner**. A summoned enemy joins the turn order next round unless its summon says otherwise.
 
-- **No enemy damage ignores Shield** (owner, 31 Oct). Shield is the party's only universal defence, so every enemy hit, elites, Bosses and Trial bosses included, can be blocked.
+- **No enemy hit ignores Shield** (owner, 31 Oct). Shield is the party's only universal defence, so every enemy hit, elites, Bosses and Trial bosses included, can be blocked; only damage-over-time ticks, such as the Bleed an enemy applies, bypass it, as the party's own Bleed does to enemies.
 - **A countdown Burst is a choice, never a tax** (owner, 31 Oct). An enemy may destroy itself with a Burst only if its intent shows the Burst coming a turn ahead, Shield blocks it, it stays near half the party's HP or less, and killing the enemy first cancels it. No enemy explodes or deals damage on death.
 
 ### Who they are
@@ -286,7 +290,7 @@ Encounters mix five roles so that reading intents matters: **attacker**, **defen
 - Wildlife, livestock and villagers of the region.
 - Members of earlier expeditions, still in their packs, lanterns and survey coats.
 - Bloom cultists: Rapture's dark mirror, in robes with censers.
-- Plants that move: root-mats, pod-throwers, petal-walls.
+- Plants that move: root-mats, pod-throwers, petal horrors.
 
 Deeper is further into the Bloom (owner, 31 Oct): Depths 1–10 are creatures and people the Bloom has taken; 11–20, hybrids of two or three animals with the joins visible; 21–30, people and their gear remade into single bodies; 31–40, the Bloom's own creatures, with no single host; 41–50, its source. A deeper design is never less transformed than a shallower one, and detail and glow rise with depth.
 
@@ -302,28 +306,28 @@ Enemies stand on the right of the stage, the party on the left. Independently ta
 
 - **One HP bar per phase.** Blips under the bar count the bars still to come. When a hit empties a bar, the rest of the hit is lost and the next bar comes up full.
 - **The phase change is a breath, shown.** The Boss is immune to damage until its next action, a Rouse that clears its statuses and starts the next phase. Specific pierce or stacking instant-death effects may later get past it.
-- **The Bloom clock doesn't scale bosses.** Fruiting changes them by design instead: a third phase, or a different second phase with its own moveset, possibly with Bloomed art (owner, 24 Oct).
+- **The Bloom clock doesn't scale bosses.** Fruiting changes them by design instead: the Boss fights its Fruiting encounter, a different second phase with its own moveset (owner, 24 Oct). The Fruiting forms exist for the run Bosses but reuse the Boss's sprite; there is no separate Bloomed art yet.
 
 ## Run economy and rewards
 
 Inside a run the player earns Obols, cards, relics, Symptoms and Curses. All of them vanish at run end except profile rewards, which are banked.
 
-- **Obols:** run-only currency, earned from first clears of fights, Events and the Boss. It is finite, because cleared tiles never respawn.
+- **Obols:** run-only currency, earned from normal, elite and Bloom-node fight wins and Events; the Boss gives none. It is finite, because cleared tiles never respawn.
 - **Shops:** stock and prices are fixed by the run seed when first revealed, then persist all run. A premium relic may be unaffordable on first visit by design, which is what makes the temptation loop work. Two services are offered once per Shop: Mend (heal a share of max HP) and Remove a card (45 Obols, any run deck entry except a Symptom; starter cards cannot be removed). No selling and no infinite loops.
-- **Card rewards:** offered from pools for the party's Domains and characters. A Domain's generic card shows only if the party has a member of that Domain; Unbound's always shows. A generic card goes to a random eligible owner (Unbound's to any member), and the preview shows its numbers with that owner's stats.
+- **Card rewards:** offered from the pool of reward cards a party can own: each party member's own two reward cards, each party Domain's generic card, and Unbound's generic card always. A generic card goes to a random eligible owner (Unbound's to any member), and the preview shows its numbers with that owner's stats.
 - **Relics:** run-scoped items with clear triggers, in Common, Uncommon, Rare and Cursed tiers. They create build direction, such as more Mana, hand manipulation or ultimate feeding, more than flat stats.
 - **Symptoms:** cards with both a real benefit and a real cost, taken at Symptom tiles. The drawback must matter in ordinary play; some builds will seek them out.
-- **Curses:** purely harmful party cards in two scopes. Run-scoped Curses live in the run deck (Events grant them for now) and leave only by a Camp's Purge or a Shop's card removal. Combat-scoped Curses are added to the party's hand by an enemy during a fight and vanish when it ends. No Curse has an owner; the front member plays it.
+- **Curses:** purely harmful party cards in two scopes. Run-scoped Curses live in the run deck (Events grant them for now) and leave only by a Camp's Purge or a Shop's card removal. Combat-scoped Curses are built for an enemy to add to the party's hand during a fight and vanish when it ends, but no enemy does so yet (owner, 24 Dec); Gnawing Doubt is the example. No Curse has an owner; the front member plays it.
 - **Camps:** one use each. Rest heals 30% of max HP, Purge removes one run-scoped Curse from the deck, and Vigil charges every party member's ultimate by 25. Any service ticks the Bloom clock. Symptoms stay untreatable.
 
 ### Banking at run end
 
 | Outcome | Banked to profile |
 | --- | --- |
-| Victory | All profile rewards marked during the run |
-| Defeat or abandon | A reduced share, scaled by depth and progress. A run quit before any progress banks nothing, and no route banks more than playing to win |
+| Victory | 5 Purified Blooms (10 if the Boss fell at Fruiting); Memories and Ducats for the Boss, each elite and each normal fight won, doubled at Fruiting and scaled by depth; one random ascension material (never doubled or depth-scaled) |
+| Defeat or abandon | For each elite beaten, up to 3: 1 Purified Bloom (never depth-scaled) and 1 Clear Memory and 150 Ducats (depth-scaled). A run quit before any progress banks nothing, and no route banks more than playing to win |
 
-Never banked: Obols, run cards, relics, Symptoms, Curses or run HP. Always eligible: pulls, EXP items, ascension materials and profile money.
+Never banked: Obols, run cards, relics, Symptoms, Curses or run HP. Every source of pulls, EXP items, ascension materials and Ducats is earned in play: runs, depth, ascensions, Trials and profile levels. Nothing is timed, and nothing sells pulls.
 
 ## Meta progression
 
@@ -334,18 +338,20 @@ Bloomdrawn keeps a Morimens-style RPG layer: characters level, ascend, take dupe
 | System | How it works | Why it exists |
 | --- | --- | --- |
 | Character level | Spend EXP items plus profile money. Stats grow a lot, by role: at level 40 with every ascension, ×5 to ×9 base, about 70% of it from levels and 10% from each ascension (owner, 31 Oct; `docs/notes/m6-scaling.md`) | Stats grow; teams get stronger |
-| EXP bank | EXP items in three tiers accumulate passively from all play; low tiers cover early levels and refund excess | A newly pulled character can be levelled at once, with no regrinding |
+| EXP bank | EXP items in three tiers bank from a won run's fights, elites and Boss (doubled at Fruiting, scaled by depth), a lost run's elite share, and R pull results that are not weapons (1 Faint Memory and 100 Ducats); low tiers cover early levels and refund excess | A newly pulled character can be levelled at once, with no regrinding |
 | Ascension | Every 10 levels needs Domain materials plus money, and each gives 1 pull (owner, 30 Oct) | Build checks and challenges between bands |
-| Skill levels | Skill items level each personal card, the ultimate and the passive individually; levels raise numbers only, with mechanical changes reserved for bespoke kit designs | Targeted investment in a favourite |
-| Character dupes | Potential, P1–P5 (owner, 15 Nov; called C1–C5 before): passive, stats, a Flavour card, ultimate, a capstone. Overflow converts to profile-shop currency | Pull sink; vertical investment |
+| Character dupes | Potential, P1–P5 (owner, 15 Nov; called C1–C5 before): passive, stats, a Flavour card, ultimate, a capstone. A copy past P5 converts to Pollen | Pull sink; vertical investment |
 | Weapons | Equipped in team presets, one under each member, and a weapon at most once per preset, so each weapon's effect counts once in a team; one weapon may sit in any number of presets, and a run copies its preset's weapons at the start (owner, 15 Nov). SSR, SR or R; a main stat (a share of the wielder's stat, so no weapon levels, on trial: owner, 14 Nov) and an effect; duplicates reinforce it from +0 to +5. Signature weapons are SSR (`docs/notes/weapons.md`) | Pull sink; stats and build options |
+| Team presets | Five free presets, each of four places (front first) with a weapon under each; extras bought with Ducats (500, then 250 more each). Party select opens on the chosen preset, and a run copies its preset's weapons | Save a team and its weapons for each Domain mix |
 | Gear | Six slots, set bonuses, main stats, substats, rerolls | Deep build tuning; deferred to a later content release (owner, 19 Dec) |
-| Profile level | Earned by play (fights, Trials, first Trial clears, SSR pulls), never by EXP items; 1 to 50 on an exponential curve. Profile levels 5, 10 and 15 allow the ascensions at 10, 20 and 30, and each level gives 1 pull (owner, 31 Oct) | Paces raw power behind real play |
+| Profile level | Earned by play (fights, Trials, first Trial clears, SSR pulls, character or weapon), never by EXP items; 1 to 50 on an exponential curve. Profile levels 5, 10 and 15 allow the ascensions at 10, 20 and 30; each level gives 1 pull, and levels 25 and 50 also give an SSR Selector. Rewards are claimed on the profile page, which also shows stats (owner, 31 Oct) | Paces raw power behind real play |
 
-Materials drop from ordinary runs, scaled by depth. **Trials** are optional boss challenges that let the player target a specific material. No material has a single mandatory source.
+Skill levels (skill items levelling each personal card, the ultimate and the passive individually, raising numbers only) are designed but not built, and deferred (owner, 24 Dec).
 
-- **Trials are the main source of ascension materials.** Each Domain has Trials in difficulty tiers, and a higher tier pays more. A Trial is a fight straight against a boss, with no map; a defeat pays nothing. Tier 1 is a real challenge, but not impossible: reasonably winnable for a team at its level (owner, 25 Oct; corrected 5 Dec). Each Domain has one new boss, in five tiers at levels 10 to 50; a tier pays enough material to ascend a character at its level (Tier 5, two), and first clears give a pull (Tier 5, three) (owner, 31 Oct).
-- **A won run gives a random material on the side,** generally one, with the Boss victory. It isn't doubled at Fruiting and isn't given on defeat (owner, 25 Oct).
+**Trials** are optional boss challenges that let the player target a specific material, so no material has a single mandatory source.
+
+- **Trials are the main source of ascension materials.** Each Domain has one boss, in five tiers at levels 10 to 50. A win pays the Domain's material: 1, 2, 3, 3 and 6 at Tiers 1–5 (Tier 4 pays the same as Tier 3). A tier's first clear gives 1 pull (Tier 5: 3) and opens the next tier. A Trial is a fight straight against a boss, with no map; a defeat pays nothing, and attempts are unlimited. Tier 1 is a real challenge, but not impossible: reasonably winnable for a team at its level (owner, 25 Oct; corrected 5 Dec; tiers and pays, 31 Oct).
+- **A won run gives one random material, with the Boss victory.** It comes from the Boss only: it isn't doubled at Fruiting, isn't scaled by depth, and isn't given on defeat (owner, 25 Oct). Only Memories and Ducats scale with depth.
 
 ### Depth tiers
 
@@ -368,7 +374,7 @@ Pulls are earned only, spent one-for-one on banners with fully visible odds, pit
 There is no Standard banner to pull on (owner, 28 Oct). With nothing rotating, a Standard banner would offer less than a featured one, and a second currency to prop it up would only add hoarding anxiety.
 
 - **Character banner, with a Focus:** the player picks a Focus from the banner pool and can change it at any time. The pool narrows by Domain, and any character in it can be inspected first (her stats, kit, cards and Potential; on the weapon banner, the signature weapon and its wielder's kit) (owner, 20 Dec). Each SSR is a 50/50: the Focus, or a random other pool character. Pity and the loss count belong to the profile and survive a change of Focus. The pool only grows: a new character joins it for good and can be focused at once (a release can still be showcased on the banner screen). The starters never enter it.
-- **Weapon banner:** on the same Purified Blooms, with its own pity and the same Focus rule; its pool is all eight signature weapons, the starters' included (owner, 14 Nov).
+- **Weapon banner:** on the same Purified Blooms, with its own pity and the same Focus rule; its pool is all eighteen signature SSR weapons, one per character and the starters' included (owner, 14 Nov), and its SR and R results are SR and R Domain weapons.
 - **One currency:** a Purified Bloom is one pull on either banner.
 
 ### Rates and pity
@@ -388,7 +394,7 @@ Every result shows its rarity and its family: SSR character, SSR signature weapo
 
 ### Pull sources
 
-Tutorial completion (enough for an early multi-pull), run milestones, boss clears, first clears of Trials, profile levels, and collection milestones. No daily chores.
+A new profile starts with 10. A won run banks 5 (10 at Fruiting); a defeat or abandon banks 1 per elite beaten, 3 at most; each ascension gives 1; a Trial's first clear gives 1 (Tier 5: 3); each profile level gives 1, claimed on the profile page. No daily chores.
 
 ### Audit
 
@@ -410,7 +416,7 @@ Pastel subjects on dusk grounds: the Bloom, the characters and the petals keep t
 
 ### Writing and prompt rules
 
-- **Domain names never appear in image prompts or art briefs.** Prompts are built only from visual specs, so a name cannot steer the art.
+- **Domain names never appear in image prompts or art briefs.** Prompts are built only from visual specs, so a name cannot steer the art. Flesh is exempt in the prompt checker, because it is also the house material (`tools/art/prompt.ts`).
 - **Banned words** in art notes and lore: shimmer, fractal, echo, refraction, mirror, liminal, cosmic, ethereal, impossible geometry, pressure, "wrongness", otherworldly.
 - The Bloom roots, grafts, buds and flowers. It never "refracts".
 - Lore shows consequences — what grew, what it gave, what was lost — and never explains the Bloom's origin in full.
@@ -519,8 +525,9 @@ In some content:
 - **Clustered holes (trypophobia):** the Hive-Bear's honeycombed body.
 - **Wounds, stylised:** Bleed, and wounds drawn as opened petals or cuts in skin. No blood effects or gore.
 - **Mildly suggestive character designs:** fitted, low-cut clothes and full figures, the Tent-Walker's mouth. No nudity.
+- **Self-sacrifice:** cards and choices that cost HP, including Sabina's Sacrifice and Self-Sacrifice debts, and Curses and Events that cost HP.
 
-Left off until content brings them: blood and gore, self-harm (no card or character harms herself for power), and flashing lights (the stage only shakes the actor that's hit).
+Left off until content brings them: blood and gore, and flashing lights (the stage only shakes the actor that's hit).
 
 These will drive an intensity setting, deferred until content strictly needs it: today the game has no blood or gore, and nothing explicit beyond the Tent-Walker's suggestive look (owner, 19 Dec).
 
@@ -530,18 +537,18 @@ The combat screen shows the party on the left, enemies on the right and a fanned
 
 ### Combat screen
 
-- **Top left:** four portraits with ultimate gauges, Transcend state and statuses; Domain resource counters for the Domains present.
+- **Top left:** four portraits with ultimate gauges and Transcend state, and Domain resource counters for the Domains present. Statuses, and Threads as a counted badge, sit in the party bar under the HP and Shield bar, not on the portraits.
 - **Party:** four full-body sprites on a diagonal from the bottom-left slot (front) to the top-right slot (back), drawn front-last so no one is hidden, with the shared HP and Shield bar under them, including incoming-damage, Safe and skull markers.
 - **Top centre:** the run's relics. The Bloom clock lives on the map screen, not in combat.
 - **Enemies:** right side, each with exact HP, Shield, intent and statuses.
 - **Hand:** a fan of cards (see Cards) around a fixed centre. Covered cards still show their cost, owner and Domain down the left edge. Hover raises a card. Drag it up past the play line to arm it; release to cast, or pick a target for single-target cards. Drag back down, Escape or right-click cancels with nothing spent.
 - **Click and keys:** every drag action also works by click and keyboard (number keys select, Enter confirms, Escape cancels).
 - **Bottom corners:** Mana as current/max, the piles (draw, discard, Graveyard) and End Turn.
-- **Combat log:** collapsed by default, filterable, never a permanent panel.
+- **Combat log:** collapsed by default, filterable (All, Cards, Damage, Statuses & resources, Enemies), never a permanent panel.
 
 ### Cards
 
-The layout is fixed, so every card reads the same way (owner, 28 Nov; the mockup in `.external/card-mockup/` is a layout reference, and its art, ornaments and numbers are stand-ins).
+The layout is fixed, so every card reads the same way (owner, 28 Nov; the owner's local card mockup, not in the checkout, was the layout reference, and its art, ornaments and numbers are stand-ins).
 
 - **Size:** 15 × 21 em, so the whole card scales from one font size.
 - **Left column**, from the top, overlapping the art window's left edge: the cost gem; the owner's medallion, the same face crop as her ultimate ring; her name plate, the card's one owner label; the Domain sigil, so shape and not only colour says the Domain. Ownerless cards (Symptoms, Curses) carry a Bloom emblem in place of the medallion and "Party" on the plate.
@@ -563,7 +570,7 @@ The layout is fixed, so every card reads the same way (owner, 28 Nov; the mockup
 - **Threads:** a badge at the left of the party's status row, "2 / 3", shown even at 0 while Aranea is fielded and filled at the cap; its tooltip gives what they add to Final Verdict now. A readied play that changes them shows the result ("2 → 1").
 - **Pursuit target:** a crosshair on the plate of the enemy with the lowest HP, quiet until something is readied, and hidden when only one enemy is left. A readied card or open ultimate lights it on the enemy each Pursuit will really reach once the play has resolved, with the Final Verdict it brings. A crit is never shown in advance, and can change who that is.
 - **Executions:** a readied play that will execute an enemy shows ☠ on its plate, whatever brings it about.
-- **Enemy actions:** play one at a time and may be sped up, but never merged.
+- **Enemy actions:** play one at a time and are never merged.
 
 ### Battlefield animation
 
@@ -573,11 +580,22 @@ Simple transforms are enough; they must never drift.
 - **Acting:** when a card is played, its owner's sprite jumps forward and returns. Enemies do the same on their action, toward the party. Hits play a short recoil on the target.
 - **Home position:** each actor has a fixed home point. Every lunge is animated from home, not from wherever the sprite currently is.
 - **Rapid play:** a new lunge cancels the one in flight and restarts from home, so fast card play never stacks offsets or walks a sprite across the screen.
-- **Skipping:** speeding up or skipping animation never skips or reorders game results.
+- **Skipping:** there is no speed-up or skip control today. If one is added later, it must never skip or reorder game results.
+
+### Menus
+
+- **Main menu:** Expedition (Continue and New expedition when a run is saved), Trials, Roster, Banners (Character and Weapon), Inventory, Shop, Options and Exit down the left; Ducats and Purified Blooms top right (the Shop also shows Pollen); the profile level badge top left opens the profile page, which shows its stats and the level rewards to claim.
+- **Inventory:** tabs for Currencies, Memories, Materials, Weapons and Special; every item shows with its count and what it is for, and the SSR Selector is used from its Special entry.
+- **Options:** tabs for Profile (export, import, reset), Sound and Visual.
+- **Profile Shop:** tabs for Character dupes, EXP and Materials.
 
 ### Accessibility
 
 Accessibility options come when there is something real to make accessible, never to tick a box (owner, 16 Nov). Idles and animations are part of the game and no setting turns them off.
+
+## Audio
+
+The game has CC0 sound effects for cards, hits, ultimates and the interface, turned from engine events into cues (`docs/notes/audio.md`). Options' Sound tab sets the volume, mute, and five groups turned off one by one: interface, cards, combat, big moments and banners. There is no music yet; an OST is wanted once the owner finds a source. The next sound pick round is skipped for now, and footsteps (steps on the map) are dropped (owner, 24 Dec).
 
 ## Technical approach and build plan
 
@@ -627,7 +645,7 @@ Playable first: a fight at M1, a winnable run at M4.
 | **M4 First winnable run (gate)** | Rewards, the Boss, banking, save and resume; owner wins, closes and resumes a full run |
 | M5 Collection | Profile, levels, EXP bank, ascension, gacha and dupes; the four banner characters |
 | M6 Depth and polish | Weapons, Trials, depth tiers, art pass, audio, balance |
-| Later | Gear, more characters |
+| Later | Gear, more characters, authoring tool; an OST once the owner finds a source; an enemy inspect window in combat; skill levels (deferred, owner, 24 Dec) |
 
 The two highlighted gates matter most: the hand must feel right at M1 before anything is built on it, and M4 is the first complete game.
 
@@ -639,10 +657,10 @@ These are deliberately undecided; each is settled before the milestone that need
 - [x] Decided as built (M3 signed off 23 Oct; scaling kept in M6.12, 6 Dec): the clock ticks per stage and each stage's effects, Fruiting's being Bloom nodes (owner, 20 Oct).
 - [x] Decided as built (M3.6 signed off 22 Oct): using a Camp ticks the clock; passing it doesn't.
 - [x] Decided (owner, 31 Oct): no power-band table; a depth's enemies are at its level, and the scaling is modelled.
-- [x] Decided (owner, 19 Dec): the reward economy as built is accepted (pulls, EXP and materials earned per run, depth and milestone).
+- [x] Decided (owner, 19 Dec): the reward economy as built is accepted (pulls, EXP, materials and Ducats earned by runs, depth, ascensions, Trials and profile levels).
 - [x] Decided (owner, 19 Dec): Anthe and Hester keep their names.
 - [x] Decided (owner, 19 Dec): Shiori stays a name kept for a later character; nothing is built for her now.
-- [x] Decided (owner, 19 Dec): the working names for Obols, pulls, profile money and item tiers are final: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials).
+- [x] Decided (owner, 19 Dec): the working names for Obols, pulls, profile money and item tiers are final: Purified Blooms (pulls), Ducats (money), Faint, Clear and Vivid Memories (EXP), Pollen (the shop currency from pulls and overflow), and Flesh Sac, Rapture Tendril, Spirit Shard and Unbound Badge (ascension materials); the SSR Selector (an SSR of choice, from profile levels 25 and 50).
 - [x] Decided (owner, 19 Dec): the intensity setting is deferred until content strictly needs it.
 - [x] Decided (owner, 19 Dec): the content warning list above, shown in `README.md`.
 - [x] Decided: PixiJS for the battlefield, with React and Motion; the M0 spike checks feel only.

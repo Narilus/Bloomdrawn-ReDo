@@ -54,7 +54,7 @@ Saves are kept in `%APPDATA%\Bloomdrawn` on Windows and `~/.config/Bloomdrawn` o
 Bloomdrawn is a flesh-horror fantasy. Its tone is curiosity and unease rather than cruelty, but it contains:
 
 - **Throughout:** body horror and transformation; surgical and medical imagery (sutures, stitched skin, needles); pregnancy, birth and fertility imagery; cults and religious ritual.
-- **In some content:** disease and infection; implied human experimentation; insects; clustered holes (trypophobia); stylised wounds; mildly suggestive character designs.
+- **In some content:** disease and infection; implied human experimentation; insects; clustered holes (trypophobia); stylised wounds; mildly suggestive character designs; self-sacrifice (cards and choices that cost HP).
 
 There are no blood effects or gore, no nudity, and no flashing lights.
 
