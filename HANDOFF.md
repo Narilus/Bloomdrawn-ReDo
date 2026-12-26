@@ -1,30 +1,22 @@
-# Handoff — Bloomdrawn (rewritten 24 Dec 2026)
+# Handoff — Bloomdrawn (rewritten 26 Dec 2026)
 
 This is the current-session handoff; `CLAUDE.md`, `PLAN.md`, `DECISIONS.md` and `docs/DESIGN.md` are the working files. The **Background** section at the bottom is the one-time history from the 18 Oct handover: carry it over whenever this file is rewritten.
 
 ## State
 
-- **Branches:** `main` carries the merged `Deepseek` work and the prepared release: on 24 Dec `main` fast-forwarded from `21c76f7` (release 0.2.0, tag `v0.2.0` on `51c05ed`) to `26f1bf7`, then got the `Prepare release 0.3.0: changelog and version` commit with the lightweight tag `v0.3.0` on it (check `git log -1` and `git tag --points-at HEAD`); all pushed to `origin/main`. `Deepseek` is kept at `26f1bf7` (the merge point), behind `main`.
-- **Release 0.3.0 is prepared, not yet built or published:** `CHANGELOG.md` holds the 0.3.0 entry, `desktop/package.json` is `0.3.0`, `v0.3.0` is pushed. The packages are the owner's to build on his Linux machine; no GitHub release exists for it yet.
+- **Branches:** `main` carries the merged `Deepseek` work, the published 0.3.0 release and the publication record: `Deepseek` was merged on 24 Dec (`21c76f7` → `26f1bf7`), release 0.3.0 is tagged `v0.3.0` on `bc306a7` (moved there on 26 Dec for the pre-release fixes), and all is pushed to `origin/main`. `Deepseek` is kept at `26f1bf7` (the merge point), behind `main`.
+- **Release 0.3.0 is published (owner, 26 Dec):** tag `v0.3.0` on `bc306a7`; both packages were rebuilt on the owner's Linux machine after the pre-release fixes, his Windows `.exe` test passed, and the GitHub release has both assets. `desktop/package.json` is `0.3.0`.
 - **Never commit or edit:** the untracked `.opencode/` (local agents/config) and `art/concepts/` (owner's concepts). Everything else in the tree is tracked.
-- **Last verified (24 Dec):** `npm run check` — 108 files, 1,112 tests (at `2c9aaee`, before the release-prep edits); `npm run e2e` — 40/40 (39 passed in the parallel run; `resume.spec.ts:71` flaked under load and passed alone, 3/3); `npm run build` last ran before the final docs commits. GitHub Actions `Check` runs `npm ci`, `npm run check`, `npm run build` on pushes and PRs.
+- **Last verified (26 Dec):** `npm run check` — 108 files, 1,113 tests; `npm run e2e` — 39/40 in parallel (`sound.spec.ts` flaked under load and passed 2/2 alone); `npm run e2e:desktop` and the packaged Linux smoke test — 1/1. GitHub Actions `Check` runs `npm ci`, `npm run check`, `npm run build` on pushes and PRs.
 - **Machine:** Windows 11, PowerShell, Node 26. `ffmpeg` is not on `PATH`; `npm run art -- pick ...` needs `C:\Program Files\HakuNeko Desktop` prepended to `PATH` (that build has libwebp). **WSL is not installed here**, and the Electron packages are built on Linux: the owner syncs the repo on his Linux machine and packages there. This machine tests the packaged Windows `.exe` and creates the GitHub release.
 
-## Your job this session (owner, 24 Dec)
+## Your job this session
 
-Finish release 0.3.0. The merge, the release commit and the tag are done; what is left is the owner's Linux package build, testing the Windows `.exe` here, drafting the GitHub release, and recording the publication after the owner publishes.
-
-1. **Check state.** `git status` (on `main`), `git log -1`, `git tag --points-at HEAD` (should say `v0.3.0`), `ls release` and `gh release list`. If `release/` has no 0.3.0 builds, the owner has not packaged yet: ask him for the files and do not try `npm run package` here (the Linux targets need his Linux machine).
-2. **Get the files.** The owner syncs `main` on his Linux machine, runs `npm run e2e:desktop` and then `npm run package` there, and gets `release/Bloomdrawn-0.3.0-win-x64.exe` and `release/Bloomdrawn-0.3.0-linux-x86_64.AppImage` (`electron-builder` makes the Windows portable `.exe` on Linux without Wine). He tests the AppImage there; the Windows `.exe` comes to this machine (ask where he put it, or copy it into `release/`). He may upload it to the GitHub draft himself.
-3. **Test the Windows `.exe` here.** `$env:BLOOMDRAWN_APP = 'release\Bloomdrawn-0.3.0-win-x64.exe'; npm run e2e:desktop`, and check that a 0.2.0 save still opens in it.
-4. **GitHub draft release** (if the owner has not already created it). `gh release create v0.3.0 --draft --title "Bloomdrawn 0.3.0" --notes-file <file>` and attach the two files. Copy the shape of 0.2.0's body (`gh release view v0.2.0`): one-line intro, a section per feature (the `CHANGELOG.md` 0.3.0 entry is the source), **Downloads** (Windows `.exe` and Linux AppImage file names and how to run them), **Before you play** (Updating from 0.2.0: close the old version; the save stays in the user folder, back it up with Export in Options first; Windows SmartScreen "More info" → "Run anyway"; saves in `%APPDATA%\Bloomdrawn` and `~/.config/Bloomdrawn`; F11), and **Content warnings** linking the README.
-   The owner reviews the release prose, tests on Windows and publishes himself. Do not publish for him.
-5. **If the owner asks for a change before publication.** Edit `CHANGELOG.md` (or the version) in place. The tag has never been published, so if it has to move, re-tag `v0.3.0` on the new commit and push the tag with `--force` only after he agrees.
-6. **After he publishes.** Commit `Release 0.3.0 is published (owner, <date>)`, changing the `CHANGELOG.md` date to the publication day (as `21c76f7` changed 22 Dec to 23 Dec), adding the `DECISIONS.md` line ("Release 0.3.0 (owner, <date>): his test on Windows passed, ... and he published it on GitHub") and updating the `PLAN.md` release note; push `main` (and fast-forward `Deepseek` to `main`, or leave it).
+Release 0.3.0 is published (owner, 26 Dec); there is no active release work. The next feature is the owner's choice (`PLAN.md`: an OST once he finds a source, or deferred skill levels). Do not start an unrequested feature.
 
 ## What 0.3.0 adds over 0.2.0 (release notes material; the `CHANGELOG.md` entry is written from it)
 
-All accepted by the owner except the Profile Shop tabs, which he approved as a feature but has not play-checked; remind him before he publishes.
+All accepted by the owner, including the Profile Shop tabs (play check passed 24 Dec); the pre-release fixes below are part of the published release.
 
 | Commit | Change |
 | --- | --- |
@@ -39,6 +31,8 @@ All accepted by the owner except the Profile Shop tabs, which he approved as a f
 | `8f34a67` | Enemy inspection: clicking an enemy's plate or sprite in combat opens a small window with its description and live moveset (Bosses: each HP bar, phase and Rouse); 61 enemy descriptions; `previewIntentDef`, `enemyInfo.ts`, `EnemyInfoPanel`; tests and e2e (accepted 24 Dec) |
 | `c0c615b` | Lab report for the reward-card pool fix (`docs/notes/run-variety.md` §10); no numbers changed |
 | `1201a7d`, `d44a8f2`, `0bb1948` | Decision/acceptance records and the branch plan |
+| `f265409` | Percent-heal card text resolves to the party's HP in Victory offers and the run deck |
+| `be9a1bc`, `fb3a3ff`, `bc306a7` | Card formula view on the Roster and banner Inspect Kit; clearer Potential descriptions; Roster percent wording; Options > Visual spacing; 0.3.0 changelog and release notes |
 
 **Player-facing, for the changelog:**
 
@@ -51,8 +45,13 @@ All accepted by the owner except the Profile Shop tabs, which he approved as a f
   - Four new Events: The Gilded Wound, The Kind Nurse, The Hound's Collar, The Empty Shrine.
 - **Profile Shop wares:** EXP and Materials tabs, where Ducats buy Memories (Faint 40, Clear 200, Vivid 800) and each Domain's ascension material (500), beside Character dupes for Pollen.
 - **Enemy inspection:** click an enemy's plate or its sprite in a fight for a small window with its description and moveset, using the live numbers; a Boss lists each HP bar, later phases under their names and its Rouse. Close, Escape or a click outside dismisses it; the hand waits while it is open.
+- **Card formulas:** select any card in a character's Kit on the Roster or banner Inspect page to open it enlarged with its base formula (for example `Deal 3 × Attack damage`) outside combat.
+- **Clearer Potentials:** every Potential level now names its units (Mana, max HP, Attack or Defense ratios) and the before/after values.
 - **Fixed:**
   - The run's card rewards offered only the starter four's cards and the four Domain generics; the reward cards of the other fourteen characters now appear (a party with newer members gets its own cards offered).
+  - Victory offers and the run deck showed a percent formula instead of the healed or lost HP on cards like Anointing Oil; they now show the current party's numbers.
+  - Roster and Inspect cards now read `Heal 1% of max HP.` instead of the generated `Heal 1% of the party's max HP.`
+  - Options > Visual explanations now sit apart from their labels instead of running into them.
   - The SSR Selector showed the old `C` labels; they are now `P` (Potential).
   - Inventory's pull-source text no longer mentions milestones.
   - Ringmaster's "Toll the House" now shows its Mana debt on its intent plate instead of nothing.
@@ -61,7 +60,7 @@ All accepted by the owner except the Profile Shop tabs, which he approved as a f
 
 ## Owner decisions still in force (24 Dec)
 
-Read `DECISIONS.md` (tail) and the `Deepseek branch plan` in `PLAN.md` for the full list (the branch is merged; the plan table now tracks release 0.3.0). The ones easiest to get wrong:
+Read `DECISIONS.md` (tail) and the `Deepseek branch plan` in `PLAN.md` for the full list (the branch is merged and release 0.3.0 is published; the plan table tracks the owner's choice of next feature). The ones easiest to get wrong:
 
 - Small commits; `npm run check` green before each commit. Push when green. The owner publishes GitHub releases himself.
 - No dedicated tutorial / "Learn to play"; no Bestiary or Archive.
@@ -79,7 +78,6 @@ The next feature is the owner's choice. Candidates on the branch plan: OST (need
 
 Worth mentioning to the owner when relevant:
 
-- The Profile Shop tabs (`npm run dev` → Shop → EXP / Materials) have still not had a play check.
 - Small follow-ups only when their area is touched: a "where to change what" map in `docs/ARCHITECTURE.md`; durable review screenshots under `art/cut/`; splitting large UI files only as part of feature work.
 
 ## Working notes
@@ -97,21 +95,11 @@ Paste this into the new session:
 ```text
 You are taking over Bloomdrawn in D:\Dev\Projects\Bloomdrawn-ReDo-clone (Windows, PowerShell). Read, in order: CLAUDE.md, HANDOFF.md, PLAN.md (especially "Current task" and "Deepseek branch plan"), the tail of DECISIONS.md, CHANGELOG.md, and skim docs/DESIGN.md and docs/ARCHITECTURE.md.
 
-State: main carries the merged Deepseek work and the prepared 0.3.0 release — CHANGELOG.md has the 0.3.0 entry, desktop/package.json is 0.3.0, and the lightweight tag v0.3.0 sits on the "Prepare release 0.3.0: changelog and version" commit (check git log -1 and git tag --points-at HEAD); all pushed to origin/main. The Deepseek branch is kept at 26f1bf7 (the merge point). Never commit or edit the untracked .opencode/ or art/concepts/. Last verified: npm run check (108 files, 1,112 tests), npm run e2e (40/40). The machine is Windows 11 with no WSL: the owner builds the Electron packages on his Linux machine.
+State: release 0.3.0 is published on GitHub (owner, 26 Dec; tag v0.3.0 on bc306a7, both assets attached). main carries the merged Deepseek work, the release and the publication record; Deepseek is kept at 26f1bf7 (the merge point). Never commit or edit the untracked .opencode/ or art/concepts/. Last verified: npm run check (108 files, 1,113 tests), npm run e2e (39/40 in parallel; sound.spec flaked and passed alone), npm run e2e:desktop and the packaged Linux smoke test (1/1), both packages rebuilt on the owner's Linux machine.
 
-Your job this session (owner, 24 Dec): finish release 0.3.0. The merge, release commit and tag are done; HANDOFF.md has the full steps; in short:
-1. Check state: git status on main, git log -1, git tag --points-at HEAD (v0.3.0), ls release, gh release list. If release/ has no 0.3.0 builds, ask the owner for them; do not run npm run package here.
-2. Get the files from the owner: he syncs main on his Linux machine and runs npm run e2e:desktop then npm run package there, giving release/Bloomdrawn-0.3.0-win-x64.exe and release/Bloomdrawn-0.3.0-linux-x86_64.AppImage. He tests the AppImage there; the Windows .exe comes to this machine.
-3. Test the Windows .exe here: $env:BLOOMDRAWN_APP = 'release\Bloomdrawn-0.3.0-win-x64.exe'; npm run e2e:desktop, and check a 0.2.0 save still opens.
-4. Create the GitHub draft release "Bloomdrawn 0.3.0" for tag v0.3.0 (unless the owner already has) with both assets and a body shaped like 0.2.0's (gh release view v0.2.0): intro, a section per feature from the CHANGELOG 0.3.0 entry, Downloads, Before you play, Content warnings. The owner reviews the prose, tests on Windows and publishes himself; do not publish for him.
-5. If he asks for a change before publication, edit in place; moving v0.3.0 needs his nod (it has never been published), then re-tag and push the tag with --force.
-6. After he publishes, commit "Release 0.3.0 is published (owner, <date>)" updating the CHANGELOG date (as 21c76f7 did), DECISIONS.md and PLAN.md, then push main (and fast-forward Deepseek to main, or leave it).
+There is no active release work. The next feature is the owner's choice: an OST once he finds a source, or deferred skill levels. Do not start an unrequested feature. The project rules in CLAUDE.md are binding: engine pure and content-free, content is data, UI shows engine previews, never weaken or skip tests, no acceptance harnesses or agent-run feel tests, hardening bounded to bugs actually found, and the owner alone signs off feel and open design questions.
 
-The project rules in CLAUDE.md are binding: engine pure and content-free, content is data, UI shows engine previews, never weaken or skip tests, no acceptance harnesses or agent-run feel tests, hardening is bounded to bugs actually found, and the owner alone signs off feel and open design questions. Ask him about the release prose and any change to the version or tag. The Linux build is his to make: wait for his .exe.
-
-What 0.3.0 adds over 0.2.0 (release notes material): combat log (collapsed Log toggle, filter chips, readable lines); run variety (four run-scoped Curses from Events: Hollow Ache, Trembling Hand, Blood Bloom, Sapping Knot; Camp services Rest 30% HP / Purge a Curse / Vigil +25 ultimate charge; Shop card removal 45 Obols once per Shop; eight new relics: Tallow Candle, Wandering Thread, Knotted Cord, Ashen Pin, Thorned Crown, Beaded Abacus, Red Thread, Overfilled Vial; four new Events: The Gilded Wound, The Kind Nurse, The Hound's Collar, The Empty Shrine); Profile Shop EXP and Materials tabs bought with Ducats (Memories 40/200/800, Domain material 500 - placeholders; not yet play-checked by the owner); enemy inspection (click an enemy's plate or sprite for its description and live moveset; Bosses list each HP bar, later phases by name and the Rouse; 61 descriptions); fixes (the card-reward pool offered only 12 cards, so the reward cards of 14 newer characters never appeared; C -> P labels in the SSR Selector; Inventory pull-source copy; Ringmaster's Toll the House Mana debt now shown on its plate). Internal only, not for the changelog: art tooling, the CI Check workflow, the DESIGN drift audit, and the lab report (docs/notes/run-variety.md section 10).
-
-Start by checking git status, git log -1, git tag --points-at HEAD and ls release, then tell the owner what you need from him. Open threads: the Profile Shop tabs await his play check; combat-scoped Curses (inflictCurse, Gnawing Doubt) are engine-ready but no live enemy uses them yet; run-variety and Shop prices remain placeholders for balance.
+Open threads: combat-scoped Curses (inflictCurse, Gnawing Doubt) are engine-ready but no live enemy uses them yet; run-variety and Shop prices remain placeholders for balance. The Profile Shop EXP and Materials tabs passed his play check (24 Dec).
 ```
 
 ## Background (from the 18 Oct handover; keep this section)

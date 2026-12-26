@@ -390,6 +390,9 @@ An append-only log. One line per decision: date, what was decided, and why if it
 - Merge (owner, 24 Dec): the `Deepseek` branch is merged into `main` (fast-forward to `26f1bf7`, pushed). The release packages are built on the owner's Linux machine, which he syncs and runs `npm run package` on; the Windows `.exe` is tested on this machine.
 - Release 0.3.0 (owner, 24 Dec): prepared at version 0.3.0 with its `CHANGELOG.md` entry and tagged `v0.3.0` on `main`; the packages are built on the owner's Linux machine, tested on Windows and published by the owner.
 - Docs (owner, 24 Dec): `HANDOVER.md` is folded into `HANDOFF.md` as its Background section (the 18 Oct history, the lessons of the earlier attempts and the `reference/` bundle) and removed; the planning-session decisions live in `docs/DESIGN.md`, later changes in `DECISIONS.md`.
+- Profile Shop wares (owner, 24 Dec, later): the EXP and Materials tabs passed his play check.
+- Card formula view and Potential audit (owner, 24 Dec, later; built 26 Dec): selecting a card in the Roster or banner Inspect Kit shows its face and base formula; Potential descriptions were clarified to name their units and values; the Roster/Inspect percent wording and Options > Visual label spacing were fixed. Included in release 0.3.0.
+- Release 0.3.0 (owner, 26 Dec): his test on Windows passed, and he published it on GitHub (tag `v0.3.0` on `bc306a7`; both packages rebuilt after the pre-release fixes).
 
 ## Open
 - None. New questions are added here as they come up.

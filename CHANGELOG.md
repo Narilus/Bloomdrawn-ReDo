@@ -2,7 +2,7 @@
 
 What changed for players in each release. Downloads are on the [Releases](https://github.com/Narilus/Bloomdrawn-ReDo/releases) page.
 
-## 0.3.0 (24 December 2026)
+## 0.3.0 (26 December 2026)
 
 A combat log, enemy inspection, more to find in the Labyrinth and new wares in the Profile Shop. Saves from 0.2.0 carry over.
 
